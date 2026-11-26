@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://konogoro.com/schema/job.schema.json",
+  "title": "Job posting record",
+  "description": "One job posting as stored in konogoro-data/jobs/<job_id>.json. Defined by docs/schema.md. The raw text itself lives in raw/<source>/<source_id>.txt and is never part of this record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "company",
+    "first_seen_at",
+    "sources",
+    "extracted_at",
+    "extracted",
+    "translation"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
+      "const": 1
+    },
+    "job_id": {
+      "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
+      "$ref": "#/$defs/identifier"
+    },
+    "company": {
+      "description": "Company name exactly as written in docs/companies.csv.",
+      "type": "string",
+      "minLength": 1
+    },
+    "first_seen_at": {
+      "description": "Date the collector first found this posting. Observed, never guessed, so always present.",
+      "type": "string",
+      "format": "date"
+    },
+    "sources": {
+      "description": "Every place this posting was collected from, highest priority first.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "extracted_at": {
+      "description": "When the extraction and translation below were produced.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "extracted": { "$ref": "#/$defs/extracted" },
+    "translation": { "$ref": "#/$defs/translation" }
+  },
+  "$defs": {
+    "identifier": {
+      "description": "Safe to use as a file name.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "numberOrUnknown": {
+      "anyOf": [
+        { "type": "number", "minimum": 0 },
+        { "const": "unknown" }
+      ]
+    },
+    "dateOrUnknown": {
+      "anyOf": [
+        { "type": "string", "format": "date" },
+        { "const": "unknown" }
+      ]
+    },
+    "sourceText": {
+      "description": "Sentence(s) copied verbatim from the raw text. null when the posting has no such sentence.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "stackList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "source_id", "url", "fetched_at", "raw_sha256"],
+      "properties": {
+        "source": {
+          "description": "Collector that produced this entry. Extended as collectors are added.",
+          "enum": ["hrmos"]
+        },
+        "source_id": {
+          "description": "Derived from the source and the posting URL, so the same URL always yields the same id. Names the raw file: raw/<source>/<source_id>.txt.",
+          "$ref": "#/$defs/identifier"
+        },
+        "url": {
+          "description": "Posting URL, linked from the site as the original.",
+          "type": "string",
+          "format": "uri"
+        },
+        "fetched_at": {
+          "description": "When the raw text was last fetched.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "raw_sha256": {
+          "description": "SHA-256 of the raw text file, compared day to day to detect changes.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "extracted": {
+      "description": "Structured values taken from the raw text. Anything the posting does not state is \"unknown\", never a guess.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title_ja",
+        "hiring_entity",
+        "role",
+        "stack_required",
+        "stack_preferred",
+        "stack_any_of",
+        "experience_years_min",
+        "japanese_level",
+        "japanese_source_text",
+        "english_level",
+        "overseas_application",
+        "visa_support",
+        "visa_source_text",
+        "salary_min",
+        "salary_max",
+        "salary_converted_from_monthly",
+        "location",
+        "remote",
+        "employment_type",
+        "benefits",
+        "new_benefits",
+        "posted_at",
+        "closes_at",
+        "new_requirements"
+      ],
+      "properties": {
+        "title_ja": {
+          "description": "Posting title, verbatim.",
+          "type": "string",
+          "minLength": 1
+        },
+        "hiring_entity": {
+          "description": "Legal entity actually hiring, when it differs from company (group postings). null otherwise.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "role": {
+          "description": "Judged from the required qualifications, not the title.",
+          "enum": [
+            "backend",
+            "frontend",
+            "fullstack",
+            "mobile",
+            "infra",
+            "data",
+            "manager",
+            "other"
+          ]
+        },
+        "stack_required": {
+          "description": "Technologies in the required qualifications, in tech dictionary spelling.",
+          "$ref": "#/$defs/stackList"
+        },
+        "stack_preferred": {
+          "description": "Technologies in the preferred qualifications, in tech dictionary spelling.",
+          "$ref": "#/$defs/stackList"
+        },
+        "stack_any_of": {
+          "description": "Either-or groups such as \"Java or Kotlin\". Each inner list is one group.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "experience_years_min": {
+          "description": "Minimum years required. 0 when experience is explicitly not required.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "japanese_level": {
+          "enum": ["none", "conversational", "business", "fluent", "unknown"]
+        },
+        "japanese_source_text": {
+          "description": "Sentence the japanese_level judgment is based on.",
+          "$ref": "#/$defs/sourceText"
+        },
+        "english_level": {
+          "enum": ["none", "reading", "business", "unknown"]
+        },
+        "overseas_application": {
+          "description": "Whether applicants living outside Japan may apply. yes or no only when the posting says so.",
+          "enum": ["yes", "no", "unknown"]
+        },
+        "visa_support": {
+          "description": "yes only when support is stated without conditions; conditional when any condition is attached.",
+          "enum": ["yes", "conditional", "no", "unknown"]
+        },
+        "visa_source_text": {
+          "description": "Visa-related sentences. The conditions behind conditional are read from here.",
+          "$ref": "#/$defs/sourceText"
+        },
+        "salary_min": {
+          "description": "Annual salary lower bound in units of 10,000 JPY.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "salary_max": {
+          "description": "Annual salary upper bound in units of 10,000 JPY. unknown for open-ended ranges.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "salary_converted_from_monthly": {
+          "description": "true when the posting gave a monthly salary and the values above are that figure times 12.",
+          "type": "boolean"
+        },
+        "location": {
+          "description": "Prefecture names. Empty when the posting does not state a location.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "remote": {
+          "enum": ["none", "partial", "full", "unknown"]
+        },
+        "employment_type": {
+          "description": "Only fulltime is counted in reports.",
+          "enum": ["fulltime", "contract", "outsourcing", "other"]
+        },
+        "benefits": {
+          "description": "Tags from the benefits dictionary. Near-universal items such as social insurance are not tagged.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "relocation",
+              "language",
+              "housing",
+              "equipment",
+              "learning",
+              "health",
+              "remote_allowance",
+              "stock",
+              "side_job",
+              "flextime"
+            ]
+          }
+        },
+        "new_benefits": {
+          "description": "Benefits not covered by the dictionary, verbatim.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "posted_at": {
+          "description": "Only when the raw text states a posting date.",
+          "$ref": "#/$defs/dateOrUnknown"
+        },
+        "closes_at": {
+          "description": "Only when the raw text states a deadline.",
+          "$ref": "#/$defs/dateOrUnknown"
+        },
+        "new_requirements": {
+          "description": "Requirement phrases not in the tech dictionary, verbatim.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "translation": {
+      "description": "Korean translation, item by item. Company introductions and promotional copy are not translated.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title_ko",
+        "summary_ko",
+        "required_ko",
+        "preferred_ko",
+        "process_ko"
+      ],
+      "properties": {
+        "title_ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary_ko": {
+          "description": "Summary of the work: two or three sentences plus about three points.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "points"],
+          "properties": {
+            "text": { "type": "string", "minLength": 1 },
+            "points": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "required_ko": {
+          "description": "Required qualifications, one entry per item in the raw text.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "preferred_ko": {
+          "description": "Preferred qualifications, one entry per item in the raw text.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "process_ko": {
+          "description": "Selection process in one or two sentences. null when the posting does not describe it.",
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
