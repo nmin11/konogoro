@@ -1,0 +1,11 @@
+.DS_Store
+
+# Secret values
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Python
+.venv/
+__pycache__/
