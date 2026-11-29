@@ -1,0 +1,137 @@
+"""Tests use hand-written HTML shaped like HRMOS pages. Real postings are
+never committed to this repository."""
+
+import pytest
+
+from konogoro_collector.core.models import PostingRef, Target
+from konogoro_collector.core.ports import SourceError
+from konogoro_collector.sources import hrmos
+
+LIST_HTML = """
+<section id="jsi-joblist"><h2 class="pg-count"> 全 3 件中 2 件 を表示しています </h2><ul>
+  <li class="pg-list-cassette jsc-joblist-cassette">
+    <a href="https://hrmos.co/pages/acme/jobs/001"><h2>Backend</h2></a></li>
+  <li class="pg-list-cassette jsc-joblist-cassette">
+    <a href="/pages/acme/jobs/002"><h2>Frontend</h2></a></li>
+  <li class="pg-list-cassette jsc-joblist-cassette">
+    <a href="https://hrmos.co/pages/other/jobs/999"><h2>Other company</h2></a></li>
+</ul></section>
+<nav class="pg-pagenation"><ol><li class="current">1</li>
+  <li><a href="https://hrmos.co/pages/acme/jobs?category=7&page=2">2</a></li></ol></nav>
+"""
+
+LIST_PAGE_2_HTML = """
+<section id="jsi-joblist"><h2 class="pg-count"> 全 3 件中 1 件 を表示しています </h2><ul>
+  <li class="pg-list-cassette jsc-joblist-cassette">
+    <a href="https://hrmos.co/pages/acme/jobs/003"><h2>SRE</h2></a></li>
+</ul></section>
+<nav class="pg-pagenation"><ol>
+  <li><a href="https://hrmos.co/pages/acme/jobs?category=7">1</a></li>
+  <li class="current">2</li></ol></nav>
+"""
+
+POSTING_HTML = """
+<script type="application/ld+json">
+  {"@type": "JobPosting", "datePosted": "2026-03-24T02:57:35.000Z"}
+</script>
+<h1 class="sg-corporate-name"> Backend
+  Engineer </h1>
+<article class="pg-body">
+  <section class="pg-markdown">
+    <h2>業務内容</h2>
+    <p>APIの開発<br/>運用</p>
+    <ul>
+      <li>Go</li>
+      <li><p>Kubernetes</p></li>
+    </ul>
+  </section>
+  <section class="pg-descriptions"><table>
+    <tr><th>給与</th><td>年収 600万円
+賞与あり</td></tr>
+  </table></section>
+  <section class="pg-descriptions"><table>
+    <tr><th>会社名</th><td>Acme</td></tr>
+  </table></section>
+</article>
+"""
+
+
+class FakeFetcher:
+    def __init__(self, pages: dict[str, str]):
+        self.pages = pages
+        self.requested: list[str] = []
+
+    def get(self, url: str) -> str:
+        self.requested.append(url)
+        return self.pages[url]
+
+
+def test_list_url_adds_category():
+    assert hrmos.list_url("acme") == "https://hrmos.co/pages/acme/jobs"
+    assert hrmos.list_url("acme", "7") == "https://hrmos.co/pages/acme/jobs?category=7"
+
+
+def test_parse_list_keeps_only_this_company_and_finds_pages():
+    page = hrmos.parse_list(LIST_HTML, hrmos.list_url("acme", "7"), "acme")
+    assert page.job_urls == [
+        "https://hrmos.co/pages/acme/jobs/001",
+        "https://hrmos.co/pages/acme/jobs/002",
+    ]
+    assert page.next_urls == ["https://hrmos.co/pages/acme/jobs?category=7&page=2"]
+    assert page.total == 3
+
+
+def test_parse_posting_text():
+    posting = hrmos.parse_posting(POSTING_HTML)
+    assert posting.title == "Backend Engineer"
+    assert posting.posted_at == "2026-03-24"
+    assert posting.text == (
+        "# Backend Engineer\n\n"
+        "## 業務内容\n\n"
+        "APIの開発\n運用\n\n"
+        "- Go\n- Kubernetes\n\n"
+        "## 給与\n\n"
+        "年収 600万円\n賞与あり\n"
+    )
+
+
+def test_parse_posting_leaves_out_company_profile():
+    assert "会社名" not in hrmos.parse_posting(POSTING_HTML).text
+
+
+def test_parse_posting_rejects_other_pages():
+    with pytest.raises(SourceError):
+        hrmos.parse_posting("<html><body>not found</body></html>")
+
+
+def test_source_id_is_stable_and_file_safe():
+    url = "https://hrmos.co/pages/acme/jobs/0004175"
+    assert hrmos.source_id("acme", url) == "acme-0004175"
+    odd = hrmos.source_id("acme", "https://hrmos.co/pages/acme/jobs/Ab%20C")
+    assert odd == hrmos.source_id("acme", "https://hrmos.co/pages/acme/jobs/Ab%20C")
+    assert odd.startswith("acme-") and odd.isascii() and "%" not in odd
+
+
+def test_source_lists_every_page_of_each_category_once():
+    fetcher = FakeFetcher(
+        {
+            "https://hrmos.co/pages/acme/jobs?category=7": LIST_HTML,
+            "https://hrmos.co/pages/acme/jobs?category=7&page=2": LIST_PAGE_2_HTML,
+        }
+    )
+    target = Target("Acme", "hrmos", {"slug": "acme", "categories": ["7"]})
+
+    refs = hrmos.HrmosSource(fetcher).list_postings(target)
+
+    assert refs == [
+        PostingRef("acme-001", "https://hrmos.co/pages/acme/jobs/001"),
+        PostingRef("acme-002", "https://hrmos.co/pages/acme/jobs/002"),
+        PostingRef("acme-003", "https://hrmos.co/pages/acme/jobs/003"),
+    ]
+    assert len(fetcher.requested) == 2
+
+
+def test_source_fetches_a_posting():
+    ref = PostingRef("acme-001", "https://hrmos.co/pages/acme/jobs/001")
+    posting = hrmos.HrmosSource(FakeFetcher({ref.url: POSTING_HTML})).fetch_posting(ref)
+    assert posting.title == "Backend Engineer"

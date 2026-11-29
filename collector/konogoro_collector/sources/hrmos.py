@@ -1,0 +1,192 @@
+"""HRMOS company recruiting pages (hrmos.co/pages/<slug>/jobs).
+
+A list page accepts ?category=<id> and filters on the server. A posting page
+has the body in article.pg-body and a schema.org JobPosting block.
+
+Target options (targets.toml):
+    slug        company path segment on hrmos.co
+    categories  category ids to collect; all postings when omitted
+"""
+
+import hashlib
+import json
+import logging
+import re
+from dataclasses import dataclass
+from urllib.parse import urlencode, urljoin, urlsplit
+
+from bs4 import BeautifulSoup, NavigableString, Tag
+
+from ..core.models import Posting, PostingRef, Target
+from ..core.ports import Fetcher, SourceError
+
+logger = logging.getLogger(__name__)
+
+NAME = "hrmos"
+MAX_LIST_PAGES = 20
+BASE_URL = "https://hrmos.co/pages"
+
+_SAFE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
+_BLOCK_TAGS = {"p", "div", "section", "table", "tr", "blockquote", "pre"}
+_HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+
+
+@dataclass(frozen=True)
+class ListPage:
+    job_urls: list[str]
+    next_urls: list[str]
+    total: int | None
+
+
+class HrmosSource:
+    name = NAME
+
+    def __init__(self, fetcher: Fetcher):
+        self._fetcher = fetcher
+
+    def list_postings(self, target: Target) -> list[PostingRef]:
+        """Every posting in the target's categories, following pagination."""
+        slug = target.options["slug"]
+        urls: list[str] = []
+        for category in target.options.get("categories") or [None]:
+            queue = [list_url(slug, category)]
+            seen_pages: set[str] = set()
+            found: list[str] = []
+            total = None
+            while queue and len(seen_pages) < MAX_LIST_PAGES:
+                page_url = queue.pop(0)
+                if page_url in seen_pages:
+                    continue
+                seen_pages.add(page_url)
+                page = parse_list(self._fetcher.get(page_url), page_url, slug)
+                total = page.total if total is None else total
+                found += [url for url in page.job_urls if url not in found]
+                queue += [url for url in page.next_urls if url not in seen_pages]
+            if total is not None and total != len(found):
+                logger.warning(
+                    "%s category %s: page says %s postings, found %s",
+                    slug, category, total, len(found),
+                )
+            urls += [url for url in found if url not in urls]
+        return [PostingRef(source_id=source_id(slug, url), url=url) for url in urls]
+
+    def fetch_posting(self, ref: PostingRef) -> Posting:
+        return parse_posting(self._fetcher.get(ref.url))
+
+
+def list_url(slug: str, category: str | None = None) -> str:
+    url = f"{BASE_URL}/{slug}/jobs"
+    return f"{url}?{urlencode({'category': category})}" if category else url
+
+
+def source_id(slug: str, url: str) -> str:
+    """Stable id for a posting URL, safe to use as a file name."""
+    job = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    if not _SAFE_ID.fullmatch(job):
+        job = hashlib.sha256(url.encode()).hexdigest()[:16]
+    return f"{slug}-{job}"
+
+
+def parse_list(html: str, page_url: str, slug: str) -> ListPage:
+    soup = BeautifulSoup(html, "html.parser")
+    job_prefix = f"{BASE_URL}/{slug}/jobs/"
+
+    job_urls = []
+    for link in soup.select("li.jsc-joblist-cassette > a[href]"):
+        url = urljoin(page_url, link["href"])
+        if url.startswith(job_prefix) and url not in job_urls:
+            job_urls.append(url)
+
+    next_urls = [
+        urljoin(page_url, link["href"]) for link in soup.select("nav.pg-pagenation a[href]")
+    ]
+
+    total_input = soup.select_one("#jsi-total-count")
+    count_text = soup.select_one(".pg-count")
+    total = None
+    if count_text and (match := re.search(r"全\s*(\d+)\s*件", count_text.get_text())):
+        total = int(match.group(1))
+    elif total_input and total_input.get("value", "").isdigit():
+        total = int(total_input["value"])
+
+    return ListPage(job_urls=job_urls, next_urls=next_urls, total=total)
+
+
+def parse_posting(html: str) -> Posting:
+    """Extract the posting itself, leaving out the company profile table,
+    which is shared by every posting of the company."""
+    soup = BeautifulSoup(html, "html.parser")
+
+    title_tag = soup.select_one("h1.sg-corporate-name")
+    body = soup.select_one("article.pg-body section.pg-markdown")
+    if title_tag is None or body is None:
+        raise SourceError("not an HRMOS posting page")
+    title = _inline_text(title_tag)
+
+    parts = [f"# {title}", _to_text(body)]
+    conditions = soup.select_one("article.pg-body section.pg-descriptions")
+    if conditions is not None:
+        for row in conditions.select("tr"):
+            header, cell = row.find("th"), row.find("td")
+            if header and cell:
+                parts.append(f"## {_inline_text(header)}\n\n{_to_text(cell, keep_newlines=True)}")
+
+    text = "\n\n".join(part for part in parts if part).strip() + "\n"
+    return Posting(title=title, text=text, posted_at=_posted_at(soup))
+
+
+def _posted_at(soup: BeautifulSoup) -> str | None:
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            data = json.loads(script.string or "")
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and data.get("@type") == "JobPosting":
+            posted = data.get("datePosted")
+            if isinstance(posted, str) and re.match(r"\d{4}-\d{2}-\d{2}", posted):
+                return posted[:10]
+    return None
+
+
+def _inline_text(tag: Tag) -> str:
+    return re.sub(r"\s+", " ", tag.get_text(" ")).strip()
+
+
+def _to_text(root: Tag, keep_newlines: bool = False) -> str:
+    """Flatten HTML to plain text, keeping headings, list items and line breaks.
+
+    keep_newlines is for table cells, which HRMOS renders with literal newlines.
+    """
+    text = "".join(_render(child, keep_newlines) for child in root.children)
+    lines = [re.sub(r"[ \t\u3000]+$", "", line.lstrip(" \t")) for line in text.split("\n")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+def _render(node, keep_newlines: bool) -> str:
+    if isinstance(node, NavigableString):
+        if keep_newlines:
+            return re.sub(r"[ \t]+", " ", str(node))
+        return re.sub(r"\s+", " ", str(node))
+    if not isinstance(node, Tag) or node.name in {"script", "style"}:
+        return ""
+
+    name = node.name
+    if name == "br":
+        return "\n"
+    if name in {"ul", "ol"}:
+        items = [_list_item(item, keep_newlines) for item in node.find_all("li", recursive=False)]
+        return "\n\n" + "\n".join(item for item in items if item) + "\n\n"
+
+    inner = "".join(_render(child, keep_newlines) for child in node.children)
+    if name in _HEADING_TAGS:
+        return f"\n\n{'#' * max(2, int(name[1]))} {inner.strip()}\n\n"
+    if name in _BLOCK_TAGS:
+        return f"\n\n{inner}\n\n"
+    return inner
+
+
+def _list_item(item: Tag, keep_newlines: bool) -> str:
+    lines = [line for line in _to_text(item, keep_newlines).split("\n") if line.strip()]
+    if not lines:
+        return ""
+    return "\n".join([f"- {lines[0]}", *(f"  {line}" for line in lines[1:])])

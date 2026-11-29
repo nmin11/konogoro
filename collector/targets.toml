@@ -1,0 +1,17 @@
+# Collection targets. company must match the name in docs/companies.csv.
+# categories are the ids HRMOS uses in ?category=<id> on the list page;
+# only postings in these categories are collected.
+
+[[hrmos]]
+company = "ZOZO"
+slug = "zozo"
+categories = [
+    "2242147963570257922", # エンジニア部門
+]
+
+[[hrmos]]
+company = "Money Forward"
+slug = "moneyforward"
+categories = [
+    "1666322478647443458", # エンジニア
+]

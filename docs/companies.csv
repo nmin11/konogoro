@@ -7,9 +7,9 @@ DeNA,대형 인터넷,제안,https://engineering.dena.com/blog/index.xml,,피드
 Recruit,대형 인터넷,제안,https://techblog.recruit.co.jp/rss.xml,,재확인 필요,피드 목록의 제외 구간에 있음. 동작 확인 필요
 MIXI,대형 인터넷,제안,https://mixi-developers.mixi.co.jp/feed,,피드 목록에서 확인,Zenn 피드도 있음
 DMM,대형 인터넷,제안,https://developersblog.dmm.com/feed,,피드 목록에서 확인,
-ZOZO,대형 인터넷,제안,https://techblog.zozo.com/feed,,피드 목록에서 확인,
+ZOZO,대형 인터넷,제안,https://techblog.zozo.com/feed,https://hrmos.co/pages/zozo/jobs,피드 목록에서 확인,
 PayPay,핀테크·결제,제안,,,미확인,
-Money Forward,핀테크·결제,제안,https://moneyforward-dev.jp/feed,,피드 목록에서 확인,Zenn 피드도 있음
+Money Forward,핀테크·결제,제안,https://moneyforward-dev.jp/feed,https://hrmos.co/pages/moneyforward/jobs,피드 목록에서 확인,Zenn 피드도 있음
 freee,핀테크·결제,,https://developers.freee.co.jp/feed,,피드 목록에서 확인,
 LayerX,핀테크·결제,,https://tech.layerx.co.jp/feed,,피드 목록에서 확인,
 UPSIDER,핀테크·결제,,,,미확인,

@@ -1,0 +1,68 @@
+import httpx
+import pytest
+
+from konogoro_collector.adapters.http import (
+    USER_AGENT,
+    DisallowedError,
+    FetchError,
+    PoliteClient,
+)
+
+
+def make_client(handler):
+    sleeps = []
+    client = PoliteClient(
+        transport=httpx.MockTransport(handler), sleep=sleeps.append, clock=lambda: 0.0
+    )
+    return client, sleeps
+
+
+def test_obeys_robots_and_identifies_itself():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /private/")
+        return httpx.Response(200, text="ok")
+
+    client, _ = make_client(handler)
+    assert client.get("https://example.com/jobs") == "ok"
+    with pytest.raises(DisallowedError):
+        client.get("https://example.com/private/page")
+    assert [request.url.path for request in seen] == ["/robots.txt", "/jobs"]
+    assert all(request.headers["User-Agent"] == USER_AGENT for request in seen)
+
+
+def test_treats_missing_robots_as_allowed():
+    def handler(request):
+        status = 404 if request.url.path == "/robots.txt" else 200
+        return httpx.Response(status, text="ok")
+
+    client, _ = make_client(handler)
+    assert client.get("https://example.com/jobs") == "ok"
+
+
+def test_refuses_when_robots_is_broken():
+    client, _ = make_client(lambda request: httpx.Response(503))
+    with pytest.raises(DisallowedError):
+        client.get("https://example.com/jobs")
+
+
+def test_waits_between_requests_to_one_host():
+    client, sleeps = make_client(lambda request: httpx.Response(404))
+    with pytest.raises(FetchError):
+        client.get("https://example.com/a")
+    # robots.txt then the page: one wait of the full interval in between.
+    assert sleeps == [1.5]
+
+
+def test_retries_then_reports_a_server_error():
+    def handler(request):
+        status = 404 if request.url.path == "/robots.txt" else 503
+        return httpx.Response(status)
+
+    client, sleeps = make_client(handler)
+    with pytest.raises(FetchError):
+        client.get("https://example.com/a")
+    assert 5 in sleeps and 15 in sleeps
