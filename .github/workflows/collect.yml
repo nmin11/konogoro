@@ -30,7 +30,7 @@ jobs:
           ssh-key: ${{ secrets.DATA_DEPLOY_KEY }}
           path: data
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
 
       - name: Collect
         working-directory: collector
