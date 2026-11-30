@@ -1,6 +1,12 @@
 import pytest
 
-from konogoro_collector.core.extract import FallbackExtractor, build_job, extract_jobs, job_id_for
+from konogoro_collector.core.extract import (
+    FallbackExtractor,
+    build_job,
+    extract_jobs,
+    job_id_for,
+    missing_quotes,
+)
 from konogoro_collector.core.models import RawPosting
 from konogoro_collector.core.ports import ExtractionError
 
@@ -186,3 +192,17 @@ def test_fails_when_every_model_fails():
 
 def test_job_records_the_model_that_extracted_it():
     assert build_job(raw(), output(), "2026-11-30T00:00:00Z")["extraction_model"] == "model-a"
+
+
+def test_quotes_must_each_be_found_whole_in_the_raw_text():
+    job = {
+        "extracted": {
+            "japanese_source_text": ["日本語ビジネスレベル"],
+            "english_source_text": ["英語力", "TOEIC 700点以上"],
+            "visa_source_text": [],
+        }
+    }
+
+    assert missing_quotes(job, "- 日本語ビジネスレベル\n- 英語力\n- TOEIC700点以上") == [
+        "english_source_text"
+    ]

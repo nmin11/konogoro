@@ -23,8 +23,10 @@ developers normally use.
 Rules that override convenience:
 - Never guess. A value the posting does not state is "unknown" (or null or an \
 empty list where the schema says so).
-- japanese_source_text, english_source_text, visa_source_text and \
-tech_screening_source_text are copied from the posting character for character, never translated or summarised.
+- The four *_source_text fields are lists of passages copied from the posting \
+character for character, never translated or summarised. Each item must be \
+findable in the posting as one unbroken string; passages that are apart go in \
+separate items.
 - Salaries are in units of 10,000 JPY: 6,000,000 yen is 600, 659,000 yen is \
 65.9. Annual and monthly figures are each stored as the posting states them; \
 never multiply or divide one to get the other.

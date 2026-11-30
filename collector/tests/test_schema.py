@@ -42,7 +42,7 @@ def test_model_schema_covers_extraction_and_translation_only():
         "anyOf": [{"type": "number"}, {"const": "unknown"}],
         "description": "Annual salary lower bound in units of 10,000 JPY, as the posting states it. Never derived from a monthly figure.",
     }
-    assert {"type": "null"} in extracted["visa_source_text"]["anyOf"]
+    assert extracted["visa_source_text"]["items"] == {"type": "string"}
 
 
 def test_validator_reports_where_a_job_is_wrong():

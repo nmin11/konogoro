@@ -8,6 +8,14 @@ from .ports import ExtractionError, Extractor, JobStore, JobValidator
 
 SCHEMA_VERSION = 1
 
+# Fields holding passages quoted from the raw text.
+QUOTE_FIELDS = (
+    "japanese_source_text",
+    "english_source_text",
+    "visa_source_text",
+    "tech_screening_source_text",
+)
+
 
 def job_id_for(raw: RawPosting) -> str:
     """Postings are not merged across sources yet, so one raw posting is one job."""
@@ -76,6 +84,15 @@ class FallbackExtractor:
         raise ExtractionError("; ".join(errors))
 
 
+def missing_quotes(job: dict[str, Any], raw_text: str) -> list[str]:
+    """Quote fields with a passage that is not in the raw text, so not verbatim."""
+    return [
+        field
+        for field in QUOTE_FIELDS
+        if any(quote not in raw_text for quote in job["extracted"].get(field) or [])
+    ]
+
+
 def is_current(job: dict[str, Any] | None, raw: RawPosting) -> bool:
     """True when the stored job was extracted from this exact raw text."""
     return (
@@ -113,5 +130,6 @@ def extract_jobs(
             failures += 1
             continue
         jobs.save(job_id, job)
-        report(f"{job_id}: extracted")
+        altered = missing_quotes(job, raw.text)
+        report(f"{job_id}: extracted" + (f", not verbatim: {', '.join(altered)}" if altered else ""))
     return failures

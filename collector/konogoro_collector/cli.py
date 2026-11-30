@@ -2,6 +2,7 @@
 
     uv run python -m konogoro_collector.cli collect --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli review --data-dir ../../konogoro-data
 
 collect needs no credentials. extract runs through the local Claude Code CLI.
 """
@@ -92,6 +93,23 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     )
 
 
+def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.review import render_review
+    from .core.extract import job_id_for
+
+    jobs = FileJobStore(args.data_dir)
+    pairs = [
+        (raw, job)
+        for raw in FileRawStore(args.data_dir).read_all(args.source)
+        if (job := jobs.load(job_id_for(raw))) is not None
+    ]
+    path = args.data_dir / "review" / "index.html"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(render_review(pairs), encoding="utf-8")
+    print(f"{len(pairs)} postings: {path}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="konogoro_collector.cli")
     common = argparse.ArgumentParser(add_help=False)
@@ -122,6 +140,12 @@ def main() -> int:
     )
     extract.add_argument("--force", action="store_true", help="redo postings already extracted")
     extract.set_defaults(run=run_extract)
+
+    review = commands.add_parser(
+        "review", parents=[common], help="write a page comparing raw text and extraction"
+    )
+    review.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
+    review.set_defaults(run=run_review)
 
     args = parser.parse_args()
     if args.data_dir is None:
