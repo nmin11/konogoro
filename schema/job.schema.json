@@ -12,6 +12,7 @@
     "first_seen_at",
     "sources",
     "extracted_at",
+    "extraction_model",
     "extracted",
     "translation"
   ],
@@ -44,6 +45,11 @@
       "description": "When the extraction and translation below were produced.",
       "type": "string",
       "format": "date-time"
+    },
+    "extraction_model": {
+      "description": "Model that produced the extraction and translation below.",
+      "type": "string",
+      "minLength": 1
     },
     "extracted": { "$ref": "#/$defs/extracted" },
     "translation": { "$ref": "#/$defs/translation" }
@@ -120,13 +126,17 @@
         "experience_years_min",
         "japanese_level",
         "japanese_source_text",
+        "jlpt_min",
         "english_level",
+        "toeic_min",
+        "english_source_text",
         "overseas_application",
         "visa_support",
         "visa_source_text",
         "salary_min",
         "salary_max",
-        "salary_converted_from_monthly",
+        "salary_monthly_min",
+        "salary_monthly_max",
         "location",
         "remote",
         "employment_type",
@@ -134,6 +144,9 @@
         "new_benefits",
         "posted_at",
         "closes_at",
+        "coding_test",
+        "tech_assignment",
+        "tech_screening_source_text",
         "new_requirements"
       ],
       "properties": {
@@ -189,8 +202,20 @@
           "description": "Sentence the japanese_level judgment is based on.",
           "$ref": "#/$defs/sourceText"
         },
+        "jlpt_min": {
+          "description": "JLPT grade the posting names, including \"equivalent to\" wording. Never inferred from a level phrase.",
+          "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
+        },
         "english_level": {
           "enum": ["none", "reading", "business", "unknown"]
+        },
+        "toeic_min": {
+          "description": "TOEIC score the posting names as required at hiring. Scores of other tests are not converted.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "english_source_text": {
+          "description": "Sentence the english_level judgment is based on.",
+          "$ref": "#/$defs/sourceText"
         },
         "overseas_application": {
           "description": "Whether applicants living outside Japan may apply. yes or no only when the posting says so.",
@@ -205,16 +230,20 @@
           "$ref": "#/$defs/sourceText"
         },
         "salary_min": {
-          "description": "Annual salary lower bound in units of 10,000 JPY.",
+          "description": "Annual salary lower bound in units of 10,000 JPY, as the posting states it. Never derived from a monthly figure.",
           "$ref": "#/$defs/numberOrUnknown"
         },
         "salary_max": {
-          "description": "Annual salary upper bound in units of 10,000 JPY. unknown for open-ended ranges.",
+          "description": "Annual salary upper bound in units of 10,000 JPY, as the posting states it. unknown for open-ended ranges.",
           "$ref": "#/$defs/numberOrUnknown"
         },
-        "salary_converted_from_monthly": {
-          "description": "true when the posting gave a monthly salary and the values above are that figure times 12.",
-          "type": "boolean"
+        "salary_monthly_min": {
+          "description": "Monthly salary lower bound in units of 10,000 JPY, as the posting states it.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "salary_monthly_max": {
+          "description": "Monthly salary upper bound in units of 10,000 JPY, as the posting states it.",
+          "$ref": "#/$defs/numberOrUnknown"
         },
         "location": {
           "description": "Prefecture names. Empty when the posting does not state a location.",
@@ -260,6 +289,18 @@
         "closes_at": {
           "description": "Only when the raw text states a deadline.",
           "$ref": "#/$defs/dateOrUnknown"
+        },
+        "coding_test": {
+          "description": "Timed problem solving in the selection process: algorithm tests, online coding tests, live coding. conditional when it depends on the position; not_listed when the posting lists its selection steps and this is not among them; no only when the posting says there is none.",
+          "enum": ["yes", "conditional", "not_listed", "no", "unknown"]
+        },
+        "tech_assignment": {
+          "description": "A take-home assignment in the selection process. conditional when it depends on the position; not_listed when the posting lists its selection steps and this is not among them; no only when the posting says there is none.",
+          "enum": ["yes", "conditional", "not_listed", "no", "unknown"]
+        },
+        "tech_screening_source_text": {
+          "description": "Sentence the coding_test and tech_assignment judgments are based on.",
+          "$ref": "#/$defs/sourceText"
         },
         "new_requirements": {
           "description": "Requirement phrases not in the tech dictionary, verbatim.",
