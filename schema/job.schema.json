@@ -73,9 +73,9 @@
       ]
     },
     "sourceText": {
-      "description": "Sentence(s) copied verbatim from the raw text. null when the posting has no such sentence.",
-      "type": ["string", "null"],
-      "minLength": 1
+      "description": "Passages copied verbatim from the raw text, one item per contiguous passage. Empty when the posting has no such passage.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
     },
     "stackList": {
       "type": "array",
@@ -168,7 +168,10 @@
             "fullstack",
             "mobile",
             "infra",
+            "security",
             "data",
+            "qa",
+            "corporate_it",
             "manager",
             "other"
           ]
@@ -207,7 +210,8 @@
           "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
         },
         "english_level": {
-          "enum": ["none", "reading", "business", "unknown"]
+          "description": "Judged from level wording only, never from a test score.",
+          "enum": ["none", "basic", "business", "unknown"]
         },
         "toeic_min": {
           "description": "TOEIC score the posting names as required at hiring. Scores of other tests are not converted.",

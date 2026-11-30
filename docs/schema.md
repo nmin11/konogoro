@@ -32,20 +32,20 @@
 | --- | --- | --- | --- |
 | `title_ja` | 문자열 | 원문 그대로 | 공고 제목 |
 | `company` | 문자열 | 기업 목록의 이름 | 그룹사 공고는 실제 모집 법인을 따로 기록 |
-| `role` | 선택 | backend, frontend, fullstack, mobile, infra, data, manager, other | 아래 직군 기준 참고 |
+| `role` | 선택 | backend, frontend, fullstack, mobile, infra, security, data, qa, corporate_it, manager, other | 아래 직군 기준 참고 |
 | `stack_required` | 목록 | 기술 사전의 이름 | 필수 요건에 적힌 기술 |
 | `stack_preferred` | 목록 | 기술 사전의 이름 | 우대 요건에 적힌 기술 |
 | `stack_any_of` | 목록의 목록 | 기술 사전의 이름 | "Java 또는 Kotlin"처럼 택일인 묶음 |
 | `experience_years_min` | 숫자 | 0 이상, 또는 unknown | 요구하는 최소 경력 |
 | `japanese_level` | 선택 | none, conversational, business, fluent, unknown | 아래 일본어 기준 참고 |
-| `japanese_source_text` | 문자열 | 원문 그대로 | 판단 근거가 된 문장 |
+| `japanese_source_text` | 목록 | 원문 그대로 | 판단 근거가 된 문장 |
 | `jlpt_min` | 선택 | N1, N2, N3, N4, N5, unknown | 공고가 적은 JLPT 등급 |
-| `english_level` | 선택 | none, reading, business, unknown | 아래 영어 기준 참고 |
+| `english_level` | 선택 | none, basic, business, unknown | 아래 영어 기준 참고 |
 | `toeic_min` | 숫자 | 점수, 또는 unknown | 공고가 적은 TOEIC 점수 |
-| `english_source_text` | 문자열 | 원문 그대로 | 영어 요건의 판단 근거가 된 문장 |
+| `english_source_text` | 목록 | 원문 그대로 | 영어 요건의 판단 근거가 된 문장 |
 | `overseas_application` | 선택 | yes, no, unknown | 해외 거주자의 지원 가능 여부 |
 | `visa_support` | 선택 | yes, conditional, no, unknown | 조건이 붙으면 conditional |
-| `visa_source_text` | 문자열 | 원문 그대로 | 비자 관련 문장. 조건의 내용을 여기서 확인 |
+| `visa_source_text` | 목록 | 원문 그대로 | 비자 관련 문장. 조건의 내용을 여기서 확인 |
 | `salary_min` | 숫자 | 만 엔 단위 연봉, 또는 unknown | 공고가 연봉을 적은 경우만 |
 | `salary_max` | 숫자 | 만 엔 단위 연봉, 또는 unknown | 공고가 연봉을 적은 경우만 |
 | `salary_monthly_min` | 숫자 | 만 엔 단위 월급, 또는 unknown | 공고가 월급을 적은 경우만 |
@@ -59,12 +59,22 @@
 | `closes_at` | 날짜 | 또는 unknown | 마감일을 명시한 경우만 |
 | `coding_test` | 선택 | yes, conditional, not_listed, no, unknown | 아래 기술 전형 기준 참고 |
 | `tech_assignment` | 선택 | yes, conditional, not_listed, no, unknown | 아래 기술 전형 기준 참고 |
-| `tech_screening_source_text` | 문자열 | 원문 그대로 | 코딩 테스트와 과제의 판단 근거가 된 문장 |
+| `tech_screening_source_text` | 목록 | 원문 그대로 | 코딩 테스트와 과제의 판단 근거가 된 문장 |
 | `new_requirements` | 목록 | 원문 문구 | 기술 사전에 없는 새로운 요건 표현 |
 
 ## 분류 기준
 
 같은 표현은 언제나 같은 값으로 분류되어야 한다. 아래 기준을 추출 프롬프트에 그대로 넣는다.
+
+### 근거 문장
+
+`_source_text`로 끝나는 네 항목에는 판단 근거가 된 원문을 그대로 옮긴다. 추출 결과를 원문과 기계로 대조하기 위해서다.
+
+- 값은 목록이다. 원문에서 이어져 있는 한 구간이 한 항목이다.
+- 근거가 떨어진 여러 곳에 있으면 항목을 나눈다. 사이의 내용을 건너뛰어 이어 붙이지 않는다.
+- 한 줄이면 줄머리 기호("- ", "・")를 뺀 나머지를 옮긴다. 여러 줄에 걸친 구간이면 줄머리 기호까지 원문 그대로 옮긴다.
+- 판단에 쓴 구간만 옮긴다. 전형 절차처럼 단계 전체가 근거일 때만 전체를 옮긴다.
+- 근거가 없으면 빈 목록이다.
 
 ### 일본어 수준
 
@@ -90,14 +100,17 @@
 | 값 | 뜻 | 원문 표현의 예 |
 | --- | --- | --- |
 | none | 영어를 요구하지 않음 | 英語力不問 |
-| reading | 문서를 읽거나 기초적인 소통이 가능한 수준 | 技術文書の読解, 基礎的な英語力, TOEIC 600~780 |
-| business | 영어로 업무를 수행하는 수준 | ビジネスレベル, 英語での会議, TOEIC 785 이상 |
-| unknown | 요건을 적지 않음 | 언급 없음 |
+| basic | 문서를 읽거나 기초적인 소통이 가능한 수준 | 技術文書の読解, 基礎的な英語力, ビジネス基礎レベル, 日常会話レベル |
+| business | 영어로 업무를 수행하는 수준 | ビジネスレベル, 英語での会議 |
+| unknown | 요건을 적지 않았거나 점수만 적음 | 언급 없음, TOEIC700点以上 |
 
 - 필수 요건에 적힌 것만 본다. 우대 요건의 영어는 수준에 반영하지 않는다.
+- "ビジネス基礎レベル"처럼 기초라고 한정한 표현은 `basic`이다.
 - 공고가 TOEIC 점수를 적었으면 `toeic_min`에 그 점수를 저장한다. "700점 상당"처럼 상당이라고 적어도 저장한다. 점수를 적지 않았으면 `unknown`이다.
 - 입사 시점의 요건과 입사 후 목표를 함께 적었으면 입사 시점의 점수를 저장한다.
-- 점수와 수준 표현이 함께 있으면 수준 표현을 따른다. 점수만 있으면 위 표의 구간으로 나눈다.
+- 수준과 점수는 따로 기록한다. 수준은 공고의 수준 표현으로만 정하고, 점수에서 수준을 짐작하지 않는다. 점수만 적은 공고의 수준은 `unknown`이다.
+- "TOEIC 700（ビジネスレベル）"처럼 둘을 함께 적었으면 `toeic_min`은 700, 수준은 `business`다.
+- 리포트에서는 점수를 600, 700, 800과 그 밖으로 묶어 보여준다.
 - 다른 시험(TOEFL, IELTS, 英検)의 점수는 `toeic_min`으로 환산하지 않는다. 근거 문장에만 남긴다.
 
 ### 직군
@@ -108,10 +121,15 @@
 | frontend | 웹 화면 개발 |
 | fullstack | 서버와 화면을 모두 필수로 요구하는 공고 |
 | mobile | iOS, Android, 크로스 플랫폼 앱 |
-| infra | 인프라, SRE, 클라우드, 보안 엔지니어 |
+| infra | 인프라, SRE, 클라우드, 플랫폼 운영 |
+| security | 보안 엔지니어, 취약점 진단, CSIRT, SOC, 보안 설계와 감사 |
 | data | 데이터 엔지니어, ML 엔지니어, 데이터 사이언티스트 |
+| qa | QA 엔지니어, 테스트 자동화 엔지니어, SET |
+| corporate_it | 사내 시스템을 맡는 직군. 社内SE, 情報システム, コーポレートIT, 사내 SaaS 운영과 헬프데스크 |
 | manager | 엔지니어링 매니저, 테크 리드 전담 |
-| other | PM, QA, 디자이너 등 인접 직군. 저장만 하고 공개하지 않음 |
+| other | PM, 디자이너 등 인접 직군. 저장만 하고 공개하지 않음 |
+
+`corporate_it`은 리포트 집계에 포함한다. 일본 IT 채용에서 비중이 큰 직군이기 때문이다. 다만 직군별로 나눠 보여주고, 개발 직군의 스택 통계에는 섞지 않는다.
 
 제목이 아니라 필수 요건으로 판단한다. 제목에 풀스택이라고 적었어도 필수 요건이 한쪽에만 있으면 그쪽으로 분류한다.
 
@@ -148,7 +166,7 @@
 
 - 전형에 있다고 밝혔으면 yes다.
 - 없다고 밝혔을 때만 no다. 적지 않았다고 no로 두지 않는다.
-- 공고가 전형 절차를 단계별로 적었는데 그 안에 없으면 `not_listed`다. 없을 가능성이 높지만 확인된 것은 아니라는 뜻이다. 이때 근거 문장에는 그 전형 절차를 저장한다.
+- 공고가 전형 절차를 단계별로 적었는데 그 안에 없으면 `not_listed`다. 없을 가능성이 높지만 확인된 것은 아니라는 뜻이다. 이때 근거 문장에는 그 전형 절차 전체를 저장한다.
 - 공고가 전형 절차를 적지 않았으면 `unknown`이다.
 - 두 필드는 따로 판단한다. 과제만 언급한 절차라면 `coding_test`는 `not_listed`다.
 - "포지션에 따라", "경우에 따라"처럼 조건이 붙으면 `conditional`이다.
@@ -285,3 +303,5 @@
 - [ ] 그룹사 공고를 모기업으로 집계할지 법인별로 나눌지
 - [ ] 공고 하나에 근무지가 여러 곳일 때 리포트에서 세는 방법
 - [ ] 技術課題를 과제로 분류하는 기준이 실제 전형과 맞는지
+- [ ] 복리후생 태그의 기준. 같은 공고를 모델 네 개로 뽑았을 때 태그가 거의 일치하지 않았다
+- [ ] `new_requirements`와 `new_benefits`에 남길 표현의 범위
