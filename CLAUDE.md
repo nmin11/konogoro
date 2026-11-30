@@ -83,6 +83,10 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 ## 기술 선택
 
 - Python은 `uv`로 관리
-- 추출과 번역은 Anthropic API의 저가 모델을 쓰고 구조화 출력으로 받음
-- 실행은 나중에 GitHub Actions의 일일 예약으로 이관
+- 수집은 GitHub Actions의 일일 예약으로 실행 (`.github/workflows/collect.yml`)
+  - 모델을 쓰지 않으므로 API 키가 필요 없음
   - 수집 코드는 Actions 전용 기능에 의존하지 않는 일반 스크립트로 구성
+- 추출과 번역은 로컬에서 Claude Code CLI로 실행하고, 구조화 출력으로 받음
+  - Anthropic API는 쓰지 않고 구독으로 처리
+  - 모델은 Fable을 쓰고, 한도 등으로 실패하면 Opus로 전환
+  - 주 1회는 반드시 실행하고, 처리 안 된 공고가 쌓이면 수시로 실행
