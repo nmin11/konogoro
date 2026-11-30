@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
 
-from konogoro_collector.adapters.files import FileRawStore
+from konogoro_collector.adapters.files import FileJobStore, FileRawStore
 from konogoro_collector.core.models import Posting, PostingRef
 
 REF = PostingRef("acme-1", "https://example.com/1")
@@ -41,3 +41,22 @@ def test_keeps_sources_apart(tmp_path):
     store.flush()
     assert (tmp_path / "raw" / "hrmos" / "index.json").exists()
     assert (tmp_path / "raw" / "herp" / "acme-1.txt").exists()
+
+
+def test_reads_back_what_was_saved(tmp_path):
+    store = FileRawStore(tmp_path, clock=lambda: datetime(2026, 11, 26, 16, 0, tzinfo=timezone.utc))
+    store.save("hrmos", REF, "Acme", Posting(title="t", text="本文\n", posted_at="2026-03-24"))
+    store.flush()
+
+    (raw,) = FileRawStore(tmp_path).read_all("hrmos")
+    assert (raw.source, raw.source_id, raw.company, raw.url) == ("hrmos", "acme-1", "Acme", REF.url)
+    assert (raw.text, raw.posted_at, raw.first_seen_at) == ("本文\n", "2026-03-24", "2026-11-27")
+    assert raw.fetched_at == "2026-11-26T16:00:00Z"
+
+
+def test_job_store_round_trip(tmp_path):
+    jobs = FileJobStore(tmp_path)
+    assert jobs.load("hrmos-acme-1") is None
+    jobs.save("hrmos-acme-1", {"job_id": "hrmos-acme-1", "title": "제목"})
+    assert jobs.load("hrmos-acme-1") == {"job_id": "hrmos-acme-1", "title": "제목"}
+    assert "제목" in (tmp_path / "jobs" / "hrmos-acme-1.json").read_text(encoding="utf-8")

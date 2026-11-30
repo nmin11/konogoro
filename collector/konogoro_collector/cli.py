@@ -1,6 +1,9 @@
-"""Collect raw posting text into the data repository.
+"""Command line entry point.
 
-    uv run python -m konogoro_collector.cli --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli collect --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
+
+collect needs no credentials. extract runs through the local Claude Code CLI.
 """
 
 import argparse
@@ -8,15 +11,17 @@ import logging
 import os
 import sys
 import tomllib
+from datetime import datetime, timezone
 from pathlib import Path
 
-from .adapters.files import FileRawStore
-from .adapters.http import PoliteClient
-from .core.collect import collect
+from .adapters.files import FileJobStore, FileRawStore
 from .core.models import Target
-from .sources.hrmos import HrmosSource
 
-TARGETS_PATH = Path(__file__).resolve().parent.parent / "targets.toml"
+COLLECTOR_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = COLLECTOR_DIR.parent
+TARGETS_PATH = COLLECTOR_DIR / "targets.toml"
+JOB_SCHEMA_PATH = REPO_DIR / "schema" / "job.schema.json"
+DEFINITION_PATH = REPO_DIR / "docs" / "schema.md"
 
 
 def load_targets(path: Path) -> list[Target]:
@@ -34,21 +39,10 @@ def load_targets(path: Path) -> list[Target]:
     ]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--data-dir",
-        type=Path,
-        default=os.environ.get("KONOGORO_DATA_DIR"),
-        help="path to the konogoro-data checkout (or set KONOGORO_DATA_DIR)",
-    )
-    parser.add_argument("--company", help="collect only this company")
-    parser.add_argument("--limit", type=int, help="fetch at most this many postings per company")
-    args = parser.parse_args()
-    if args.data_dir is None:
-        parser.error("--data-dir or KONOGORO_DATA_DIR is required")
-    if not args.data_dir.is_dir():
-        parser.error(f"data dir does not exist: {args.data_dir}")
+def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.http import PoliteClient
+    from .core.collect import collect
+    from .sources.hrmos import HrmosSource
 
     targets = load_targets(TARGETS_PATH)
     if args.company:
@@ -56,14 +50,87 @@ def main() -> int:
         if not targets:
             parser.error(f"no target named {args.company!r}")
 
-    logging.basicConfig(level=logging.WARNING, format="  %(levelname)s: %(message)s")
     client = PoliteClient()
     try:
         sources = {HrmosSource.name: HrmosSource(client)}
-        failures = collect(targets, sources, FileRawStore(args.data_dir), limit=args.limit)
+        return collect(targets, sources, FileRawStore(args.data_dir), limit=args.limit)
     finally:
         client.close()
-    return 1 if failures else 0
+
+
+def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.claude_code import ClaudeCodeExtractor
+    from .adapters.definition import read_sections
+    from .adapters.schema import JobSchemaValidator, load_job_schema, model_output_schema
+    from .core.extract import FallbackExtractor, extract_jobs
+    from .core.prompt import build_system_prompt
+
+    raws = FileRawStore(args.data_dir).read_all(args.source)
+    if args.ids_file:
+        wanted = [line.strip() for line in args.ids_file.read_text(encoding="utf-8").splitlines()]
+        wanted = [line for line in wanted if line and not line.startswith("#")]
+        known = {raw.source_id for raw in raws}
+        if unknown := [source_id for source_id in wanted if source_id not in known]:
+            parser.error(f"not in raw/{args.source}: {unknown}")
+        raws = [raw for raw in raws if raw.source_id in wanted]
+    raws = raws[: args.limit]
+
+    job_schema = load_job_schema(JOB_SCHEMA_PATH)
+    system_prompt = build_system_prompt(read_sections(DEFINITION_PATH))
+    output_schema = model_output_schema(job_schema)
+    models = [args.model] + [model for model in args.fallback_model.split(",") if model]
+    extractor = FallbackExtractor(
+        [ClaudeCodeExtractor(system_prompt, output_schema, model=model) for model in models]
+    )
+    return extract_jobs(
+        raws,
+        extractor,
+        FileJobStore(args.data_dir),
+        JobSchemaValidator(job_schema),
+        now=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        force=args.force,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="konogoro_collector.cli")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--data-dir",
+        type=Path,
+        default=os.environ.get("KONOGORO_DATA_DIR"),
+        help="path to the konogoro-data checkout (or set KONOGORO_DATA_DIR)",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    collect = commands.add_parser("collect", parents=[common], help="fetch raw posting text")
+    collect.add_argument("--company", help="collect only this company")
+    collect.add_argument("--limit", type=int, help="fetch at most this many postings per company")
+    collect.set_defaults(run=run_collect)
+
+    extract = commands.add_parser(
+        "extract", parents=[common], help="extract and translate collected postings"
+    )
+    extract.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
+    extract.add_argument("--ids-file", type=Path, help="file listing the source ids to extract")
+    extract.add_argument("--limit", type=int, help="extract at most this many postings")
+    extract.add_argument("--model", default="fable", help="Claude Code model to use (default: fable)")
+    extract.add_argument(
+        "--fallback-model",
+        default="opus",
+        help="models to use when the main one fails, comma-separated (default: opus)",
+    )
+    extract.add_argument("--force", action="store_true", help="redo postings already extracted")
+    extract.set_defaults(run=run_extract)
+
+    args = parser.parse_args()
+    if args.data_dir is None:
+        parser.error("--data-dir or KONOGORO_DATA_DIR is required")
+    if not args.data_dir.is_dir():
+        parser.error(f"data dir does not exist: {args.data_dir}")
+
+    logging.basicConfig(level=logging.WARNING, format="  %(levelname)s: %(message)s")
+    return 1 if args.run(args, parser) else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,83 @@
+import json
+import subprocess
+from types import SimpleNamespace
+
+import pytest
+
+from konogoro_collector.adapters.claude_code import ClaudeCodeExtractor
+from konogoro_collector.core.ports import ExtractionError
+from konogoro_collector.core.prompt import build_system_prompt
+
+ANSWER = {"extracted": {}, "translation": {}}
+
+
+def completed(result=None, returncode=0, stdout=None, stderr=""):
+    if stdout is None:
+        stdout = json.dumps(
+            result or {"is_error": False, "subtype": "success", "structured_output": ANSWER}
+        )
+    return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
+
+
+def extractor(outcome):
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    return ClaudeCodeExtractor("SYSTEM", {"type": "object"}, run=run), calls
+
+
+def option(command, name):
+    return command[command.index(name) + 1]
+
+
+def test_makes_a_plain_model_call_with_the_posting_as_input():
+    subject, calls = extractor(completed())
+    assert subject.extract("本文") == {**ANSWER, "model": "fable"}
+
+    command, kwargs = calls[0]
+    assert command[:2] == ["claude", "--print"]
+    assert option(command, "--model") == "fable"
+    assert option(command, "--system-prompt") == "SYSTEM"
+    assert json.loads(option(command, "--json-schema")) == {"type": "object"}
+    assert option(command, "--tools") == ""
+    assert option(command, "--setting-sources") == ""
+    assert kwargs["input"] == "<posting>\n本文\n</posting>\n"
+
+
+@pytest.mark.parametrize(
+    "outcome, message",
+    [
+        (FileNotFoundError(), "not installed"),
+        (subprocess.TimeoutExpired("claude", 300), "no answer"),
+        (completed(returncode=1, stdout="", stderr="not logged in"), "not logged in"),
+        (completed(stdout="oops"), "not JSON"),
+        (completed({"is_error": True, "subtype": "error_during_execution"}), "error_during_execution"),
+        (completed({"is_error": False, "subtype": "success", "result": "text only"}), "no structured output"),
+    ],
+)
+def test_every_failure_is_an_extraction_error(outcome, message):
+    subject, _ = extractor(outcome)
+    with pytest.raises(ExtractionError, match=message):
+        subject.extract("本文")
+
+
+def test_system_prompt_wraps_the_definition():
+    prompt = build_system_prompt("## 분류 기준\n내용\n")
+    assert "<definition>\n## 분류 기준\n내용\n</definition>" in prompt
+
+
+def test_reports_the_full_id_of_the_model_that_answered():
+    result = {
+        "is_error": False,
+        "subtype": "success",
+        "structured_output": ANSWER,
+        "modelUsage": {"small-model": {"outputTokens": 3}, "big-model": {"outputTokens": 900}},
+    }
+    subject, _ = extractor(completed(result))
+
+    assert subject.extract("本文")["model"] == "big-model"

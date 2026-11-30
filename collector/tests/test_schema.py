@@ -1,0 +1,59 @@
+import json
+from pathlib import Path
+
+from konogoro_collector.adapters.definition import PROMPT_SECTIONS, read_sections
+from konogoro_collector.adapters.schema import (
+    JobSchemaValidator,
+    load_job_schema,
+    model_output_schema,
+)
+
+REPO = Path(__file__).resolve().parents[2]
+JOB_SCHEMA = load_job_schema(REPO / "schema" / "job.schema.json")
+
+
+def walk(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from walk(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from walk(item)
+
+
+def test_model_schema_uses_only_what_structured_outputs_accept():
+    schema = model_output_schema(JOB_SCHEMA)
+    unsupported = {"$ref", "minLength", "pattern", "minimum", "minItems", "uniqueItems"}
+    for node in walk(schema):
+        assert not unsupported & node.keys(), node
+        assert not isinstance(node.get("type"), list), node
+        if node.get("type") == "object":
+            assert node["additionalProperties"] is False
+            assert set(node["required"]) == set(node["properties"])
+
+
+def test_model_schema_covers_extraction_and_translation_only():
+    schema = model_output_schema(JOB_SCHEMA)
+    assert set(schema["properties"]) == {"extracted", "translation"}
+    extracted = schema["properties"]["extracted"]["properties"]
+    assert "company" not in extracted and "first_seen_at" not in extracted
+    assert extracted["salary_min"] == {
+        "anyOf": [{"type": "number"}, {"const": "unknown"}],
+        "description": "Annual salary lower bound in units of 10,000 JPY, as the posting states it. Never derived from a monthly figure.",
+    }
+    assert {"type": "null"} in extracted["visa_source_text"]["anyOf"]
+
+
+def test_validator_reports_where_a_job_is_wrong():
+    validator = JobSchemaValidator(JOB_SCHEMA)
+    errors = validator.errors({"schema_version": 1})
+    assert any("job_id" in error for error in errors)
+
+
+def test_definition_sections_are_read_verbatim():
+    text = read_sections(REPO / "docs" / "schema.md")
+    for title in PROMPT_SECTIONS:
+        assert f"## {title}" in text
+    assert "### 일본어 수준" in text and "ビジネスレベル" in text
+    assert "## 중복 제거" not in text

@@ -27,3 +27,19 @@ class Posting:
     title: str
     text: str
     posted_at: str | None
+
+
+@dataclass(frozen=True)
+class RawPosting:
+    """A collected posting as read back from the raw store."""
+
+    source: str
+    source_id: str
+    company: str
+    url: str
+    title: str
+    posted_at: str | None
+    first_seen_at: str
+    fetched_at: str
+    raw_sha256: str
+    text: str
