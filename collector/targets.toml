@@ -15,3 +15,122 @@ slug = "moneyforward"
 categories = [
     "1666322478647443458", # エンジニア
 ]
+
+[[hrmos]]
+company = "ANDPAD"
+slug = "andpad"
+categories = [
+    "1400453786062708736", # development
+]
+
+[[hrmos]]
+company = "Loglass"
+slug = "loglass"
+categories = [
+    "1979778846053433345", # エンジニア
+]
+
+[[hrmos]]
+company = "estie"
+slug = "estie"
+categories = [
+    "1756293647827165184", # エンジニア
+]
+
+[[hrmos]]
+company = "STORES"
+slug = "storesinc"
+categories = [
+    "1801887340780732416", # エンジニア
+]
+
+[[hrmos]]
+company = "U-NEXT"
+slug = "unext"
+categories = [
+    "1981954316457373696", # 技術 / Engineering
+]
+
+[[hrmos]]
+company = "KLab"
+slug = "klab"
+categories = [
+    "1390576044679417856", # ゲーム事業 開発職
+]
+
+[[hrmos]]
+company = "Colopl"
+slug = "colopl"
+categories = [
+    "1140601831563546624", # エンジニア
+]
+
+[[hrmos]]
+company = "SEGA"
+slug = "sega"
+categories = [
+    "1725050699656523777", # プログラマ・エンジニア（CS）
+]
+
+[[hrmos]]
+company = "Square Enix"
+slug = "square-enix"
+categories = [
+    "1289769277345550336", # エンジニア（プログラマー）
+    "1289769724223475712", # インフラエンジニア
+    "1289769737364230144", # セキュリティ関連
+    "1289769751956213760", # アプリケーションエンジニア
+]
+
+# Companies below do not sort postings into categories, so engineering
+# postings are picked by title instead.
+
+[[hrmos]]
+company = "Cygames"
+slug = "cygames"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Medley"
+slug = "medley"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Capcom"
+slug = "capcom"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Bandai Namco Studios"
+slug = "bandainamcostudios"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Timee"
+slug = "timee"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "KINTO Technologies"
+slug = "kinto-technologies"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Aiming"
+slug = "aiming"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Kaonavi"
+slug = "kaonavi"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "pixiv"
+slug = "pixiv"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Nexon"
+slug = "nexon"
+title_filter = "engineering"
