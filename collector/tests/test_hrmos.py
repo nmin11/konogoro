@@ -135,3 +135,44 @@ def test_source_fetches_a_posting():
     ref = PostingRef("acme-001", "https://hrmos.co/pages/acme/jobs/001")
     posting = hrmos.HrmosSource(FakeFetcher({ref.url: POSTING_HTML})).fetch_posting(ref)
     assert posting.title == "Backend Engineer"
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Webバックエンドエンジニア", "【ブルーアーカイブ】Webフロントエンド開発", "QAリード", "Senior iOS Engineer", "社内SE"],
+)
+def test_engineering_filter_keeps_engineering_titles(title):
+    assert hrmos.title_matches("engineering", title)
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["事業開発マネージャー", "Localization Director", "翻訳／LQAスタッフ", "新卒エンジニア向け会社説明会", "[28卒]インフラエンジニア", "経理"],
+)
+def test_engineering_filter_drops_other_titles(title):
+    assert not hrmos.title_matches("engineering", title)
+
+
+def test_title_filter_limits_the_postings_listed():
+    fetcher = FakeFetcher({hrmos.list_url("acme"): LIST_HTML.replace("Frontend", "Sales")})
+    target = Target(company="Acme", source="hrmos", options={"slug": "acme", "title_filter": "engineering"})
+    # "Backend" alone is not a role name the filter knows; give it one.
+    fetcher.pages[hrmos.list_url("acme")] = fetcher.pages[hrmos.list_url("acme")].replace(
+        "Backend", "Backend Engineer"
+    )
+    fetcher.pages["https://hrmos.co/pages/acme/jobs?category=7&page=2"] = LIST_PAGE_2_HTML
+    fetcher.pages[hrmos.list_url("acme", "7")] = fetcher.pages[hrmos.list_url("acme")]
+
+    refs = hrmos.HrmosSource(fetcher).list_postings(target)
+
+    assert [ref.url for ref in refs] == [
+        "https://hrmos.co/pages/acme/jobs/001",
+        "https://hrmos.co/pages/acme/jobs/003",
+    ]
+
+
+def test_unknown_title_filter_is_an_error():
+    target = Target(company="Acme", source="hrmos", options={"slug": "acme", "title_filter": "nope"})
+
+    with pytest.raises(SourceError, match="unknown title_filter"):
+        hrmos.HrmosSource(FakeFetcher({})).list_postings(target)

@@ -79,7 +79,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     job_schema = load_job_schema(JOB_SCHEMA_PATH)
     system_prompt = build_system_prompt(read_sections(DEFINITION_PATH))
     output_schema = model_output_schema(job_schema)
-    models = [args.model] + [model for model in args.fallback_model.split(",") if model]
+    models = list(dict.fromkeys([args.model, *filter(None, args.fallback_model.split(","))]))
     extractor = FallbackExtractor(
         [ClaudeCodeExtractor(system_prompt, output_schema, model=model) for model in models]
     )

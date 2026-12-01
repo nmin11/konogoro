@@ -6,6 +6,8 @@ has the body in article.pg-body and a schema.org JobPosting block.
 Target options (targets.toml):
     slug        company path segment on hrmos.co
     categories  category ids to collect; all postings when omitted
+    title_filter  name of a TITLE_FILTERS entry; only postings whose title
+                  matches are collected. For companies without categories.
 """
 
 import hashlib
@@ -26,6 +28,24 @@ NAME = "hrmos"
 MAX_LIST_PAGES = 20
 BASE_URL = "https://hrmos.co/pages"
 
+# Title filters: a posting is kept when its title matches the first pattern
+# and not the second. 開発 alone is too broad (事業開発 is a business role),
+# and short acronyms must stand alone ("Director" contains "cto").
+TITLE_FILTERS = {
+    "engineering": (
+        re.compile(
+            r"エンジニア|プログラマ|アーキテクト|テックリード"
+            r"|(?<![事営]業)(?<!商品)(?<!組織)(?<!人材)(?<!店舗)開発"
+            r"|サーバ|インフラ|フロントエンド|バックエンド|セキュリティ|機械学習|データサイエンティスト"
+            r"|情報システム|情シス|社内SE"
+            r"|(?<![A-Za-z])(?:SRE|QA|CTO|VPoE|iOS|Android)(?![A-Za-z])"
+            r"|(?i:engineer|developer|programmer|architect)"
+        ),
+        # Events, new-graduate hiring and non-regular work.
+        re.compile(r"説明会|選考会|インターン|オープンカンパニー|アルバイト|フリーランス|新卒|\d{2}卒"),
+    ),
+}
+
 _SAFE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 _BLOCK_TAGS = {"p", "div", "section", "table", "tr", "blockquote", "pre"}
 _HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
@@ -34,6 +54,7 @@ _HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 @dataclass(frozen=True)
 class ListPage:
     job_urls: list[str]
+    titles: dict[str, str]
     next_urls: list[str]
     total: int | None
 
@@ -47,7 +68,11 @@ class HrmosSource:
     def list_postings(self, target: Target) -> list[PostingRef]:
         """Every posting in the target's categories, following pagination."""
         slug = target.options["slug"]
+        title_filter = target.options.get("title_filter")
+        if title_filter is not None and title_filter not in TITLE_FILTERS:
+            raise SourceError(f"{slug}: unknown title_filter {title_filter!r}")
         urls: list[str] = []
+        titles: dict[str, str] = {}
         for category in target.options.get("categories") or [None]:
             queue = [list_url(slug, category)]
             seen_pages: set[str] = set()
@@ -61,6 +86,7 @@ class HrmosSource:
                 page = parse_list(self._fetcher.get(page_url), page_url, slug)
                 total = page.total if total is None else total
                 found += [url for url in page.job_urls if url not in found]
+                titles.update(page.titles)
                 queue += [url for url in page.next_urls if url not in seen_pages]
             if total is not None and total != len(found):
                 logger.warning(
@@ -68,10 +94,17 @@ class HrmosSource:
                     slug, category, total, len(found),
                 )
             urls += [url for url in found if url not in urls]
+        if title_filter:
+            urls = [url for url in urls if title_matches(title_filter, titles.get(url, ""))]
         return [PostingRef(source_id=source_id(slug, url), url=url) for url in urls]
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
         return parse_posting(self._fetcher.get(ref.url))
+
+
+def title_matches(title_filter: str, title: str) -> bool:
+    wanted, unwanted = TITLE_FILTERS[title_filter]
+    return bool(wanted.search(title)) and not unwanted.search(title)
 
 
 def list_url(slug: str, category: str | None = None) -> str:
@@ -91,11 +124,13 @@ def parse_list(html: str, page_url: str, slug: str) -> ListPage:
     soup = BeautifulSoup(html, "html.parser")
     job_prefix = f"{BASE_URL}/{slug}/jobs/"
 
-    job_urls = []
+    job_urls, titles = [], {}
     for link in soup.select("li.jsc-joblist-cassette > a[href]"):
         url = urljoin(page_url, link["href"])
         if url.startswith(job_prefix) and url not in job_urls:
             job_urls.append(url)
+            heading = link.select_one("h2")
+            titles[url] = " ".join(heading.get_text().split()) if heading else ""
 
     next_urls = [
         urljoin(page_url, link["href"]) for link in soup.select("nav.pg-pagenation a[href]")
@@ -109,7 +144,7 @@ def parse_list(html: str, page_url: str, slug: str) -> ListPage:
     elif total_input and total_input.get("value", "").isdigit():
         total = int(total_input["value"])
 
-    return ListPage(job_urls=job_urls, next_urls=next_urls, total=total)
+    return ListPage(job_urls=job_urls, titles=titles, next_urls=next_urls, total=total)
 
 
 def parse_posting(html: str) -> Posting:
