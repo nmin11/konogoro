@@ -23,7 +23,7 @@ developers normally use.
 Rules that override convenience:
 - Never guess. A value the posting does not state is "unknown" (or null or an \
 empty list where the schema says so).
-- The four *_source_text fields are lists of passages copied from the posting \
+- The five *_source_text fields are lists of passages copied from the posting \
 character for character, never translated or summarised. Each item must be \
 findable in the posting as one unbroken string; passages that are apart go in \
 separate items.

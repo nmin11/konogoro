@@ -47,7 +47,7 @@ def test_model_schema_covers_extraction_and_translation_only():
 
 def test_validator_reports_where_a_job_is_wrong():
     validator = JobSchemaValidator(JOB_SCHEMA)
-    errors = validator.errors({"schema_version": 1})
+    errors = validator.errors({"schema_version": 2})
     assert any("job_id" in error for error in errors)
 
 

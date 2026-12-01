@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 1
+      "const": 2
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -131,6 +131,7 @@
         "toeic_min",
         "english_source_text",
         "overseas_application",
+        "overseas_source_text",
         "visa_support",
         "visa_source_text",
         "salary_min",
@@ -224,6 +225,10 @@
         "overseas_application": {
           "description": "Whether applicants living outside Japan may apply. yes or no only when the posting says so.",
           "enum": ["yes", "no", "unknown"]
+        },
+        "overseas_source_text": {
+          "description": "Sentence the overseas_application judgment is based on.",
+          "$ref": "#/$defs/sourceText"
         },
         "visa_support": {
           "description": "yes only when support is stated without conditions; conditional when any condition is attached.",
