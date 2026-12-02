@@ -3,10 +3,22 @@
 raw/<source>/<source_id>.txt   posting text, exactly as hashed
 raw/<source>/index.json        what the collector knows about each posting
 jobs/<job_id>.json             extraction and translation of one posting
+
+An index entry also tracks whether the posting is still listed:
+    missed_on    days on which the company's list was read and the posting
+                 was not on it; dropped as soon as it is listed again
+    closed_at    set once it was missing on CLOSE_AFTER_DAYS days, to the
+                 first of those days
+    reopenings   earlier closures of a posting that came back
+    baseline     first seen on a run whose scope was new, so first_seen_at
+                 says nothing about when it was posted
+
+raw/<source>/scopes.json       per company, a hash of the scope last read completely
 """
 
 import hashlib
 import json
+from collections.abc import Collection
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -14,6 +26,7 @@ from zoneinfo import ZoneInfo
 from ..core.models import Posting, PostingRef, RawPosting, SaveStatus
 
 JST = ZoneInfo("Asia/Tokyo")
+CLOSE_AFTER_DAYS = 3
 
 
 class FileRawStore:
@@ -21,6 +34,8 @@ class FileRawStore:
         self._raw_dir = data_dir / "raw"
         self._clock = clock
         self._indexes: dict[str, dict[str, dict]] = {}
+        self._scopes: dict[str, dict[str, str]] = {}
+        self._opened: dict[tuple[str, str], str] = {}
 
     def save(self, source: str, ref: PostingRef, company: str, posting: Posting) -> SaveStatus:
         now = self._clock()
@@ -31,12 +46,14 @@ class FileRawStore:
         previous = index.get(ref.source_id)
         if previous is None:
             status = "new"
+        elif "closed_at" in previous:
+            status = "reopened"
         elif previous["raw_sha256"] != digest:
             status = "changed"
         else:
             status = "unchanged"
 
-        if status != "unchanged":
+        if previous is None or previous["raw_sha256"] != digest:
             directory = self._raw_dir / source
             directory.mkdir(parents=True, exist_ok=True)
             (directory / f"{ref.source_id}.txt").write_text(posting.text, encoding="utf-8")
@@ -51,18 +68,61 @@ class FileRawStore:
             "fetched_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "raw_sha256": digest,
         }
+        baseline = previous.get("baseline") if previous else self._is_new_scope(source, company)
+        if baseline:
+            index[ref.source_id]["baseline"] = True
+        reopenings = list(previous.get("reopenings", [])) if previous else []
+        if status == "reopened":
+            reopenings.append({"closed_at": previous["closed_at"], "reopened_at": today})
+        if reopenings:
+            index[ref.source_id]["reopenings"] = reopenings
         return status
 
-    def flush(self) -> None:
-        for source, index in self._indexes.items():
-            if not index:
+    def open_scope(self, source: str, company: str, scope: str) -> None:
+        self._opened[source, company] = hashlib.sha256(scope.encode("utf-8")).hexdigest()
+
+    def settle_scope(self, source: str, company: str) -> None:
+        self._scope_index(source)[company] = self._opened[source, company]
+
+    def _is_new_scope(self, source: str, company: str) -> bool:
+        opened = self._opened.get((source, company))
+        return opened is not None and self._scope_index(source).get(company) != opened
+
+    def has_open(self, source: str, company: str) -> bool:
+        return any(
+            entry["company"] == company and "closed_at" not in entry
+            for entry in self._index(source).values()
+        )
+
+    def record_listing(self, source: str, company: str, listed_ids: Collection[str]) -> list[str]:
+        today = self._clock().astimezone(JST).date().isoformat()
+        closed = []
+        for source_id, entry in self._index(source).items():
+            if entry["company"] != company or "closed_at" in entry:
                 continue
-            directory = self._raw_dir / source
-            directory.mkdir(parents=True, exist_ok=True)
-            (directory / "index.json").write_text(
-                json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
+            if source_id in listed_ids:
+                entry.pop("missed_on", None)
+                continue
+            missed_on = entry.setdefault("missed_on", [])
+            if today not in missed_on:
+                missed_on.append(today)
+            if len(missed_on) >= CLOSE_AFTER_DAYS:
+                entry["closed_at"] = missed_on[0]
+                del entry["missed_on"]
+                closed.append(source_id)
+        return closed
+
+    def flush(self) -> None:
+        for name, by_source in (("index.json", self._indexes), ("scopes.json", self._scopes)):
+            for source, content in by_source.items():
+                if not content:
+                    continue
+                directory = self._raw_dir / source
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / name).write_text(
+                    json.dumps(dict(sorted(content.items())), ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
 
     def read_all(self, source: str) -> list[RawPosting]:
         directory = self._raw_dir / source
@@ -83,12 +143,16 @@ class FileRawStore:
         ]
 
     def _index(self, source: str) -> dict[str, dict]:
-        if source not in self._indexes:
-            path = self._raw_dir / source / "index.json"
-            self._indexes[source] = (
-                json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-            )
-        return self._indexes[source]
+        return self._load(self._indexes, source, "index.json")
+
+    def _scope_index(self, source: str) -> dict[str, str]:
+        return self._load(self._scopes, source, "scopes.json")
+
+    def _load(self, cache: dict[str, dict], source: str, name: str) -> dict:
+        if source not in cache:
+            path = self._raw_dir / source / name
+            cache[source] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        return cache[source]
 
 
 class FileJobStore:

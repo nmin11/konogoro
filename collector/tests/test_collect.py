@@ -13,6 +13,9 @@ class FakeSource:
     def __init__(self, postings: dict[str, dict[str, Posting | None]]):
         self._postings = postings
 
+    def scope(self, target):
+        return target.company
+
     def list_postings(self, target):
         if target.company not in self._postings:
             raise SourceError("list unavailable")
@@ -28,20 +31,37 @@ class FakeSource:
 
 
 class FakeStore:
-    def __init__(self):
+    def __init__(self, open_companies=()):
         self.saved = []
+        self.listings = []
+        self.open_companies = set(open_companies)
         self.flushed = False
+        self.opened = []
+        self.settled = []
+
+    def open_scope(self, source, company, scope):
+        self.opened.append((source, company, scope))
+
+    def settle_scope(self, source, company):
+        self.settled.append(company)
 
     def save(self, source, ref, company, posting):
         self.saved.append((source, ref.source_id, company, posting.title))
         return "new"
 
+    def has_open(self, source, company):
+        return company in self.open_companies
+
+    def record_listing(self, source, company, listed_ids):
+        self.listings.append((source, company, sorted(listed_ids)))
+        return ["id-gone"] if company in self.open_companies else []
+
     def flush(self):
         self.flushed = True
 
 
-def run(source, targets, **kwargs):
-    store, lines = FakeStore(), []
+def run(source, targets, store=None, **kwargs):
+    store, lines = store or FakeStore(), []
     failures = collect(targets, {"fake": source}, store, report=lines.append, **kwargs)
     return failures, store, lines
 
@@ -69,6 +89,48 @@ def test_a_failed_list_skips_only_that_target():
     assert [saved[2] for saved in store.saved] == ["Acme"]
     assert lines[0] == "Down: list failed: list unavailable"
     assert store.flushed
+
+
+def test_records_the_whole_list_even_when_fetches_fail_or_are_limited():
+    source = FakeSource({"Acme": {"u1": None, "u2": Posting("b", "y", None)}})
+    _, store, _ = run(source, [Target("Acme", "fake")], limit=1)
+    assert store.listings == [("fake", "Acme", ["id-u1", "id-u2"])]
+
+
+def test_a_failed_list_is_not_evidence_of_closing():
+    source = FakeSource({"Acme": {"u1": Posting("a", "x", None)}})
+    _, store, _ = run(source, [Target("Down", "fake"), Target("Acme", "fake")])
+    assert [listing[1] for listing in store.listings] == ["Acme"]
+
+
+def test_an_empty_list_is_distrusted_while_postings_are_open():
+    source = FakeSource({"Acme": {}, "Fresh": {}})
+    failures, store, lines = run(
+        source, [Target("Acme", "fake"), Target("Fresh", "fake")], FakeStore({"Acme"})
+    )
+    assert failures == 1
+    assert store.listings == [("fake", "Fresh", [])]
+    assert lines[-1] == "Acme: empty list while postings are open; not counted as missing"
+
+
+def test_reports_closed_postings():
+    source = FakeSource({"Acme": {"u1": Posting("a", "x", None)}})
+    failures, _, lines = run(source, [Target("Acme", "fake")], FakeStore({"Acme"}))
+    assert failures == 0
+    assert lines[-1] == "Acme: closed 1: id-gone"
+
+
+def test_settles_the_scope_only_after_a_complete_run():
+    full = {"u1": Posting("a", "x", None), "u2": Posting("b", "y", None)}
+    source = FakeSource({"Whole": full, "Broken": {"u3": None}, "Cut": dict(full)})
+    targets = [Target(name, "fake") for name in ("Whole", "Broken", "Cut", "Down")]
+
+    _, store, _ = run(source, targets[:2] + targets[3:])
+    assert [opened[1] for opened in store.opened] == ["Whole", "Broken", "Down"]
+    assert store.settled == ["Whole"]
+
+    _, store, _ = run(source, [targets[2]], limit=1)
+    assert store.settled == []
 
 
 def test_limit_caps_postings_per_target():

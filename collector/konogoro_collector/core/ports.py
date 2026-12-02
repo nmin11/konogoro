@@ -5,6 +5,7 @@ an API SDK or touch the file system.
 Those live in sources/ and adapters/.
 """
 
+from collections.abc import Collection
 from typing import Any, Protocol
 
 from .models import Posting, PostingRef, RawPosting, SaveStatus, Target
@@ -25,6 +26,10 @@ class Source(Protocol):
 
     name: str
 
+    def scope(self, target: Target) -> str:
+        """Everything that decides which of the company's postings are collected.
+        A different string means postings may turn up that were open all along."""
+
     def list_postings(self, target: Target) -> list[PostingRef]: ...
 
     def fetch_posting(self, ref: PostingRef) -> Posting: ...
@@ -32,6 +37,20 @@ class Source(Protocol):
 
 class RawStore(Protocol):
     def save(self, source: str, ref: PostingRef, company: str, posting: Posting) -> SaveStatus: ...
+
+    def open_scope(self, source: str, company: str, scope: str) -> None:
+        """Announce the scope of this run.
+        Until it is settled, postings saved for the first time are marked as baseline."""
+
+    def settle_scope(self, source: str, company: str) -> None:
+        """The announced scope was read completely; later new postings are really new."""
+
+    def has_open(self, source: str, company: str) -> bool:
+        """Whether any posting of the company is on record as not closed."""
+
+    def record_listing(self, source: str, company: str, listed_ids: Collection[str]) -> list[str]:
+        """Note which of the company's postings were on today's complete list.
+        Returns the ids of postings that have now been missing long enough to count as closed."""
 
     def flush(self) -> None: ...
 

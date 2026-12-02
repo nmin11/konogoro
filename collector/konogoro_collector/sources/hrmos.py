@@ -69,6 +69,14 @@ class HrmosSource:
     def __init__(self, fetcher: Fetcher):
         self._fetcher = fetcher
 
+    def scope(self, target: Target) -> str:
+        title_filter = target.options.get("title_filter")
+        patterns = [pattern.pattern for pattern in TITLE_FILTERS.get(title_filter, ())]
+        return json.dumps(
+            [target.options["slug"], sorted(target.options.get("categories") or []), patterns],
+            ensure_ascii=False,
+        )
+
     def list_postings(self, target: Target) -> list[PostingRef]:
         """Every posting in the target's categories, following pagination."""
         slug = target.options["slug"]

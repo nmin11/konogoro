@@ -14,8 +14,29 @@ def collect(
     limit: int | None = None,
     report: Callable[[str], None] = print,
 ) -> int:
-    """Returns the number of failures."""
+    """Returns the number of failures.
+
+    A posting counts as closed only on the evidence of complete lists:
+    a company whose list could not be read,
+    or came back empty while postings are on record as open,
+    is left out of that day's judgement.
+
+    A company's scope is what the collector looks at: its categories and filters.
+    Postings first seen under a new scope were mostly open already,
+    so the store marks them as baseline until one run reads the scope completely.
+    """
+    targets = list(targets)
+    scopes: dict[tuple[str, str], list[str]] = {}
+    for target in targets:
+        source = sources[target.source]
+        scopes.setdefault((source.name, target.company), []).append(source.scope(target))
+    for (source_name, company), parts in scopes.items():
+        store.open_scope(source_name, company, "\n".join(sorted(parts)))
+
     failures = 0
+    incomplete: set[tuple[str, str]] = set()
+    listed: dict[tuple[str, str], set[str]] = {}
+    unreliable: set[tuple[str, str]] = set()
     try:
         for target in targets:
             source = sources[target.source]
@@ -24,7 +45,12 @@ def collect(
             except SourceError as error:
                 report(f"{target.company}: list failed: {error}")
                 failures += 1
+                unreliable.add((source.name, target.company))
+                incomplete.add((source.name, target.company))
                 continue
+            listed.setdefault((source.name, target.company), set()).update(
+                ref.source_id for ref in refs
+            )
 
             counts: Counter[str] = Counter()
             for ref in refs[:limit]:
@@ -37,8 +63,23 @@ def collect(
                 counts[store.save(source.name, ref, target.company, posting)] += 1
 
             failures += counts["failed"]
+            if counts["failed"] or len(refs[:limit]) < len(refs):
+                incomplete.add((source.name, target.company))
             summary = ", ".join(f"{name} {count}" for name, count in sorted(counts.items()))
             report(f"{target.company}: listed {len(refs)}; {summary or 'nothing fetched'}")
+
+        for key in scopes.keys() - incomplete:
+            store.settle_scope(*key)
+
+        for (source_name, company), ids in listed.items():
+            if (source_name, company) in unreliable:
+                continue
+            if not ids and store.has_open(source_name, company):
+                report(f"{company}: empty list while postings are open; not counted as missing")
+                failures += 1
+                continue
+            if closed := store.record_listing(source_name, company, ids):
+                report(f"{company}: closed {len(closed)}: {', '.join(sorted(closed))}")
     finally:
         store.flush()
     return failures

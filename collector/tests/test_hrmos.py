@@ -176,3 +176,13 @@ def test_unknown_title_filter_is_an_error():
 
     with pytest.raises(SourceError, match="unknown title_filter"):
         hrmos.HrmosSource(FakeFetcher({})).list_postings(target)
+
+
+def test_scope_changes_with_categories_and_filters():
+    source = hrmos.HrmosSource(fetcher=None)
+    base = source.scope(Target("Acme", "hrmos", {"slug": "acme", "categories": ["1", "2"]}))
+    assert base == source.scope(Target("Acme", "hrmos", {"slug": "acme", "categories": ["2", "1"]}))
+    assert base != source.scope(Target("Acme", "hrmos", {"slug": "acme", "categories": ["1"]}))
+    assert base != source.scope(
+        Target("Acme", "hrmos", {"slug": "acme", "categories": ["1", "2"], "title_filter": "engineering"})
+    )
