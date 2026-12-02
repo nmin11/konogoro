@@ -139,7 +139,7 @@ def test_source_fetches_a_posting():
 
 @pytest.mark.parametrize(
     "title",
-    ["Webバックエンドエンジニア", "【ブルーアーカイブ】Webフロントエンド開発", "QAリード", "Senior iOS Engineer", "社内SE"],
+    ["Webバックエンドエンジニア", "【ブルーアーカイブ】Webフロントエンド開発", "QAリード", "Senior iOS Engineer", "社内SE", "Lead CRE", "DBRE"],
 )
 def test_engineering_filter_keeps_engineering_titles(title):
     assert hrmos.title_matches("engineering", title)
@@ -147,7 +147,7 @@ def test_engineering_filter_keeps_engineering_titles(title):
 
 @pytest.mark.parametrize(
     "title",
-    ["事業開発マネージャー", "Localization Director", "翻訳／LQAスタッフ", "新卒エンジニア向け会社説明会", "[28卒]インフラエンジニア", "経理"],
+    ["事業開発マネージャー", "Localization Director", "翻訳／LQAスタッフ", "新卒エンジニア向け会社説明会", "[28卒]インフラエンジニア", "経理", "AIプロダクト開発PdM", "PMM(プロダクトマーケティングマネージャー)"],
 )
 def test_engineering_filter_drops_other_titles(title):
     assert not hrmos.title_matches("engineering", title)
