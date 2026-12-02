@@ -128,9 +128,11 @@
         "japanese_source_text",
         "jlpt_min",
         "japanese_preferred",
+        "jlpt_preferred",
         "english_level",
         "toeic_min",
         "english_preferred",
+        "toeic_preferred",
         "english_source_text",
         "language_either",
         "overseas_application",
@@ -213,24 +215,32 @@
           "$ref": "#/$defs/sourceText"
         },
         "jlpt_min": {
-          "description": "JLPT grade the posting names as required, including \"equivalent to\" wording. A grade in the preferred qualifications is not stored here. Never inferred from a level phrase.",
+          "description": "JLPT grade the posting names as required, including \"equivalent to\" wording. A grade in the preferred qualifications goes in jlpt_preferred. Never inferred from a level phrase.",
           "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
         },
         "japanese_preferred": {
           "description": "yes when the preferred qualifications mention Japanese. japanese_level and jlpt_min cover required ones only.",
           "enum": ["yes", "no"]
         },
+        "jlpt_preferred": {
+          "description": "JLPT grade named in the preferred qualifications. unknown when none is named there.",
+          "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
+        },
         "english_level": {
           "description": "Required qualifications only. Judged from level wording only, never from a test score.",
           "enum": ["none", "basic", "business", "unknown"]
         },
         "toeic_min": {
-          "description": "TOEIC score the posting names as required at hiring, including \"equivalent to\" wording. A score in the preferred qualifications is not stored here. Scores of other tests are not converted.",
+          "description": "TOEIC score the posting names as required at hiring, including \"equivalent to\" wording. A score in the preferred qualifications goes in toeic_preferred. Scores of other tests are not converted.",
           "$ref": "#/$defs/numberOrUnknown"
         },
         "english_preferred": {
           "description": "yes when the preferred requirements mention English. english_level and toeic_min cover required ones only.",
           "enum": ["yes", "no"]
+        },
+        "toeic_preferred": {
+          "description": "TOEIC score named in the preferred qualifications. unknown when none is named there.",
+          "$ref": "#/$defs/numberOrUnknown"
         },
         "english_source_text": {
           "description": "Sentences the english_level and english_preferred judgments are based on.",

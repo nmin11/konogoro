@@ -14,8 +14,8 @@ QUOTES = dict(zip(QUOTE_FIELDS, ("ja", "en", "overseas", "visa", "screen")))
 
 GROUPS = [
     ("직군과 스택", ["role", "stack_required", "stack_preferred", "stack_any_of", "experience_years_min", "new_requirements"]),
-    ("일본어", ["japanese_level", "jlpt_min", "japanese_preferred", "japanese_source_text"]),
-    ("영어", ["english_level", "toeic_min", "english_preferred", "english_source_text", "language_either"]),
+    ("일본어", ["japanese_level", "jlpt_min", "japanese_preferred", "jlpt_preferred", "japanese_source_text"]),
+    ("영어", ["english_level", "toeic_min", "english_preferred", "toeic_preferred", "english_source_text", "language_either"]),
     ("지원 조건", ["overseas_application", "overseas_source_text", "visa_support", "visa_source_text"]),
     ("기술 전형", ["coding_test", "tech_assignment", "tech_screening_source_text"]),
     ("급여", ["salary_min", "salary_max", "salary_monthly_min", "salary_monthly_max"]),

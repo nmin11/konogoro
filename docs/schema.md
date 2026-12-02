@@ -28,7 +28,7 @@
 
 ## 추출 항목
 
-공고에서 뽑는 항목은 35개다.  
+공고에서 뽑는 항목은 37개다.  
 값을 알 수 없을 때는 추측하지 않고 `unknown`으로 둔다.
 
 | 필드 | 형식 | 허용 값 | 비고 |
@@ -44,9 +44,11 @@
 | `japanese_source_text` | 목록 | 원문 그대로 | 판단 근거 문장. 우대 요건의 문장도 포함 |
 | `jlpt_min` | 선택 | N1, N2, N3, N4, N5, unknown | JLPT 등급 |
 | `japanese_preferred` | 선택 | yes, no | 우대 요건에 일본어가 있는지 |
+| `jlpt_preferred` | 선택 | N1, N2, N3, N4, N5, unknown | 우대 요건의 JLPT 등급 |
 | `english_level` | 선택 | none, basic, business, unknown | 아래 영어 기준 참고 |
 | `toeic_min` | 숫자 | 점수, 또는 unknown | TOEIC 점수 |
 | `english_preferred` | 선택 | yes, no | 우대 요건에 영어가 있는지 |
+| `toeic_preferred` | 숫자 | 점수, 또는 unknown | 우대 요건의 TOEIC 점수 |
 | `english_source_text` | 목록 | 원문 그대로 | 영어 요건의 판단 근거 문장. 우대 요건의 문장도 포함 |
 | `language_either` | 선택 | yes, no | 일본어와 영어 중 택일 여부 |
 | `overseas_application` | 선택 | yes, no, unknown | 해외 거주자 지원 가능 여부 |
@@ -107,7 +109,8 @@
 - 공고에 있는 JLPT 등급을 `jlpt_min`에 기입
 - `japanese_level`과 `jlpt_min`은 필수 요건에 적힌 것만 확인
 - 우대 요건에 일본어가 있으면 `japanese_preferred`를 `yes`로 둠
-  - 우대 요건에 적힌 JLPT 등급은 `jlpt_min`에 넣지 않고 근거 문장에만 남김
+  - 우대 요건에 적힌 JLPT 등급은 `jlpt_min`이 아니라 `jlpt_preferred`에 기입
+- 공고 화면에서는 일본어 요건 옆에 우대 여부와 우대 등급을 함께 표시
 
 ### 영어 수준
 
@@ -123,7 +126,8 @@
 
 - `english_level`과 `toeic_min`은 필수 요건에 적힌 것만 확인하고 우대 조건은 확인하지 않음
 - 우대 요건에 영어가 있으면 `english_preferred`를 `yes`로 둠
-- 우대 요건에 적힌 TOEIC 점수는 `toeic_min`에 넣지 않고 근거 문장에만 남김
+  - 우대 요건에 적힌 TOEIC 점수는 `toeic_min`이 아니라 `toeic_preferred`에 저장
+- 공고 화면에서는 영어 요건 옆에 우대 여부와 우대 점수를 함께 표시
 - "ビジネス基礎レベル"처럼 기초라고 한정한 표현은 `basic`
 - 공고가 TOEIC 점수를 적었으면 `toeic_min`에 그 점수를 저장
 - 입사 시점의 요건과 입사 후 목표를 함께 적었으면 입사 시점의 점수를 저장
