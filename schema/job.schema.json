@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 3
+      "const": 4
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -127,6 +127,7 @@
         "japanese_level",
         "japanese_source_text",
         "jlpt_min",
+        "japanese_preferred",
         "english_level",
         "toeic_min",
         "english_preferred",
@@ -204,16 +205,20 @@
           "$ref": "#/$defs/numberOrUnknown"
         },
         "japanese_level": {
-          "description": "A JLPT grade, when the posting names one, decides the level over any level wording: N1 is fluent, N2 is business, N3 or lower is conversational. Japanese or English, either one, is not none: record the level as written and set language_either.",
+          "description": "Required qualifications only. A JLPT grade, when the posting names one, decides the level over any level wording: N1 is fluent, N2 is business, N3 or lower is conversational. Japanese or English, either one, is not none: record the level as written and set language_either.",
           "enum": ["none", "conversational", "business", "fluent", "unknown"]
         },
         "japanese_source_text": {
-          "description": "Sentence the japanese_level judgment is based on.",
+          "description": "Sentences the japanese_level and japanese_preferred judgments are based on.",
           "$ref": "#/$defs/sourceText"
         },
         "jlpt_min": {
-          "description": "JLPT grade the posting names, including \"equivalent to\" wording. Never inferred from a level phrase.",
+          "description": "JLPT grade the posting names as required, including \"equivalent to\" wording. A grade in the preferred qualifications is not stored here. Never inferred from a level phrase.",
           "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
+        },
+        "japanese_preferred": {
+          "description": "yes when the preferred qualifications mention Japanese. japanese_level and jlpt_min cover required ones only.",
+          "enum": ["yes", "no"]
         },
         "english_level": {
           "description": "Required qualifications only. Judged from level wording only, never from a test score.",

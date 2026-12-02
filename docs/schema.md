@@ -28,7 +28,7 @@
 
 ## 추출 항목
 
-공고에서 뽑는 항목은 34개다.  
+공고에서 뽑는 항목은 35개다.  
 값을 알 수 없을 때는 추측하지 않고 `unknown`으로 둔다.
 
 | 필드 | 형식 | 허용 값 | 비고 |
@@ -41,8 +41,9 @@
 | `stack_any_of` | 목록의 목록 | 기술 사전의 이름 | 택일 묶음 |
 | `experience_years_min` | 숫자 | 0 이상, 또는 unknown | 요구하는 최소 경력 |
 | `japanese_level` | 선택 | none, conversational, business, fluent, unknown | 아래 일본어 기준 참고 |
-| `japanese_source_text` | 목록 | 원문 그대로 | 판단 근거 문장 |
+| `japanese_source_text` | 목록 | 원문 그대로 | 판단 근거 문장. 우대 요건의 문장도 포함 |
 | `jlpt_min` | 선택 | N1, N2, N3, N4, N5, unknown | JLPT 등급 |
+| `japanese_preferred` | 선택 | yes, no | 우대 요건에 일본어가 있는지 |
 | `english_level` | 선택 | none, basic, business, unknown | 아래 영어 기준 참고 |
 | `toeic_min` | 숫자 | 점수, 또는 unknown | TOEIC 점수 |
 | `english_preferred` | 선택 | yes, no | 우대 요건에 영어가 있는지 |
@@ -104,6 +105,9 @@
   - 택일이 아니거나 한쪽 언어만 적었으면 `no`
   - "일본어 없이 지원 가능"은 `japanese_level`이 `none`이거나 `language_either`가 `yes`인 공고로 셈
 - 공고에 있는 JLPT 등급을 `jlpt_min`에 기입
+- `japanese_level`과 `jlpt_min`은 필수 요건에 적힌 것만 확인
+- 우대 요건에 일본어가 있으면 `japanese_preferred`를 `yes`로 둠
+  - 우대 요건에 적힌 JLPT 등급은 `jlpt_min`에 넣지 않고 근거 문장에만 남김
 
 ### 영어 수준
 
