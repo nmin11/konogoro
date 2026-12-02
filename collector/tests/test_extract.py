@@ -1,7 +1,4 @@
-import pytest
-
 from konogoro_collector.core.extract import (
-    FallbackExtractor,
     build_job,
     extract_jobs,
     job_id_for,
@@ -134,60 +131,6 @@ def test_invalid_output_is_not_saved():
     assert failures == 1
     assert jobs.saved == {}
     assert lines == ["hrmos-acme-1: invalid: extracted/role: bad"]
-
-
-class NamedExtractor:
-    def __init__(self, name, broken=False):
-        self.name, self.broken, self.calls = name, broken, 0
-
-    def extract(self, text):
-        self.calls += 1
-        if self.broken:
-            raise ExtractionError(f"{self.name} hit its limit")
-        return {**output(), "model": self.name}
-
-
-def test_fallback_is_used_only_when_the_preferred_model_fails():
-    first, second = NamedExtractor("first"), NamedExtractor("second")
-    extractor = FallbackExtractor([first, second], report=lambda line: None)
-
-    assert extractor.extract("本文")["model"] == "first"
-    assert second.calls == 0
-
-    first.broken = True
-    assert extractor.extract("本文")["model"] == "second"
-
-
-def test_preferred_model_is_dropped_after_failing_in_a_row():
-    first, second = NamedExtractor("first", broken=True), NamedExtractor("second")
-    extractor = FallbackExtractor([first, second], patience=2, report=lambda line: None)
-
-    for _ in range(4):
-        assert extractor.extract("本文")["model"] == "second"
-
-    assert first.calls == 2
-
-
-def test_a_recovered_preferred_model_resets_the_count():
-    first, second = NamedExtractor("first", broken=True), NamedExtractor("second")
-    extractor = FallbackExtractor([first, second], patience=2, report=lambda line: None)
-
-    extractor.extract("本文")
-    first.broken = False
-    extractor.extract("本文")
-    first.broken = True
-    extractor.extract("本文")
-
-    assert first.calls == 3
-
-
-def test_fails_when_every_model_fails():
-    extractor = FallbackExtractor(
-        [NamedExtractor("first", broken=True), NamedExtractor("second", broken=True)]
-    )
-
-    with pytest.raises(ExtractionError, match="first hit its limit; second hit its limit"):
-        extractor.extract("本文")
 
 
 def test_job_records_the_model_that_extracted_it():

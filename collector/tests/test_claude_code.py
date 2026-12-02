@@ -37,11 +37,11 @@ def option(command, name):
 
 def test_makes_a_plain_model_call_with_the_posting_as_input():
     subject, calls = extractor(completed())
-    assert subject.extract("本文") == {**ANSWER, "model": "fable"}
+    assert subject.extract("本文") == {**ANSWER, "model": "opus"}
 
     command, kwargs = calls[0]
     assert command[:2] == ["claude", "--print"]
-    assert option(command, "--model") == "fable"
+    assert option(command, "--model") == "opus"
     assert option(command, "--system-prompt") == "SYSTEM"
     assert json.loads(option(command, "--json-schema")) == {"type": "object"}
     assert option(command, "--tools") == ""

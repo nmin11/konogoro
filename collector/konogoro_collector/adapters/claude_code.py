@@ -12,7 +12,7 @@ from typing import Any
 
 from ..core.ports import ExtractionError
 
-MODEL = "fable"
+MODEL = "opus"
 TIMEOUT_SECONDS = 300
 
 

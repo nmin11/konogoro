@@ -1,6 +1,6 @@
 """Turn collected raw text into job records (schema/job.schema.json)."""
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from .models import RawPosting
@@ -47,42 +47,6 @@ def build_job(raw: RawPosting, output: dict[str, Any], extracted_at: str) -> dic
         "extracted": extracted,
         "translation": output["translation"],
     }
-
-
-class FallbackExtractor:
-    """Tries the preferred extractor first and the next one when it fails.
-
-    Once the preferred one has failed `patience` postings in a row, it is
-    skipped for the rest of the run: a usage limit does not lift mid-run.
-    """
-
-    def __init__(
-        self,
-        extractors: Sequence[Extractor],
-        patience: int = 2,
-        report: Callable[[str], None] = print,
-    ):
-        self._extractors = list(extractors)
-        self._patience = patience
-        self._report = report
-        self._strikes = 0
-
-    def extract(self, text: str) -> dict[str, Any]:
-        errors = []
-        for position, extractor in enumerate(self._extractors):
-            try:
-                output = extractor.extract(text)
-            except ExtractionError as error:
-                errors.append(str(error))
-                continue
-            self._strikes = self._strikes + 1 if position else 0
-            if position and self._strikes >= self._patience and len(self._extractors) > 1:
-                self._extractors = self._extractors[position:]
-                self._report(f"  switching to {output['model']} for the rest of the run")
-            elif position:
-                self._report(f"  fell back to {output['model']}: {errors[0]}")
-            return output
-        raise ExtractionError("; ".join(errors))
 
 
 def missing_quotes(job: dict[str, Any], raw_text: str) -> list[str]:

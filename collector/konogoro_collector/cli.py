@@ -63,7 +63,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .adapters.claude_code import ClaudeCodeExtractor
     from .adapters.definition import read_sections
     from .adapters.schema import JobSchemaValidator, load_job_schema, model_output_schema
-    from .core.extract import FallbackExtractor, extract_jobs
+    from .core.extract import extract_jobs
     from .core.prompt import build_system_prompt
 
     raws = FileRawStore(args.data_dir).read_all(args.source)
@@ -79,13 +79,9 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     job_schema = load_job_schema(JOB_SCHEMA_PATH)
     system_prompt = build_system_prompt(read_sections(DEFINITION_PATH))
     output_schema = model_output_schema(job_schema)
-    models = list(dict.fromkeys([args.model, *filter(None, args.fallback_model.split(","))]))
-    extractor = FallbackExtractor(
-        [ClaudeCodeExtractor(system_prompt, output_schema, model=model) for model in models]
-    )
     return extract_jobs(
         raws,
-        extractor,
+        ClaudeCodeExtractor(system_prompt, output_schema, model=args.model),
         FileJobStore(args.data_dir),
         JobSchemaValidator(job_schema),
         now=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -132,12 +128,7 @@ def main() -> int:
     extract.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
     extract.add_argument("--ids-file", type=Path, help="file listing the source ids to extract")
     extract.add_argument("--limit", type=int, help="extract at most this many postings")
-    extract.add_argument("--model", default="fable", help="Claude Code model to use (default: fable)")
-    extract.add_argument(
-        "--fallback-model",
-        default="opus",
-        help="models to use when the main one fails, comma-separated (default: opus)",
-    )
+    extract.add_argument("--model", default="opus", help="Claude Code model to use (default: opus)")
     extract.add_argument("--force", action="store_true", help="redo postings already extracted")
     extract.set_defaults(run=run_extract)
 
