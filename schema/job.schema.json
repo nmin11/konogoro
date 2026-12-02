@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 2
+      "const": 3
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -129,7 +129,9 @@
         "jlpt_min",
         "english_level",
         "toeic_min",
+        "english_preferred",
         "english_source_text",
+        "language_either",
         "overseas_application",
         "overseas_source_text",
         "visa_support",
@@ -202,6 +204,7 @@
           "$ref": "#/$defs/numberOrUnknown"
         },
         "japanese_level": {
+          "description": "A JLPT grade, when the posting names one, decides the level over any level wording: N1 is fluent, N2 is business, N3 or lower is conversational. Japanese or English, either one, is not none: record the level as written and set language_either.",
           "enum": ["none", "conversational", "business", "fluent", "unknown"]
         },
         "japanese_source_text": {
@@ -213,23 +216,31 @@
           "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
         },
         "english_level": {
-          "description": "Judged from level wording only, never from a test score.",
+          "description": "Required qualifications only. Judged from level wording only, never from a test score.",
           "enum": ["none", "basic", "business", "unknown"]
         },
         "toeic_min": {
-          "description": "TOEIC score the posting names as required at hiring. Scores of other tests are not converted.",
+          "description": "TOEIC score the posting names as required at hiring, including \"equivalent to\" wording. A score in the preferred qualifications is not stored here. Scores of other tests are not converted.",
           "$ref": "#/$defs/numberOrUnknown"
         },
+        "english_preferred": {
+          "description": "yes when the preferred requirements mention English. english_level and toeic_min cover required ones only.",
+          "enum": ["yes", "no"]
+        },
         "english_source_text": {
-          "description": "Sentence the english_level judgment is based on.",
+          "description": "Sentences the english_level and english_preferred judgments are based on.",
           "$ref": "#/$defs/sourceText"
+        },
+        "language_either": {
+          "description": "yes when the posting accepts Japanese or English, either one. Each level is still recorded as written.",
+          "enum": ["yes", "no"]
         },
         "overseas_application": {
           "description": "Whether applicants living outside Japan may apply. yes or no only when the posting says so.",
           "enum": ["yes", "no", "unknown"]
         },
         "overseas_source_text": {
-          "description": "Sentence the overseas_application judgment is based on.",
+          "description": "Sentence the overseas_application judgment is based on, whether or not it is about visas.",
           "$ref": "#/$defs/sourceText"
         },
         "visa_support": {
