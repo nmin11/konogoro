@@ -32,7 +32,7 @@
 | --- | --- | --- | --- |
 | `title_ja` | 문자열 | 원문 그대로 | 공고 제목 |
 | `company` | 문자열 | 기업 목록의 이름 | 그룹사 공고는 실제 모집 법인을 따로 기록 |
-| `role` | 선택 | backend, frontend, fullstack, mobile, infra, security, data, qa, corporate_it, manager, other | 아래 직군 기준 참고 |
+| `role` | 선택 | backend, frontend, fullstack, mobile, game_client, game_server, infra, security, data, qa, corporate_it, manager, other | 아래 직군 기준 참고 |
 | `stack_required` | 목록 | 기술 사전의 이름 | 필수 요건에 적힌 기술 |
 | `stack_preferred` | 목록 | 기술 사전의 이름 | 우대 요건에 적힌 기술 |
 | `stack_any_of` | 목록의 목록 | 기술 사전의 이름 | "Java 또는 Kotlin"처럼 택일인 묶음 |
@@ -122,6 +122,8 @@
 | frontend | 웹 화면 개발 |
 | fullstack | 서버와 화면을 모두 필수로 요구하는 공고 |
 | mobile | iOS, Android, 크로스 플랫폼 앱 |
+| game_client | 게임 클라이언트 프로그래머. 게임 플레이, UI, 캐릭터와 적 AI 등 게임 본체의 구현. 그래픽스, 렌더링, 게임 엔진, 게임 개발용 툴도 포함 |
+| game_server | 게임 서버 프로그래머. 게임 타이틀의 API, 실시간 통신, 매칭 서버 |
 | infra | 인프라, SRE, 클라우드, 플랫폼 운영 |
 | security | 보안 엔지니어, 취약점 진단, CSIRT, SOC, 보안 설계와 감사 |
 | data | 데이터 엔지니어, ML 엔지니어, 데이터 사이언티스트 |
@@ -131,6 +133,12 @@
 | other | PM, 디자이너 등 인접 직군. 저장만 하고 공개하지 않음 |
 
 `corporate_it`은 리포트 집계에 포함한다. 일본 IT 채용에서 비중이 큰 직군이기 때문이다. 다만 직군별로 나눠 보여주고, 개발 직군의 스택 통계에는 섞지 않는다.
+
+게임 직군 둘은 게임 타이틀이나 게임 엔진을 만드는 공고에만 쓴다.
+
+- 게임 타이틀의 서버는 `backend`가 아니라 `game_server`, 게임 본체의 구현은 `mobile`이나 `other`가 아니라 `game_client`다.
+- 게임 회사의 공고라도 웹 서비스, 사내 플랫폼, 인프라, 데이터, QA는 일반 직군으로 분류한다.
+- 클라이언트와 서버를 모두 맡는 공고는 필수 요건의 비중이 큰 쪽으로 분류한다.
 
 제목이 아니라 필수 요건으로 판단한다. 제목에 풀스택이라고 적었어도 필수 요건이 한쪽에만 있으면 그쪽으로 분류한다.
 

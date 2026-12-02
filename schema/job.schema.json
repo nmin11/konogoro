@@ -168,6 +168,8 @@
             "frontend",
             "fullstack",
             "mobile",
+            "game_client",
+            "game_server",
             "infra",
             "security",
             "data",
