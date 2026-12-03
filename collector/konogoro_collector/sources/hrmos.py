@@ -38,14 +38,13 @@ TITLE_FILTERS = {
             r"|(?<![事営]業)(?<!商品)(?<!組織)(?<!人材)(?<!店舗)開発"
             r"|サーバ|インフラ|フロントエンド|バックエンド|セキュリティ|機械学習|データサイエンティスト"
             r"|情報システム|情シス|社内SE"
-            r"|(?<![A-Za-z])(?:SRE|CRE|DBRE|QA|CTO|VPoE|iOS|Android)(?![A-Za-z])"
-            r"|(?i:engineer|developer|programmer|architect)"
+            r"|プロダクトマネージャ|プロジェクトマネージャ"
+            r"|(?<![A-Za-z])(?:SRE|CRE|DBRE|QA|CTO|VPoE|iOS|Android|PdM|PjM|PMO)(?![A-Za-z])"
+            r"|(?i:engineer|developer|programmer|architect|product manager|project manager)"
         ),
-        # Events, new-graduate hiring, non-regular work and product managers
-        # ("プロダクト開発PdM" would otherwise match 開発).
+        # Events, new-graduate hiring and non-regular work.
         re.compile(
             r"説明会|選考会|インターン|オープンカンパニー|アルバイト|フリーランス|新卒|\d{2}卒"
-            r"|プロダクトマネージャ|(?<![A-Za-z])PdM(?![A-Za-z])"
         ),
     ),
 }

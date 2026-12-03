@@ -22,7 +22,7 @@ slug = "andpad"
 categories = [
     "1400453786062708736", # development
 ]
-title_filter = "engineering" # the category also holds PdM, presales and design
+title_filter = "engineering" # the category also holds presales and design
 
 [[hrmos]]
 company = "Loglass"
