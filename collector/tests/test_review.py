@@ -37,13 +37,9 @@ def test_quotes_are_highlighted_in_the_raw_text():
     assert '必須: <mark class="ja">日本語ビジネスレベル</mark> &lt;b&gt;' in page
 
 
-def test_a_quote_missing_from_the_raw_text_is_flagged():
-    page = render_review([(RAW, job(english_source_text=["TOEIC 700"]))])
+def test_only_a_quote_missing_from_the_raw_text_is_flagged():
+    missing = render_review([(RAW, job(english_source_text=["TOEIC 700"]))])
+    verbatim = render_review([(RAW, job(english_source_text=["英語: TOEIC700点以上"]))])
 
-    assert "원문에 없는 문장" in page
-
-
-def test_a_verbatim_quote_is_not_flagged():
-    page = render_review([(RAW, job(english_source_text=["英語: TOEIC700点以上"]))])
-
-    assert "원문에 없는 문장" not in page
+    assert "원문에 없는 문장" in missing
+    assert "원문에 없는 문장" not in verbatim

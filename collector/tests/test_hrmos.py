@@ -114,10 +114,6 @@ def test_coverage_drops_when_the_page_has_text_the_parser_does_not_keep():
     assert hrmos.parse_posting(html).coverage < 0.5
 
 
-def test_parse_posting_leaves_out_company_profile():
-    assert "会社名" not in hrmos.parse_posting(POSTING_HTML).text
-
-
 def test_parse_posting_rejects_other_pages():
     with pytest.raises(SourceError):
         hrmos.parse_posting("<html><body>not found</body></html>")

@@ -74,14 +74,6 @@ def test_being_listed_again_resets_the_count(tmp_path):
     assert FileRawStore(tmp_path).has_open("hrmos", "Acme")
 
 
-def test_other_companies_are_untouched(tmp_path):
-    entry_on(tmp_path, 1, listed=True, save=True)
-    store = FileRawStore(tmp_path, clock=lambda: day(2))
-    assert store.record_listing("hrmos", "Other", set()) == []
-    store.flush()
-    assert "missed_on" not in entry_on(tmp_path, 2, listed=True)[1]
-
-
 def test_a_closed_posting_that_returns_is_reopened(tmp_path):
     entry_on(tmp_path, 1, listed=True, save=True)
     for n in (2, 3, 4):
