@@ -95,6 +95,16 @@ def test_parse_posting_text():
     )
 
 
+def test_parse_posting_keeps_every_markdown_section():
+    html = POSTING_HTML.replace(
+        '<section class="pg-descriptions">',
+        '<section class="pg-markdown"><h2>必須スキル</h2><p>Goの経験</p></section><section class="pg-descriptions">',
+        1,
+    )
+    text = hrmos.parse_posting(html).text
+    assert "- Kubernetes\n\n## 必須スキル\n\nGoの経験\n\n## 給与" in text
+
+
 def test_parse_posting_leaves_out_company_profile():
     assert "会社名" not in hrmos.parse_posting(POSTING_HTML).text
 

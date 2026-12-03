@@ -164,12 +164,12 @@ def parse_posting(html: str) -> Posting:
     soup = BeautifulSoup(html, "html.parser")
 
     title_tag = soup.select_one("h1.sg-corporate-name")
-    body = soup.select_one("article.pg-body section.pg-markdown")
-    if title_tag is None or body is None:
+    bodies = soup.select("article.pg-body section.pg-markdown")
+    if title_tag is None or not bodies:
         raise SourceError("not an HRMOS posting page")
     title = _inline_text(title_tag)
 
-    parts = [f"# {title}", _to_text(body)]
+    parts = [f"# {title}", *(_to_text(body) for body in bodies)]
     conditions = soup.select_one("article.pg-body section.pg-descriptions")
     if conditions is not None:
         for row in conditions.select("tr"):
