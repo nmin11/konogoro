@@ -10,14 +10,14 @@ from ..core.extract import QUOTE_FIELDS
 from ..core.models import RawPosting
 
 # Each quote field is highlighted in the raw text with its own colour.
-QUOTES = dict(zip(QUOTE_FIELDS, ("ja", "en", "overseas", "visa", "screen")))
+QUOTES = dict(zip(QUOTE_FIELDS, ("ja", "en", "overseas", "visa", "screen", "aptitude")))
 
 GROUPS = [
     ("직군과 스택", ["role", "stack_required", "stack_preferred", "stack_any_of", "experience_years_min", "new_requirements"]),
     ("일본어", ["japanese_level", "jlpt_min", "japanese_preferred", "jlpt_preferred", "japanese_source_text"]),
     ("영어", ["english_level", "toeic_min", "english_preferred", "toeic_preferred", "english_source_text", "language_either"]),
     ("지원 조건", ["overseas_application", "overseas_source_text", "visa_support", "visa_source_text"]),
-    ("기술 전형", ["coding_test", "tech_assignment", "tech_screening_source_text"]),
+    ("기술 전형", ["coding_test", "tech_assignment", "tech_screening_source_text", "aptitude_test", "aptitude_source_text"]),
     ("급여", ["salary_min", "salary_max", "salary_monthly_min", "salary_monthly_max"]),
     ("근무", ["hiring_entity", "location", "remote", "employment_type", "benefits", "new_benefits"]),
     ("날짜", ["posted_at", "closes_at"]),
@@ -25,9 +25,9 @@ GROUPS = [
 
 STYLE = """
 :root { --bg:#fff; --fg:#1c1c1c; --muted:#6b6b6b; --line:#dedede; --panel:#f6f6f4;
-  --ja:#ffe08a; --en:#b9e0ff; --overseas:#ffc9b0; --visa:#c9f0c0; --screen:#f3c6f0; }
+  --ja:#ffe08a; --en:#b9e0ff; --overseas:#ffc9b0; --visa:#c9f0c0; --screen:#f3c6f0; --aptitude:#c8cdf5; }
 @media (prefers-color-scheme: dark) { :root { --bg:#161616; --fg:#e6e6e6; --muted:#9a9a9a;
-  --line:#333; --panel:#1f1f1f; --ja:#6b5200; --en:#0f4a73; --overseas:#7a3415; --visa:#24551c; --screen:#5c2759; } }
+  --line:#333; --panel:#1f1f1f; --ja:#6b5200; --en:#0f4a73; --overseas:#7a3415; --visa:#24551c; --screen:#5c2759; --aptitude:#2f3675; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--fg);
   font:14px/1.6 -apple-system,"Apple SD Gothic Neo","Hiragino Sans",sans-serif; }
@@ -46,7 +46,7 @@ th, td { text-align:left; vertical-align:top; padding:3px 8px 3px 0; border-bott
 th { font-weight:normal; color:var(--muted); width:11.5em; font-family:ui-monospace,monospace; font-size:12px; }
 td { overflow-wrap:anywhere; white-space:pre-wrap; }
 mark { color:inherit; border-radius:2px; padding:1px 0; }
-.ja { background:var(--ja); } .overseas { background:var(--overseas); } .en { background:var(--en); } .visa { background:var(--visa); } .screen { background:var(--screen); }
+.ja { background:var(--ja); } .overseas { background:var(--overseas); } .en { background:var(--en); } .visa { background:var(--visa); } .screen { background:var(--screen); } .aptitude { background:var(--aptitude); }
 .warn { color:#c0392b; font-weight:600; }
 .unknown { color:var(--muted); }
 ul { margin:0; padding-left:18px; }

@@ -6,7 +6,7 @@ from typing import Any
 from .models import RawPosting
 from .ports import ExtractionError, Extractor, JobStore, JobValidator
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # Fields holding passages quoted from the raw text.
 QUOTE_FIELDS = (
@@ -15,6 +15,7 @@ QUOTE_FIELDS = (
     "overseas_source_text",
     "visa_source_text",
     "tech_screening_source_text",
+    "aptitude_source_text",
 )
 
 

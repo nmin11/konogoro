@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 4
+      "const": 5
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -153,6 +153,8 @@
         "coding_test",
         "tech_assignment",
         "tech_screening_source_text",
+        "aptitude_test",
+        "aptitude_source_text",
         "new_requirements"
       ],
       "properties": {
@@ -162,7 +164,7 @@
           "minLength": 1
         },
         "hiring_entity": {
-          "description": "Legal entity actually hiring, when it differs from company (group postings). null otherwise.",
+          "description": "Legal entity the work is for, verbatim, when the posting says it differs from company (group postings, secondment). null otherwise.",
           "type": ["string", "null"],
           "minLength": 1
         },
@@ -175,13 +177,20 @@
             "mobile",
             "game_client",
             "game_server",
+            "game_other",
             "infra",
             "security",
             "data",
+            "ai",
             "qa",
+            "cre",
+            "fde",
             "corporate_it",
             "manager",
-            "other"
+            "pm",
+            "open",
+            "other",
+            "not_engineering"
           ]
         },
         "stack_required": {
@@ -337,6 +346,14 @@
         },
         "tech_screening_source_text": {
           "description": "Sentence the coding_test and tech_assignment judgments are based on.",
+          "$ref": "#/$defs/sourceText"
+        },
+        "aptitude_test": {
+          "description": "An aptitude or personality test in the selection process (適性検査, SPI, CAB). conditional when it may be requested; not_listed when the posting lists its selection steps and this is not among them; no only when the posting says there is none.",
+          "enum": ["yes", "conditional", "not_listed", "no", "unknown"]
+        },
+        "aptitude_source_text": {
+          "description": "Sentence the aptitude_test judgment is based on, and any passage describing the test.",
           "$ref": "#/$defs/sourceText"
         },
         "new_requirements": {
