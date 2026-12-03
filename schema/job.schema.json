@@ -164,7 +164,7 @@
           "minLength": 1
         },
         "hiring_entity": {
-          "description": "Legal entity the work is for, verbatim, when the posting says it differs from company (group postings, secondment). null otherwise.",
+          "description": "Legal entity the work is for, without its legal form (株式会社, Inc.), when the posting says it differs from company (group postings, secondment). null otherwise.",
           "type": ["string", "null"],
           "minLength": 1
         },
