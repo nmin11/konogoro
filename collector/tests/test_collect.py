@@ -133,6 +133,15 @@ def test_settles_the_scope_only_after_a_complete_run():
     assert store.settled == []
 
 
+def test_a_thin_posting_is_saved_but_counted_as_a_failure():
+    source = FakeSource({"Acme": {"u1": Posting("a", "x", None, coverage=0.2), "u2": Posting("b", "y", None, coverage=1.0)}})
+    store, lines = FakeStore(), []
+    failures = collect([Target("Acme", "fake")], {"fake": source}, store, report=lines.append)
+    assert failures == 1
+    assert any("thin" in line and "u1" in line and "20%" in line for line in lines)
+    assert "thin postings, check the parser: Acme 1" in lines
+
+
 def test_limit_caps_postings_per_target():
     source = FakeSource({"Acme": {"u1": Posting("a", "x", None), "u2": Posting("b", "y", None)}})
     _, store, _ = run(source, [Target("Acme", "fake")], limit=1)

@@ -6,6 +6,8 @@ from collections.abc import Callable, Iterable, Mapping
 from .models import Target
 from .ports import RawStore, Source, SourceError
 
+MIN_COVERAGE = 0.9
+
 
 def collect(
     targets: Iterable[Target],
@@ -15,6 +17,10 @@ def collect(
     report: Callable[[str], None] = print,
 ) -> int:
     """Returns the number of failures.
+
+    A thin posting, one whose text covers too little of its page,
+    is saved like any other but counted as a failure,
+    so a parser that has fallen behind the page layout is noticed the day it happens.
 
     A posting counts as closed only on the evidence of complete lists:
     a company whose list could not be read,
@@ -37,6 +43,7 @@ def collect(
     incomplete: set[tuple[str, str]] = set()
     listed: dict[tuple[str, str], set[str]] = {}
     unreliable: set[tuple[str, str]] = set()
+    thin: Counter[str] = Counter()
     try:
         for target in targets:
             source = sources[target.source]
@@ -61,6 +68,9 @@ def collect(
                     counts["failed"] += 1
                     continue
                 counts[store.save(source.name, ref, target.company, posting)] += 1
+                if posting.coverage is not None and posting.coverage < MIN_COVERAGE:
+                    report(f"  thin: {ref.url}: kept {posting.coverage:.0%} of the page text")
+                    thin[target.company] += 1
 
             failures += counts["failed"]
             if counts["failed"] or len(refs[:limit]) < len(refs):
@@ -80,6 +90,11 @@ def collect(
                 continue
             if closed := store.record_listing(source_name, company, ids):
                 report(f"{company}: closed {len(closed)}: {', '.join(sorted(closed))}")
+
+        if thin:
+            by_company = ", ".join(f"{company} {count}" for company, count in sorted(thin.items()))
+            report(f"thin postings, check the parser: {by_company}")
+            failures += sum(thin.values())
     finally:
         store.flush()
     return failures

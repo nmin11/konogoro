@@ -37,7 +37,11 @@ POSTING_HTML = """
 <h1 class="sg-corporate-name"> Backend
   Engineer </h1>
 <article class="pg-body">
-  <section class="pg-markdown">
+  <section class="pg-markdown jsc-markdown-text">
+    <h2>私たちについて</h2>
+    <p>Acmeは道具を作る会社です。</p>
+  </section>
+  <section class="pg-markdown jsc-markdown-text">
     <h2>業務内容</h2>
     <p>APIの開発<br/>運用</p>
     <ul>
@@ -52,6 +56,7 @@ POSTING_HTML = """
   <section class="pg-descriptions"><table>
     <tr><th>会社名</th><td>Acme</td></tr>
   </table></section>
+  <section class="pg-apply-box"><a>応募する</a></section>
 </article>
 """
 
@@ -87,22 +92,26 @@ def test_parse_posting_text():
     assert posting.posted_at == "2026-03-24"
     assert posting.text == (
         "# Backend Engineer\n\n"
+        "## 私たちについて\n\n"
+        "Acmeは道具を作る会社です。\n\n"
         "## 業務内容\n\n"
         "APIの開発\n運用\n\n"
         "- Go\n- Kubernetes\n\n"
         "## 給与\n\n"
         "年収 600万円\n賞与あり\n"
     )
+    assert posting.coverage >= 1
 
 
-def test_parse_posting_keeps_every_markdown_section():
+def test_coverage_drops_when_the_page_has_text_the_parser_does_not_keep():
+    """A layout change that moves the role into a section the parser does not
+    know must show up as low coverage, not pass silently."""
     html = POSTING_HTML.replace(
         '<section class="pg-descriptions">',
-        '<section class="pg-markdown"><h2>必須スキル</h2><p>Goの経験</p></section><section class="pg-descriptions">',
+        f'<section class="pg-new-layout"><p>{"必須スキル" * 20}</p></section><section class="pg-descriptions">',
         1,
     )
-    text = hrmos.parse_posting(html).text
-    assert "- Kubernetes\n\n## 必須スキル\n\nGoの経験\n\n## 給与" in text
+    assert hrmos.parse_posting(html).coverage < 0.5
 
 
 def test_parse_posting_leaves_out_company_profile():

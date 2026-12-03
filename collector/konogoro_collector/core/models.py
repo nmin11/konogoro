@@ -27,6 +27,7 @@ class Posting:
     title: str
     text: str
     posted_at: str | None
+    coverage: float | None = None
 
 
 @dataclass(frozen=True)

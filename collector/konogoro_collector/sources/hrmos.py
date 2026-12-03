@@ -178,7 +178,34 @@ def parse_posting(html: str) -> Posting:
                 parts.append(f"## {_inline_text(header)}\n\n{_to_text(cell, keep_newlines=True)}")
 
     text = "\n\n".join(part for part in parts if part).strip() + "\n"
-    return Posting(title=title, text=text, posted_at=_posted_at(soup))
+    return Posting(
+        title=title,
+        text=text,
+        posted_at=_posted_at(soup),
+        coverage=_coverage(soup, kept="\n\n".join(parts[1:])),
+    )
+
+
+def _coverage(soup: BeautifulSoup, kept: str) -> float | None:
+    """Share of the page's posting text that was kept.
+
+    The page side is everything in the article except what is left out on purpose:
+    the company profile (every descriptions table after the first) and the apply box.
+    Anything else that goes missing lowers the share.
+    """
+    article = soup.select_one("article.pg-body")
+    if article is None:
+        return None
+    left_out = article.select("section.pg-descriptions")[1:] + article.select("section.pg-apply-box")
+    expected = _visible_chars(article) - sum(_visible_chars(section) for section in left_out)
+    if expected <= 0:
+        return None
+    return len(re.sub(r"\s", "", kept)) / expected
+
+
+def _visible_chars(tag: Tag) -> int:
+    texts = (str(node) for node in tag.find_all(string=True) if node.parent.name not in {"script", "style"})
+    return len(re.sub(r"\s", "", "".join(texts)))
 
 
 def _posted_at(soup: BeautifulSoup) -> str | None:
