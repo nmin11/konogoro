@@ -69,26 +69,17 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 - 목록에서 사라진 공고는 마감으로 기록
   - 공고가 열려 있던 기간과 열린 공고 수의 추이에 활용
 
-## 첫 목표
+## 진행
 
-제한된 범위에서 한 줄기를 끝까지 생성
-
-1. `schema/job.schema.json`을 `docs/schema.md`대로 작성
-2. HRMOS 수집기 생성, 대상은 ZOZO (`hrmos.co/pages/zozo/jobs`)와 Money Forward (`hrmos.co/pages/moneyforward/jobs`)
-3. 개발 직군 공고의 원문을 `konogoro-data/raw/`에 저장
-4. 공고 20건을 추출하고 번역해 `konogoro-data/jobs/`에 저장
-5. 결과를 사람이 원문과 대조할 수 있게, 공고별로 원문과 추출 결과를 나란히 보여주는 검수용 출력 생성
-
-5번까지 끝나면 멈추고 결과를 검토한다. 정의서는 이 검토를 거쳐 한 번 수정될 예정이다.
+- 방향과 단계 순서는 `.claude/BLUEPRINT.md`, 현재 상태는 `.claude/PROGRESS.md`
+- 한 번에 한 단계만 진행하고, 끝나면 `PROGRESS.md`를 갱신
+- 품질 검수는 별도 세션에서 진행
+  - 개발 중 발견한 오분류는 고치지 않고 `konogoro-data/QUALITY.md`에 기록
 
 ## 지금은 만들지 않는 것
 
-- Pulumi와 배포
-- 웹사이트
 - 중복 제거 (출처가 하나일 때는 필요 없음)
 - 블로그 수집
-- 리포트 생성
-- HERP, Greenhouse, Workable, 채용 플랫폼 수집기
 
 ## 기술 선택
 
