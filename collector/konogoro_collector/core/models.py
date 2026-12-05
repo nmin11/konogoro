@@ -44,3 +44,17 @@ class RawPosting:
     fetched_at: str
     raw_sha256: str
     text: str
+    closed_at: str | None = None
+    baseline: bool = False
+
+
+@dataclass(frozen=True)
+class Company:
+    """One row of docs/companies.csv, limited to what the site shows."""
+
+    name: str
+    category: str
+    major: bool
+    careers_url: str | None
+    remote: str | None
+    remote_source: str | None

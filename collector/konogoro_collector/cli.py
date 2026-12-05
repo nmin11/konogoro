@@ -3,6 +3,7 @@
     uv run python -m konogoro_collector.cli collect --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli review --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli publish --data-dir ../../konogoro-data
 
 collect needs no credentials. extract runs through the local Claude Code CLI.
 """
@@ -23,6 +24,7 @@ REPO_DIR = COLLECTOR_DIR.parent
 TARGETS_PATH = COLLECTOR_DIR / "targets.toml"
 JOB_SCHEMA_PATH = REPO_DIR / "schema" / "job.schema.json"
 DEFINITION_PATH = REPO_DIR / "docs" / "schema.md"
+COMPANIES_PATH = REPO_DIR / "docs" / "companies.csv"
 
 
 def load_targets(path: Path) -> list[Target]:
@@ -106,6 +108,19 @@ def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
     return 0
 
 
+def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.companies import read_companies
+    from .adapters.files import FilePublishedStore
+    from .core.publish import publish_jobs
+
+    return publish_jobs(
+        FileRawStore(args.data_dir).read_all(args.source),
+        FileJobStore(args.data_dir),
+        read_companies(COMPANIES_PATH),
+        FilePublishedStore(args.data_dir),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="konogoro_collector.cli")
     common = argparse.ArgumentParser(add_help=False)
@@ -137,6 +152,12 @@ def main() -> int:
     )
     review.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
     review.set_defaults(run=run_review)
+
+    publish = commands.add_parser(
+        "publish", parents=[common], help="write the JSON the site reads, without raw text"
+    )
+    publish.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
+    publish.set_defaults(run=run_publish)
 
     args = parser.parse_args()
     if args.data_dir is None:

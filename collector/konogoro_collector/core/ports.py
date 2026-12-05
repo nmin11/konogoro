@@ -75,6 +75,12 @@ class JobStore(Protocol):
     def save(self, job_id: str, job: dict[str, Any]) -> None: ...
 
 
+class PublishedStore(Protocol):
+    def replace(self, index: list[dict[str, Any]], details: dict[str, dict[str, Any]]) -> None:
+        """Make the published set exactly this: the list and one record per job id.
+        Records published earlier and not in details are removed."""
+
+
 class JobValidator(Protocol):
     def errors(self, job: dict[str, Any]) -> list[str]:
         """Violations of schema/job.schema.json, empty when valid."""

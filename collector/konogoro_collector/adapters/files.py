@@ -3,6 +3,8 @@
 raw/<source>/<source_id>.txt   posting text, exactly as hashed
 raw/<source>/index.json        what the collector knows about each posting
 jobs/<job_id>.json             extraction and translation of one posting
+published/jobs.json            what the site lists and filters by, one entry per posting
+published/jobs/<job_id>.json   what the site shows for one posting
 
 An index entry also tracks whether the posting is still listed:
     missed_on    days on which the company's list was read and the posting
@@ -138,6 +140,8 @@ class FileRawStore:
                 fetched_at=entry["fetched_at"],
                 raw_sha256=entry["raw_sha256"],
                 text=(directory / f"{source_id}.txt").read_text(encoding="utf-8"),
+                closed_at=entry.get("closed_at"),
+                baseline=bool(entry.get("baseline")),
             )
             for source_id, entry in sorted(self._index(source).items())
         ]
@@ -155,6 +159,10 @@ class FileRawStore:
         return cache[source]
 
 
+def _write_json(path: Path, content) -> None:
+    path.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 class FileJobStore:
     def __init__(self, data_dir: Path):
         self._dir = data_dir / "jobs"
@@ -165,6 +173,19 @@ class FileJobStore:
 
     def save(self, job_id: str, job: dict) -> None:
         self._dir.mkdir(parents=True, exist_ok=True)
-        (self._dir / f"{job_id}.json").write_text(
-            json.dumps(job, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        _write_json(self._dir / f"{job_id}.json", job)
+
+
+class FilePublishedStore:
+    def __init__(self, data_dir: Path):
+        self._dir = data_dir / "published"
+
+    def replace(self, index: list[dict], details: dict[str, dict]) -> None:
+        jobs_dir = self._dir / "jobs"
+        jobs_dir.mkdir(parents=True, exist_ok=True)
+        for path in jobs_dir.glob("*.json"):
+            if path.stem not in details:
+                path.unlink()
+        for job_id, detail in details.items():
+            _write_json(jobs_dir / f"{job_id}.json", detail)
+        _write_json(self._dir / "jobs.json", index)

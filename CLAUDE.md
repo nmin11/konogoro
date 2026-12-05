@@ -31,7 +31,8 @@ docs/        정의서와 기업 목록
 ```
 raw/<source>/<source_id>.txt      수집한 원문
 jobs/<job_id>.json                추출 결과와 번역
-published/                        웹이 읽는 공개용 JSON (원문 없음)
+published/jobs.json               공개용 목록 (필터와 집계에 쓰는 항목)
+published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고는 번역 본문 없음)
 ```
 
 SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사용
