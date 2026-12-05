@@ -70,16 +70,18 @@ def publish_jobs(
     published: PublishedStore,
     report: Callable[[str], None] = print,
 ) -> int:
-    """Returns the number of postings that could not be published.
-    Nothing is written unless every posting could be."""
+    """Returns the number of postings whose company is unknown;
+    nothing is written when there are any.
+    Postings not extracted yet are skipped,
+    so new ones waiting for extraction do not hold back the rest."""
     details: dict[str, dict[str, Any]] = {}
-    failures = excluded = 0
+    failures = excluded = waiting = 0
     for raw in raws:
         job_id = job_id_for(raw)
         job = jobs.load(job_id)
         if job is None:
             report(f"{job_id}: not extracted yet")
-            failures += 1
+            waiting += 1
         elif raw.company not in companies:
             report(f"{job_id}: company {raw.company!r} is not in the company list")
             failures += 1
@@ -97,5 +99,8 @@ def publish_jobs(
     )
     published.replace(index, details)
     closed = sum(1 for detail in details.values() if detail["status"] == "closed")
-    report(f"{len(details)} published ({closed} closed), {excluded} left out as {EXCLUDED_ROLE}")
+    report(
+        f"{len(details)} published ({closed} closed), "
+        f"{excluded} left out as {EXCLUDED_ROLE}, {waiting} not extracted yet"
+    )
     return 0

@@ -135,11 +135,16 @@ def test_leaves_out_postings_that_are_not_engineering(tmp_path):
     assert not (tmp_path / "published" / "jobs" / "hrmos-acme-2.json").exists()
 
 
-def test_publishes_nothing_when_a_posting_cannot_be(tmp_path):
+def test_skips_postings_waiting_for_extraction(tmp_path):
+    failures, lines = publish(tmp_path, [raw("acme-1"), raw("acme-2")], [job("acme-1")])
+    assert failures == 0
+    assert "hrmos-acme-2: not extracted yet" in lines and "1 not extracted yet" in lines[-1]
+    assert [summary["job_id"] for summary in read(tmp_path, "jobs.json")] == ["hrmos-acme-1"]
+
+
+def test_publishes_nothing_when_a_company_is_unknown(tmp_path):
     publish(tmp_path, [raw("acme-1")], [job("acme-1")])
 
-    failures, lines = publish(tmp_path, [raw("acme-1"), raw("acme-2")], [job("acme-1")])
-    assert failures == 1 and "hrmos-acme-2: not extracted yet" in lines
     failures, lines = publish(tmp_path, [raw("acme-1")], [job("acme-1")], companies={})
     assert failures == 1 and "not in the company list" in lines[0]
     # What was published before is still there, untouched.
