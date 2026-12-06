@@ -11,7 +11,7 @@ import { SourceQuote } from "@/components/job-detail/SourceQuote";
 import { StackChips } from "@/components/job-detail/StackChips";
 import { TranslationNotice } from "@/components/job-detail/TranslationNotice";
 import { getJob, listJobs } from "@/lib/data";
-import { formatDate, splitTitle } from "@/lib/format";
+import { formatDate, quotesFor, splitTitle } from "@/lib/format";
 import { isNewPosting, lastCollectedAt } from "@/lib/listing";
 
 type Props = { params: Promise<{ id: string }> };
@@ -38,6 +38,18 @@ export default async function JobDetailPage({ params }: Props) {
   const job = await getJob((await params).id);
   const { extracted, translation } = job;
   const sourceUrl = job.sources[0].url;
+  const required = translation.required_ko ?? [];
+  const preferred = translation.preferred_ko ?? [];
+  const quotes = [
+    {
+      keyword: "일본어",
+      sentences: extracted.japanese_source_text,
+    },
+    {
+      keyword: "영어",
+      sentences: extracted.english_source_text,
+    },
+  ];
   const isNew = isNewPosting(
     { ...job, posted_at: extracted.posted_at },
     lastCollectedAt(await listJobs()),
@@ -60,22 +72,21 @@ export default async function JobDetailPage({ params }: Props) {
             </DetailSection>
           )}
 
-          {translation.required_ko?.length ? (
-            <RequirementList title="필수 요건" items={translation.required_ko}>
-              <SourceQuote
-                label="일본어 요건의 원문 표현"
-                sentences={extracted.japanese_source_text}
-              />
-              <SourceQuote
-                label="영어 요건의 원문 표현"
-                sentences={extracted.english_source_text}
-              />
-            </RequirementList>
-          ) : null}
+          {required.length > 0 && (
+            <RequirementList
+              title="필수 요건"
+              items={required}
+              quotes={quotesFor("required", quotes, required, preferred)}
+            />
+          )}
 
-          {translation.preferred_ko?.length ? (
-            <RequirementList title="우대 요건" items={translation.preferred_ko} />
-          ) : null}
+          {preferred.length > 0 && (
+            <RequirementList
+              title="우대 요건"
+              items={preferred}
+              quotes={quotesFor("preferred", quotes, required, preferred)}
+            />
+          )}
 
           {extracted.overseas_source_text.length + extracted.visa_source_text.length >
             0 && (

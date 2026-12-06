@@ -79,3 +79,47 @@ export function splitTitle(job: { title_ko: string; title_ja: string }): {
   }
   return { ko: job.title_ko, ja: job.title_ja };
 }
+
+/** Sentences of the posting behind a requirement, e.g. the Japanese level. */
+export interface RequirementQuote {
+  /** The word that marks the requirement the sentences belong to. */
+  keyword: string;
+  sentences: string[];
+}
+
+const TRAILING_JAPANESE =
+  /^(.*\S)\s*\(([^()]*[぀-ヿ一-鿿][^()]*(?:\([^()]*\)[^()]*)*)\)$/;
+
+/**
+ * A requirement carries the posting's own wording in trailing parentheses
+ * when it was new to the dictionary. Split it off: "경험 (経験)" → 경험, 経験.
+ * Parentheses without Japanese ("(3년 이상)") are part of the text.
+ */
+export function splitOriginal(item: string): { text: string; original: string | null } {
+  const match = item.match(TRAILING_JAPANESE);
+  return match
+    ? { text: match[1], original: match[2] }
+    : { text: item, original: null };
+}
+
+/**
+ * Which list a quote goes with: the one with an item that names its keyword,
+ * required first. With no such item it goes under the required list.
+ */
+export function quotesFor(
+  list: "required" | "preferred",
+  quotes: RequirementQuote[],
+  required: string[],
+  preferred: string[],
+): RequirementQuote[] {
+  const names = (items: string[], keyword: string) =>
+    items.some((item) => item.includes(keyword));
+  return quotes.filter(({ keyword, sentences }) => {
+    if (sentences.length === 0) return false;
+    const home =
+      !names(required, keyword) && names(preferred, keyword)
+        ? "preferred"
+        : "required";
+    return home === list;
+  });
+}
