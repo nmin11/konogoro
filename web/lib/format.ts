@@ -1,0 +1,81 @@
+import type { Company, JobFacts, Unknown } from "./types";
+import { JAPANESE_LABEL, REMOTE_LABEL, locationLabel } from "./labels";
+
+export function formatDate(isoDate: string): string {
+  return isoDate.slice(0, 10).replaceAll("-", ".");
+}
+
+export function formatMonthDay(isoDate: string): string {
+  return isoDate.slice(5, 10).replace("-", ".");
+}
+
+/** Amounts are in units of 10,000 yen (만 엔), as written in the posting. */
+export function formatAmountRange(
+  min: number | Unknown,
+  max: number | Unknown,
+): string | null {
+  const amount = (value: number) => value.toLocaleString("ko-KR");
+  if (min !== "unknown" && max !== "unknown") {
+    return min === max
+      ? `${amount(min)}만 엔`
+      : `${amount(min)} ~ ${amount(max)}만 엔`;
+  }
+  if (min !== "unknown") return `${amount(min)}만 엔 이상`;
+  if (max !== "unknown") return `${amount(max)}만 엔 이하`;
+  return null;
+}
+
+/** Annual salary when the posting gives one, otherwise the monthly figure. */
+export function formatPay(job: JobFacts): string | null {
+  const annual = formatAmountRange(job.salary_min, job.salary_max);
+  if (annual) return annual;
+  const monthly = formatAmountRange(
+    job.salary_monthly_min,
+    job.salary_monthly_max,
+  );
+  return monthly ? `월 ${monthly}` : null;
+}
+
+/**
+ * The required Japanese level in a word or two, or null when the posting states none.
+ * "일본어 또는 영어" covers postings that accept either language.
+ */
+export function japaneseLevelText(job: JobFacts): string | null {
+  if (job.language_either === "yes") return "일본어 또는 영어";
+  if (job.japanese_level === "unknown") return null;
+  const jlpt = job.jlpt_min === "unknown" ? "" : ` (${job.jlpt_min})`;
+  return `${JAPANESE_LABEL[job.japanese_level]}${jlpt}`;
+}
+
+export function formatLocation(job: JobFacts): string | null {
+  return job.location.length > 0
+    ? job.location.map(locationLabel).join(", ")
+    : null;
+}
+
+/**
+ * Remote work as the posting states it.
+ * The company-wide policy stands in only when the posting says nothing,
+ * and is marked as such.
+ */
+export function formatRemote(job: JobFacts, company?: Company): string | null {
+  if (job.remote !== "unknown") return REMOTE_LABEL[job.remote];
+  return company?.remote ? `${REMOTE_LABEL[company.remote]} (회사 기준)` : null;
+}
+
+/**
+ * title_ko carries the original in trailing parentheses.
+ * Split it off so the two can be set apart.
+ */
+export function splitTitle(job: { title_ko: string; title_ja: string }): {
+  ko: string;
+  ja: string;
+} {
+  const match = job.title_ko.match(
+    /^(.*\S)\s*\((?:원문:\s*)?([^()]*(?:\([^()]*\)[^()]*)*)\)$/,
+  );
+  if (match && match[2].trim() === job.title_ja.trim()) {
+    return { ko: match[1], ja: job.title_ja };
+  }
+  return { ko: job.title_ko, ja: job.title_ja };
+}

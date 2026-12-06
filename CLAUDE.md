@@ -85,6 +85,10 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 ## 기술 선택
 
 - Python은 `uv`로 관리
+- 웹은 `pnpm`으로 관리하고, `web/`에서 `pnpm dev`와 `pnpm build` 실행
+  - 빌드 시점에 `konogoro-data/published`를 읽고, 위치는 `KONOGORO_DATA_DIR`로 변경
+  - `app/`의 페이지는 조립만 하고, 화면 조각은 `components/<페이지>/`에 위치
+  - Next.js 16은 이전 판과 규칙이 다르므로, 코드를 쓰기 전에 `web/node_modules/next/dist/docs/`의 해당 문서 확인
 - 수집은 GitHub Actions의 일일 예약으로 실행 (`.github/workflows/collect.yml`)
   - 모델을 쓰지 않으므로 API 키가 필요 없음
   - 수집 코드는 Actions 전용 기능에 의존하지 않는 일반 스크립트로 구성

@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import { BenefitChips } from "@/components/job-detail/BenefitChips";
+import { ChangeHistory } from "@/components/job-detail/ChangeHistory";
+import { DetailSection } from "@/components/job-detail/DetailSection";
+import { JobGlance } from "@/components/job-detail/JobGlance";
+import { JobHeader } from "@/components/job-detail/JobHeader";
+import { JobSummary } from "@/components/job-detail/JobSummary";
+import { RequirementList } from "@/components/job-detail/RequirementList";
+import { SourceLink } from "@/components/job-detail/SourceLink";
+import { SourceQuote } from "@/components/job-detail/SourceQuote";
+import { StackChips } from "@/components/job-detail/StackChips";
+import { TranslationNotice } from "@/components/job-detail/TranslationNotice";
+import { getJob, listJobs } from "@/lib/data";
+import { formatDate, splitTitle } from "@/lib/format";
+import { isNewPosting, lastCollectedAt } from "@/lib/listing";
+
+type Props = { params: Promise<{ id: string }> };
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return (await listJobs()).map((job) => ({ id: job.job_id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const job = await getJob((await params).id);
+  const title = splitTitle({
+    title_ko: job.translation.title_ko,
+    title_ja: job.extracted.title_ja,
+  });
+  return {
+    title: `${title.ko} (${job.company.name})`,
+    description: job.translation.summary_ko?.text,
+  };
+}
+
+export default async function JobDetailPage({ params }: Props) {
+  const job = await getJob((await params).id);
+  const { extracted, translation } = job;
+  const sourceUrl = job.sources[0].url;
+  const isNew = isNewPosting(
+    { ...job, posted_at: extracted.posted_at },
+    lastCollectedAt(await listJobs()),
+  );
+
+  return (
+    <div className="text-base leading-[1.7]">
+      <JobHeader job={job} isNew={isNew} />
+      <TranslationNotice sourceUrl={sourceUrl} />
+
+      <div className="mx-auto flex max-w-280 flex-wrap items-start gap-12 px-6 pt-10 pb-16">
+        <article className="flex min-w-0 flex-[999_1_560px] flex-col gap-9">
+          {translation.summary_ko ? (
+            <JobSummary summary={translation.summary_ko} />
+          ) : (
+            <DetailSection title="업무 내용">
+              <p className="text-muted">
+                마감된 공고라 번역 본문을 제공하지 않습니다.
+              </p>
+            </DetailSection>
+          )}
+
+          {translation.required_ko?.length ? (
+            <RequirementList title="필수 요건" items={translation.required_ko}>
+              <SourceQuote
+                label="일본어 요건의 원문 표현"
+                sentences={extracted.japanese_source_text}
+              />
+              <SourceQuote
+                label="영어 요건의 원문 표현"
+                sentences={extracted.english_source_text}
+              />
+            </RequirementList>
+          ) : null}
+
+          {translation.preferred_ko?.length ? (
+            <RequirementList title="우대 요건" items={translation.preferred_ko} />
+          ) : null}
+
+          {extracted.overseas_source_text.length + extracted.visa_source_text.length >
+            0 && (
+              <DetailSection title="해외 지원과 비자">
+                <SourceQuote
+                  label="해외 지원의 원문 표현"
+                  sentences={extracted.overseas_source_text}
+                />
+                <SourceQuote
+                  label="비자의 원문 표현"
+                  sentences={extracted.visa_source_text}
+                />
+              </DetailSection>
+            )}
+
+          {translation.process_ko && (
+            <DetailSection title="전형 절차">
+              <p>{translation.process_ko}</p>
+            </DetailSection>
+          )}
+
+          <div className="border-t border-line pt-5 font-mono text-xs text-muted">
+            수집 {formatDate(job.first_seen_at)} · 번역{" "}
+            {formatDate(job.extracted_at)}
+          </div>
+        </article>
+
+        <aside aria-label="공고 요약" className="flex flex-[1_1_280px] flex-col gap-5">
+          <JobGlance job={job} />
+          <StackChips stack={extracted} />
+          <BenefitChips benefits={extracted.benefits} />
+          <ChangeHistory job={job} />
+          <SourceLink url={sourceUrl} />
+        </aside>
+      </div>
+    </div>
+  );
+}

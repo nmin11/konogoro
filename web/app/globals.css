@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Tokens of the design canvas (공고 리스트, 공고 상세). */
+@theme {
+  --color-ink: #16302a;
+  --color-body: #2f5247;
+  --color-muted: #52665f;
+  --color-accent: #0f6b4f;
+  --color-line: #d3e3db;
+  --color-rule: #bfd9cc;
+  --color-control: #5e8776;
+  --color-wash: #f1f8f4;
+  --color-mint: #d9f0e6;
+  --color-warn: #8a4b00;
+
+  --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+  /* Plex Mono has no Hangul; Korean in a mono line falls to the body face. */
+  --font-mono: var(--font-plex-mono), var(--font-noto-sans-kr), monospace;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* In the base layer, so a utility on a link (text-white) still wins. */
+@layer base {
+  a {
+    color: var(--color-ink);
+  }
+  a:hover {
+    color: var(--color-body);
+  }
+}
+
+/* Japanese source text: Japanese glyph forms, and no Korean word-keeping. */
+:lang(ja) {
+  font-family:
+    "Hiragino Sans", "Yu Gothic", "Noto Sans JP", var(--font-noto-sans-kr),
+    sans-serif;
+  word-break: normal;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

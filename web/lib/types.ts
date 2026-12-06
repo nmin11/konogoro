@@ -1,0 +1,147 @@
+// Shapes of the published JSON (konogoro-data/published), schema version 5.
+// Field meanings and allowed values: docs/schema.md.
+
+export type Unknown = "unknown";
+
+export type Role =
+  | "backend"
+  | "frontend"
+  | "fullstack"
+  | "mobile"
+  | "game_client"
+  | "game_server"
+  | "game_other"
+  | "infra"
+  | "security"
+  | "data"
+  | "ai"
+  | "qa"
+  | "cre"
+  | "fde"
+  | "corporate_it"
+  | "manager"
+  | "pm"
+  | "open"
+  | "other"
+  | "not_engineering";
+
+export type JapaneseLevel = "none" | "conversational" | "business" | "fluent" | Unknown;
+export type EnglishLevel = "none" | "basic" | "business" | Unknown;
+export type Jlpt = "N1" | "N2" | "N3" | "N4" | "N5" | Unknown;
+export type YesNo = "yes" | "no";
+export type YesNoUnknown = YesNo | Unknown;
+export type VisaSupport = "yes" | "conditional" | "no" | Unknown;
+export type Remote = "none" | "partial" | "full" | Unknown;
+export type EmploymentType = "fulltime" | "contract" | "outsourcing" | "other";
+export type Screening = "yes" | "conditional" | "not_listed" | "no" | Unknown;
+export type Benefit =
+  | "relocation"
+  | "language"
+  | "housing"
+  | "equipment"
+  | "learning"
+  | "health"
+  | "remote_allowance"
+  | "stock"
+  | "side_job"
+  | "flextime";
+
+export type JobStatus = "open" | "closed";
+
+/** Fields shared by the list entry and the detail's `extracted` block. */
+export interface JobFacts {
+  title_ja: string;
+  hiring_entity: string | null;
+  role: Role;
+  stack_required: string[];
+  stack_preferred: string[];
+  stack_any_of: string[][];
+  experience_years_min: number | Unknown;
+  japanese_level: JapaneseLevel;
+  jlpt_min: Jlpt;
+  japanese_preferred: YesNo;
+  jlpt_preferred: Jlpt;
+  english_level: EnglishLevel;
+  toeic_min: number | Unknown;
+  english_preferred: YesNo;
+  toeic_preferred: number | Unknown;
+  language_either: YesNo;
+  overseas_application: YesNoUnknown;
+  visa_support: VisaSupport;
+  salary_min: number | Unknown;
+  salary_max: number | Unknown;
+  salary_monthly_min: number | Unknown;
+  salary_monthly_max: number | Unknown;
+  location: string[];
+  remote: Remote;
+  employment_type: EmploymentType;
+  benefits: Benefit[];
+  posted_at: string;
+  closes_at: string;
+  coding_test: Screening;
+  tech_assignment: Screening;
+  aptitude_test: Screening;
+}
+
+/** One entry of published/jobs.json. */
+export interface JobSummary extends JobFacts {
+  job_id: string;
+  status: JobStatus;
+  closed_at: string | null;
+  company: string;
+  company_category: string;
+  first_seen_at: string;
+  baseline: boolean;
+  title_ko: string;
+}
+
+export interface Company {
+  name: string;
+  category: string;
+  major: boolean;
+  careers_url: string;
+  remote: Exclude<Remote, Unknown> | null;
+  remote_source: string | null;
+}
+
+export interface JobSource {
+  source: string;
+  source_id: string;
+  url: string;
+}
+
+export interface Extracted extends JobFacts {
+  japanese_source_text: string[];
+  english_source_text: string[];
+  overseas_source_text: string[];
+  visa_source_text: string[];
+  tech_screening_source_text: string[];
+  aptitude_source_text: string[];
+  new_benefits: string[];
+  new_requirements: string[];
+}
+
+/** Closed postings keep the title only; the translated body is dropped. */
+export interface Translation {
+  title_ko: string;
+  summary_ko?: { text: string; points: string[] } | null;
+  required_ko?: string[] | null;
+  preferred_ko?: string[] | null;
+  process_ko?: string | null;
+}
+
+/** published/jobs/<job_id>.json */
+export interface JobDetail {
+  schema_version: number;
+  job_id: string;
+  status: JobStatus;
+  closed_at: string | null;
+  company: Company;
+  first_seen_at: string;
+  baseline: boolean;
+  sources: JobSource[];
+  extracted_at: string;
+  extraction_model: string;
+  extracted: Extracted;
+  translation: Translation;
+}

@@ -1,0 +1,45 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { cache } from "react";
+import type { JobDetail, JobSummary } from "./types";
+
+// konogoro-data is a separate private repository,
+// checked out next to this one by default.
+// Pages read it only at build time.
+const DATA_DIR =
+  process.env.KONOGORO_DATA_DIR ??
+  path.resolve(process.cwd(), "../../konogoro-data");
+
+async function readPublished<T>(relativePath: string): Promise<T> {
+  const file = path.join(DATA_DIR, "published", relativePath);
+  try {
+    return JSON.parse(await readFile(file, "utf8")) as T;
+  } catch (error) {
+    throw new Error(
+      `Cannot read ${file}. Run the collector's publish command, or set KONOGORO_DATA_DIR.`,
+      { cause: error },
+    );
+  }
+}
+
+/** Newest posting first; postings without a posted date go last. */
+function byPostedDesc(a: JobSummary, b: JobSummary): number {
+  const key = (job: JobSummary) =>
+    job.posted_at === "unknown" ? "" : job.posted_at;
+  return key(b).localeCompare(key(a)) || a.job_id.localeCompare(b.job_id);
+}
+
+export const listJobs = cache(async (): Promise<JobSummary[]> => {
+  const jobs = await readPublished<JobSummary[]>("jobs.json");
+  return [...jobs].sort(byPostedDesc);
+});
+
+/** The list shows open postings only; closed ones keep their own page. */
+export const listOpenJobs = cache(async (): Promise<JobSummary[]> =>
+  (await listJobs()).filter((job) => job.status === "open"),
+);
+
+export const getJob = cache(
+  (jobId: string): Promise<JobDetail> =>
+    readPublished<JobDetail>(path.join("jobs", `${jobId}.json`)),
+);
