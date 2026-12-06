@@ -92,14 +92,11 @@ const TRAILING_JAPANESE =
 
 /**
  * A requirement carries the posting's own wording in trailing parentheses
- * when it was new to the dictionary. Split it off: "경험 (経験)" → 경험, 経験.
+ * when it was new to the dictionary. Drop it: "경험 (経験)" → 경험.
  * Parentheses without Japanese ("(3년 이상)") are part of the text.
  */
-export function splitOriginal(item: string): { text: string; original: string | null } {
-  const match = item.match(TRAILING_JAPANESE);
-  return match
-    ? { text: match[1], original: match[2] }
-    : { text: item, original: null };
+export function withoutOriginal(item: string): string {
+  return item.match(TRAILING_JAPANESE)?.[1] ?? item;
 }
 
 /**
