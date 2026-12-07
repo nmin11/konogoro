@@ -18,12 +18,27 @@ EXCLUDED_ROLE = "not_engineering"
 # Extracted fields left out of the list: long, and only shown on a posting's own page.
 DETAIL_ONLY_FIELDS = (*QUOTE_FIELDS, "new_requirements", "new_benefits")
 
+# Japanese postings are full of English product names and English ones quote a Japanese company name,
+# so the share decides.
+# Real postings sit below 0.05 or above 0.4.
+JAPANESE_SHARE = 0.2
+
+
+def text_language(text: str) -> str:
+    """The language a posting is written in, "ja" or "en", told from its characters.
+    A posting written in Japanese asks for Japanese even when it states no level."""
+    # Kana and kanji against the unaccented Latin letters.
+    japanese = sum("\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" for char in text)
+    latin = sum(char.isascii() and char.isalpha() for char in text)
+    return "ja" if japanese >= JAPANESE_SHARE * (japanese + latin) else "en"
+
 
 def build_detail(raw: RawPosting, job: Mapping[str, Any], company: Company) -> dict[str, Any]:
     """Everything the site shows for one posting.
     A closed posting keeps its facts and loses its translated body."""
     closed = raw.closed_at is not None
     translation = job["translation"]
+    language = text_language(raw.text)
     return {
         "schema_version": job["schema_version"],
         "job_id": job["job_id"],
@@ -32,8 +47,14 @@ def build_detail(raw: RawPosting, job: Mapping[str, Any], company: Company) -> d
         "company": asdict(company),
         "first_seen_at": job["first_seen_at"],
         "baseline": raw.baseline,
+        "language": language,
         "sources": [
-            {"source": source["source"], "source_id": source["source_id"], "url": source["url"]}
+            {
+                "source": source["source"],
+                "source_id": source["source_id"],
+                "url": source["url"],
+                "language": language,
+            }
             for source in job["sources"]
         ],
         "extracted_at": job["extracted_at"],
@@ -54,6 +75,7 @@ def build_summary(detail: Mapping[str, Any]) -> dict[str, Any]:
         "company_category": company["category"],
         "first_seen_at": detail["first_seen_at"],
         "baseline": detail["baseline"],
+        "language": detail["language"],
         "title_ko": detail["translation"]["title_ko"],
         **{
             field: value
@@ -63,17 +85,39 @@ def build_summary(detail: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def merge_duplicates(details: dict[str, dict[str, Any]], duplicates: Mapping[str, str]) -> int:
+    """Fold each posting named as a duplicate into the posting it repeats,
+    and return how many were folded.
+    The kept posting gains the other's link while that one is still open.
+    A duplicate stays on its own when the kept posting is not published,
+    or has closed while the duplicate is still open, so no open posting is lost."""
+    merged = 0
+    for job_id, same_as in duplicates.items():
+        duplicate, kept = details.get(job_id), details.get(same_as)
+        if duplicate is None or kept is None or job_id == same_as:
+            continue
+        if kept["status"] == "closed" and duplicate["status"] == "open":
+            continue
+        if duplicate["status"] == "open":
+            kept["sources"] = [*kept["sources"], *duplicate["sources"]]
+        del details[job_id]
+        merged += 1
+    return merged
+
+
 def publish_jobs(
     raws: Iterable[RawPosting],
     jobs: JobStore,
     companies: Mapping[str, Company],
     published: PublishedStore,
     report: Callable[[str], None] = print,
+    duplicates: Mapping[str, str] | None = None,
 ) -> int:
     """Returns the number of postings whose company is unknown;
     nothing is written when there are any.
     Postings not extracted yet are skipped,
-    so new ones waiting for extraction do not hold back the rest."""
+    so new ones waiting for extraction do not hold back the rest.
+    duplicates maps a posting to the one it repeats (same posting, another language)."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
     for raw in raws:
@@ -92,6 +136,7 @@ def publish_jobs(
     if failures:
         report(f"nothing published: {failures} postings could not be")
         return failures
+    merged = merge_duplicates(details, duplicates or {})
 
     index = sorted(
         (build_summary(detail) for detail in details.values()),
@@ -101,6 +146,7 @@ def publish_jobs(
     closed = sum(1 for detail in details.values() if detail["status"] == "closed")
     report(
         f"{len(details)} published ({closed} closed), "
-        f"{excluded} left out as {EXCLUDED_ROLE}, {waiting} not extracted yet"
+        f"{excluded} left out as {EXCLUDED_ROLE}, {merged} merged as duplicates, "
+        f"{waiting} not extracted yet"
     )
     return 0

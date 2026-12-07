@@ -33,6 +33,7 @@ raw/<source>/<source_id>.txt      수집한 원문
 jobs/<job_id>.json                추출 결과와 번역
 published/jobs.json               공개용 목록 (필터와 집계에 쓰는 항목)
 published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고는 번역 본문 없음)
+duplicates.csv                    같은 공고의 다른 언어판 (사람이 확인한 짝)
 ```
 
 SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사용
@@ -79,7 +80,8 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 
 ## 지금은 만들지 않는 것
 
-- 중복 제거 (출처가 하나일 때는 필요 없음)
+- 중복의 자동 판정 (출처가 하나일 때는 필요 없음)
+  - 일·영 두 판으로 올라온 공고는 사람이 확인한 짝(`konogoro-data/duplicates.csv`)만 `publish`가 하나로 공개
 - 블로그 수집
 
 ## 기술 선택

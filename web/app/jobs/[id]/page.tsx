@@ -119,7 +119,7 @@ export default async function JobDetailPage({ params }: Props) {
           <StackChips stack={extracted} />
           <BenefitChips benefits={extracted.benefits} />
           <ChangeHistory job={job} />
-          <SourceLink url={sourceUrl} />
+          <SourceLink sources={job.sources} />
         </aside>
       </div>
     </div>

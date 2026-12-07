@@ -8,6 +8,7 @@ import {
   formatRemote,
   japaneseLevelText,
   splitTitle,
+  unstatedJapaneseText,
 } from "@/lib/format";
 
 const STACK_LIMIT = 5;
@@ -46,7 +47,9 @@ export function JobRow({ job, isNew }: { job: JobSummary; isNew: boolean }) {
       </div>
 
       <div className="flex flex-[1_1_200px] flex-col gap-0.5 font-mono text-[13px]">
-        <span>{japanese ? `일본어 ${japanese}` : "일본어 요건 미기재"}</span>
+        <span>
+          {japanese ? `일본어 ${japanese}` : unstatedJapaneseText(job.language)}
+        </span>
         <span>{formatPay(job) ?? "연봉 비공개"}</span>
         <span className="text-muted">
           {job.posted_at === "unknown"

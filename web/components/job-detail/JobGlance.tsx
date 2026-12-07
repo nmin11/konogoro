@@ -15,6 +15,7 @@ import {
   formatLocation,
   formatRemote,
   japaneseLevelText,
+  unstatedJapaneseText,
 } from "@/lib/format";
 
 interface Fact {
@@ -34,7 +35,7 @@ const known = <T,>(value: T | Unknown): T | null =>
 const withGrade = (text: string, grade: string | number | null) =>
   grade === null ? text : `${text} (${grade})`;
 
-function factsOf({ extracted: x, company }: JobDetail): Fact[] {
+function factsOf({ extracted: x, company, language }: JobDetail): Fact[] {
   const toeic = (score: number | Unknown) =>
     score === "unknown" ? null : `TOEIC ${score}`;
   const work = [formatLocation(x), formatRemote(x, company)].filter(Boolean);
@@ -52,7 +53,7 @@ function factsOf({ extracted: x, company }: JobDetail): Fact[] {
     },
     {
       label: "일본어",
-      value: japaneseLevelText(x),
+      value: japaneseLevelText(x) ?? unstatedJapaneseText(language),
       note:
         x.japanese_preferred === "yes" &&
         withGrade("우대 요건에 있음", known(x.jlpt_preferred)),

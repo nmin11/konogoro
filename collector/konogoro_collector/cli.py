@@ -110,6 +110,7 @@ def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
 
 def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.companies import read_companies
+    from .adapters.duplicates import read_duplicates
     from .adapters.files import FilePublishedStore
     from .core.publish import publish_jobs
 
@@ -118,6 +119,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         FileJobStore(args.data_dir),
         read_companies(COMPANIES_PATH),
         FilePublishedStore(args.data_dir),
+        duplicates=read_duplicates(args.data_dir),
     )
 
 

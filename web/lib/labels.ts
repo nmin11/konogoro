@@ -97,6 +97,10 @@ export const BENEFIT_LABEL: Record<Benefit, string> = {
   stock: "주식 보상",
   side_job: "부업 허용",
   flextime: "플렉스 타임",
+  childcare: "육아 지원",
+  pension: "확정거출연금",
+  meal: "식사 지원",
+  stock_purchase: "종업원 지주회",
 };
 
 /** These two matter most to someone applying from Korea, so they lead. */

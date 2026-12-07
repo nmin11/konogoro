@@ -44,9 +44,16 @@ export type Benefit =
   | "remote_allowance"
   | "stock"
   | "side_job"
-  | "flextime";
+  | "flextime"
+  | "childcare"
+  | "pension"
+  | "meal"
+  | "stock_purchase";
 
 export type JobStatus = "open" | "closed";
+
+/** The language a posting is written in, told by publish from the raw text. */
+export type PostingLanguage = "ja" | "en";
 
 /** Fields shared by the list entry and the detail's `extracted` block. */
 export interface JobFacts {
@@ -92,6 +99,7 @@ export interface JobSummary extends JobFacts {
   company_category: string;
   first_seen_at: string;
   baseline: boolean;
+  language: PostingLanguage;
   title_ko: string;
 }
 
@@ -108,6 +116,7 @@ export interface JobSource {
   source: string;
   source_id: string;
   url: string;
+  language: PostingLanguage;
 }
 
 export interface Extracted extends JobFacts {
@@ -139,6 +148,8 @@ export interface JobDetail {
   company: Company;
   first_seen_at: string;
   baseline: boolean;
+  language: PostingLanguage;
+  /** More than one when the same posting is up in two languages. */
   sources: JobSource[];
   extracted_at: string;
   extraction_model: string;

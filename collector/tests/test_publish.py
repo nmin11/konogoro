@@ -9,7 +9,9 @@ RAW_TEXT = "日本語ビジネスレベル必須。\n社内の事情をここに
 ACME = Company("Acme", "업무용 SaaS", False, "https://example.com/jobs", "partial", None)
 
 
-def raw(source_id="acme-1", company="Acme", closed_at=None, baseline=False) -> RawPosting:
+def raw(
+    source_id="acme-1", company="Acme", closed_at=None, baseline=False, text=RAW_TEXT
+) -> RawPosting:
     return RawPosting(
         source="hrmos",
         source_id=source_id,
@@ -20,7 +22,7 @@ def raw(source_id="acme-1", company="Acme", closed_at=None, baseline=False) -> R
         first_seen_at="2026-11-29",
         fetched_at="2026-11-29T07:00:00Z",
         raw_sha256="a" * 64,
-        text=RAW_TEXT,
+        text=text,
         closed_at=closed_at,
         baseline=baseline,
     )
@@ -68,7 +70,7 @@ class FakeJobs:
         return self._jobs.get(job_id)
 
 
-def publish(tmp_path, raws, jobs, companies=None) -> tuple[int, list[str]]:
+def publish(tmp_path, raws, jobs, companies=None, duplicates=None) -> tuple[int, list[str]]:
     lines = []
     failures = publish_jobs(
         raws,
@@ -76,6 +78,7 @@ def publish(tmp_path, raws, jobs, companies=None) -> tuple[int, list[str]]:
         {"Acme": ACME} if companies is None else companies,
         FilePublishedStore(tmp_path),
         report=lines.append,
+        duplicates=duplicates,
     )
     return failures, lines
 
@@ -99,8 +102,14 @@ def test_publishes_without_raw_text(tmp_path):
     assert detail["baseline"] is True
     assert detail["company"]["category"] == "업무용 SaaS"
     assert detail["company"]["remote"] == "partial"
+    assert detail["language"] == "ja"
     assert detail["sources"] == [
-        {"source": "hrmos", "source_id": "acme-1", "url": "https://example.com/acme-1"}
+        {
+            "source": "hrmos",
+            "source_id": "acme-1",
+            "url": "https://example.com/acme-1",
+            "language": "ja",
+        }
     ]
     # The quoted requirement is shown next to its translation.
     assert detail["extracted"]["japanese_source_text"] == ["日本語ビジネスレベル必須。"]
@@ -149,6 +158,57 @@ def test_publishes_nothing_when_a_company_is_unknown(tmp_path):
     assert failures == 1 and "not in the company list" in lines[0]
     # What was published before is still there, untouched.
     assert len(read(tmp_path, "jobs.json")) == 1
+
+
+ENGLISH_TEXT = (
+    "Backend Engineer at 株式会社Acme\n"
+    "You will build payment services with Kotlin and Spring Boot on AWS.\n"
+)
+JAPANESE_TEXT = "バックエンドエンジニア\nKotlin、Spring Boot、AWS、MySQL、Kubernetesでの開発経験\n"
+
+
+def test_tells_the_language_a_posting_is_written_in(tmp_path):
+    raws = [raw("acme-1", text=JAPANESE_TEXT), raw("acme-2", text=ENGLISH_TEXT)]
+    publish(tmp_path, raws, [job("acme-1"), job("acme-2")])
+    assert [summary["language"] for summary in read(tmp_path, "jobs.json")] == ["ja", "en"]
+
+
+def test_folds_a_duplicate_into_the_posting_it_repeats(tmp_path):
+    raws = [raw("acme-1", text=JAPANESE_TEXT), raw("acme-2", text=ENGLISH_TEXT)]
+    jobs = [job("acme-1"), job("acme-2")]
+    pairs = {"hrmos-acme-2": "hrmos-acme-1"}
+
+    failures, lines = publish(tmp_path, raws, jobs, duplicates=pairs)
+    assert failures == 0 and "1 published" in lines[-1] and "1 merged" in lines[-1]
+    assert [summary["job_id"] for summary in read(tmp_path, "jobs.json")] == ["hrmos-acme-1"]
+    assert not (tmp_path / "published" / "jobs" / "hrmos-acme-2.json").exists()
+    # The kept posting links to both editions.
+    assert [
+        (source["url"], source["language"])
+        for source in read(tmp_path, "jobs/hrmos-acme-1.json")["sources"]
+    ] == [("https://example.com/acme-1", "ja"), ("https://example.com/acme-2", "en")]
+
+
+def test_a_duplicate_stays_when_the_kept_posting_is_gone(tmp_path):
+    pairs = {"hrmos-acme-2": "hrmos-acme-1"}
+
+    # The Japanese edition closed first: the English one is still a posting to apply to.
+    raws = [raw("acme-1", closed_at="2026-12-02"), raw("acme-2", text=ENGLISH_TEXT)]
+    publish(tmp_path, raws, [job("acme-1"), job("acme-2")], duplicates=pairs)
+    assert [(s["job_id"], s["status"]) for s in read(tmp_path, "jobs.json")] == [
+        ("hrmos-acme-1", "closed"),
+        ("hrmos-acme-2", "open"),
+    ]
+
+    # The kept edition is not published at all.
+    publish(tmp_path, [raw("acme-2", text=ENGLISH_TEXT)], [job("acme-2")], duplicates=pairs)
+    assert [s["job_id"] for s in read(tmp_path, "jobs.json")] == ["hrmos-acme-2"]
+
+    # The English edition closed: it goes, and its dead link is not added.
+    raws = [raw("acme-1"), raw("acme-2", closed_at="2026-12-02", text=ENGLISH_TEXT)]
+    publish(tmp_path, raws, [job("acme-1"), job("acme-2")], duplicates=pairs)
+    assert [s["job_id"] for s in read(tmp_path, "jobs.json")] == ["hrmos-acme-1"]
+    assert len(read(tmp_path, "jobs/hrmos-acme-1.json")["sources"]) == 1
 
 
 def test_reads_the_company_list(tmp_path):

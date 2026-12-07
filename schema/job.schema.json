@@ -319,7 +319,11 @@
               "remote_allowance",
               "stock",
               "side_job",
-              "flextime"
+              "flextime",
+              "childcare",
+              "pension",
+              "meal",
+              "stock_purchase"
             ]
           }
         },

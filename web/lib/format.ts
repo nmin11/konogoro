@@ -1,4 +1,4 @@
-import type { Company, JobFacts, Unknown } from "./types";
+import type { Company, JobFacts, PostingLanguage, Unknown } from "./types";
 import { JAPANESE_LABEL, REMOTE_LABEL, locationLabel } from "./labels";
 
 export function formatDate(isoDate: string): string {
@@ -45,6 +45,16 @@ export function japaneseLevelText(job: JobFacts): string | null {
   if (job.japanese_level === "unknown") return null;
   const jlpt = job.jlpt_min === "unknown" ? "" : ` (${job.jlpt_min})`;
   return `${JAPANESE_LABEL[job.japanese_level]}${jlpt}`;
+}
+
+/**
+ * What stands in when a posting states no Japanese level.
+ * A posting written in Japanese still expects Japanese, so it must not read as "none asked".
+ */
+export function unstatedJapaneseText(language: PostingLanguage): string {
+  return language === "ja"
+    ? "일본어 공고 · 수준 미기재"
+    : "영어 공고 · 일본어 요건 미기재";
 }
 
 export function formatLocation(job: JobFacts): string | null {
