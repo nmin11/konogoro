@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from konogoro_collector.adapters.definition import PROMPT_SECTIONS, read_sections
+from konogoro_collector.adapters.stack_dictionary import read_stack_dictionary
 from konogoro_collector.adapters.schema import (
     JobSchemaValidator,
     load_job_schema,
@@ -47,8 +48,18 @@ def test_model_schema_covers_extraction_and_translation_only():
 
 def test_validator_reports_where_a_job_is_wrong():
     validator = JobSchemaValidator(JOB_SCHEMA)
-    errors = validator.errors({"schema_version": 5})
+    errors = validator.errors({"schema_version": 6})
     assert any("job_id" in error for error in errors)
+
+
+def test_the_tech_dictionary_is_consistent():
+    entries = read_stack_dictionary(REPO / "docs" / "stack.csv")
+    names = [entry.name for entry in entries]
+    assert len(names) == len(set(names))
+    assert all(entry.family and entry.name for entry in entries)
+    # A variant points at a name that is itself stored, not at another variant.
+    stored = {entry.name for entry in entries if entry.same_as is None}
+    assert [entry.name for entry in entries if entry.same_as and entry.same_as not in stored] == []
 
 
 def test_definition_sections_are_read_verbatim():

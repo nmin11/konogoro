@@ -13,13 +13,48 @@ export function pageOf<T>(items: T[], page: number): T[] {
   return items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 }
 
-/** Page 1 lives at /jobs/, the rest at /jobs/page/<n>/. */
-export function pageHref(page: number): string {
-  return page === 1 ? "/jobs/" : `/jobs/page/${page}/`;
+/**
+ * What the list screen needs of a posting: the row, the filters and the sort.
+ * The whole list goes to the browser, so everything else stays behind.
+ */
+const LIST_ITEM_FIELDS = [
+  "job_id",
+  "status",
+  "company",
+  "company_category",
+  "first_seen_at",
+  "baseline",
+  "language",
+  "title_ko",
+  "title_ja",
+  "role",
+  "stack_required",
+  "stack_any_of",
+  "japanese_level",
+  "jlpt_min",
+  "language_either",
+  "salary_min",
+  "salary_max",
+  "salary_monthly_min",
+  "salary_monthly_max",
+  "location",
+  "remote",
+  "posted_at",
+  "closes_at",
+] as const satisfies readonly (keyof JobSummary)[];
+
+export type JobListItem = Pick<JobSummary, (typeof LIST_ITEM_FIELDS)[number]>;
+
+export function toListItem(job: JobSummary): JobListItem {
+  return Object.fromEntries(
+    LIST_ITEM_FIELDS.map((field) => [field, job[field]]),
+  ) as JobListItem;
 }
 
 /** The day of the latest collection run that found a posting. */
-export function lastCollectedAt(jobs: JobSummary[]): string | null {
+export function lastCollectedAt(
+  jobs: Pick<JobSummary, "first_seen_at">[],
+): string | null {
   return jobs.map((job) => job.first_seen_at).sort().at(-1) ?? null;
 }
 

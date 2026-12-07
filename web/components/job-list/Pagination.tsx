@@ -1,11 +1,33 @@
-import Link from "next/link";
-import { pageHref } from "@/lib/listing";
-
 const BUTTON_CLASS =
   "rounded-full border border-control px-[18px] py-[11px] font-medium no-underline";
 
-export function Pagination({ page, pages }: { page: number; pages: number }) {
+/** Links, so a page opens in a new tab too; a plain click turns the page in place. */
+export function Pagination({
+  page,
+  pages,
+  hrefOf,
+  onTurn,
+}: {
+  page: number;
+  pages: number;
+  hrefOf: (page: number) => string;
+  onTurn: (page: number) => void;
+}) {
   if (pages <= 1) return null;
+
+  const link = (to: number, text: string) => (
+    <a
+      href={hrefOf(to)}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onTurn(to);
+      }}
+      className={BUTTON_CLASS}
+    >
+      {text}
+    </a>
+  );
 
   return (
     <nav
@@ -16,16 +38,8 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
         {page} / {pages} 페이지
       </span>
       <div className="flex gap-2">
-        {page > 1 && (
-          <Link href={pageHref(page - 1)} className={BUTTON_CLASS}>
-            ← 이전 페이지
-          </Link>
-        )}
-        {page < pages && (
-          <Link href={pageHref(page + 1)} className={BUTTON_CLASS}>
-            다음 페이지 →
-          </Link>
-        )}
+        {page > 1 && link(page - 1, "← 이전 페이지")}
+        {page < pages && link(page + 1, "다음 페이지 →")}
       </div>
     </nav>
   );

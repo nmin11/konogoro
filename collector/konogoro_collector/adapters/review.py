@@ -86,6 +86,7 @@ def _posting(number: int, raw: RawPosting, job: dict[str, Any]) -> str:
         f"<tr><th>summary_ko</th><td>{escape(summary['text'])}{_list(summary['points'])}</td></tr>"
         f"<tr><th>required_ko</th><td>{_list(translation['required_ko'])}</td></tr>"
         f"<tr><th>preferred_ko</th><td>{_list(translation['preferred_ko'])}</td></tr>"
+        f"<tr><th>persona_ko</th><td>{_list(translation.get('persona_ko') or [])}</td></tr>"
         f"<tr><th>process_ko</th><td>{_value(translation['process_ko'])}</td></tr></table>"
     )
     return (

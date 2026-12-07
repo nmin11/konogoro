@@ -49,6 +49,15 @@ class RawPosting:
 
 
 @dataclass(frozen=True)
+class StackEntry:
+    """One row of docs/stack.csv. A variant names the entry it is stored as."""
+
+    family: str
+    name: str
+    same_as: str | None = None
+
+
+@dataclass(frozen=True)
 class Company:
     """One row of docs/companies.csv, limited to what the site shows."""
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { JobSummary } from "@/lib/types";
+import type { JobListItem } from "@/lib/listing";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import {
   formatDate,
@@ -14,7 +14,7 @@ import {
 const STACK_LIMIT = 5;
 
 /** One posting in the list. The whole row opens the posting. */
-export function JobRow({ job, isNew }: { job: JobSummary; isNew: boolean }) {
+export function JobRow({ job, isNew }: { job: JobListItem; isNew: boolean }) {
   const japanese = japaneseLevelText(job);
   const meta = [
     job.company,

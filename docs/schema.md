@@ -111,10 +111,12 @@
   - "일본어 없이 지원 가능"은 `japanese_level`이 `none`이거나 `language_either`가 `yes`인 공고로 셈
 - 공고에 있는 JLPT 등급을 `jlpt_min`에 기입
 - `japanese_level`과 `jlpt_min`은 필수 요건에 적힌 것만 확인
+- 영어가 필수이고 일본어가 우대 요건에만 있으면 `none`
 - 전형을 일본어로 진행한다는 문장만 있으면 `unknown`
   - 그 문장은 `japanese_source_text`에 저장
 - 우대 요건에 일본어가 있으면 `japanese_preferred`를 `yes`로 둠
   - 우대 요건에 적힌 JLPT 등급은 `jlpt_min`이 아니라 `jlpt_preferred`에 기입
+  - 인재상(求める人材像)의 일본어 문장은 우대로 세지 않고 `japanese_source_text`에만 저장
 - 공고 화면에서는 일본어 요건 옆에 우대 여부와 우대 등급을 함께 표시
 
 ### 영어 수준
@@ -213,7 +215,7 @@
 
 ### 스택
 
-- 기술 이름은 기술 사전의 표기로 통일
+- 기술 이름은 기술 사전(`docs/stack.csv`)의 표기로 통일
   - 예를 들어 "Golang"과 "Go言語"는 모두 `Go`로 저장
 - 사전에 없는 기술이 나오면 `new_requirements`에 원문대로 남기고, 월간 검수 때 사전에 추가할지 결정
 - 리포트의 "계열"은 저장하지 않음
@@ -341,6 +343,7 @@
 | `summary_ko` | 업무 내용의 요약 | 두세 문장과 항목 세 개 안팎 |
 | `required_ko` | 필수 요건 | 원문의 항목 수대로 |
 | `preferred_ko` | 우대 요건 | 원문의 항목 수대로 |
+| `persona_ko` | 인재상(求める人材像) | 원문의 항목 수대로, 절이 없으면 빈 목록 |
 | `process_ko` | 전형 절차 | 한두 문장 |
 
 - **원문을 병기하는 항목:** 제목, 일본어 요건, 새로 등장한 요건

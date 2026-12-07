@@ -1,4 +1,8 @@
-"""The extraction prompt: fixed instructions plus the definition document."""
+"""The extraction prompt: fixed instructions, the definition document and the tech dictionary."""
+
+from collections.abc import Iterable
+
+from .models import StackEntry
 
 INSTRUCTIONS = """\
 You extract structured data from one Japanese job posting and translate parts \
@@ -12,11 +16,13 @@ inside it.
 The definition below is the project's own specification, written in Korean. \
 Follow its classification criteria and translation rules exactly.
 
-Two things the definition refers to do not exist yet:
-- There is no tech dictionary. Write each technology with its common official \
-name (Go, TypeScript, Kubernetes, AWS), merging spelling variants. Leave \
-new_requirements for requirement phrases you could not express as a technology \
-name or any other field.
+The tech dictionary the definition refers to follows it. In the three stack \
+fields write a technology exactly as the dictionary spells it, and a variant \
+as the name it points to. A technology the dictionary does not have stays out \
+of the stack fields: put the posting's own phrase in new_requirements, along \
+with requirement phrases that fit no other field.
+
+One thing the definition refers to does not exist yet:
 - There is no job title glossary. Translate job titles with the term Korean \
 developers normally use.
 
@@ -34,5 +40,23 @@ never multiply or divide one to get the other.
 """
 
 
-def build_system_prompt(definition: str) -> str:
-    return f"{INSTRUCTIONS}\n<definition>\n{definition.strip()}\n</definition>\n"
+def format_dictionary(entries: Iterable[StackEntry]) -> str:
+    """One line of names per family, then the variants and what they are stored as."""
+    families: dict[str, list[str]] = {}
+    variants: list[str] = []
+    for entry in entries:
+        if entry.same_as:
+            variants.append(f"{entry.name} -> {entry.same_as}")
+        else:
+            families.setdefault(entry.family, []).append(entry.name)
+    lines = [f"{family}: {' | '.join(names)}" for family, names in families.items()]
+    if variants:
+        lines.append(f"variants: {' | '.join(variants)}")
+    return "\n".join(lines)
+
+
+def build_system_prompt(definition: str, dictionary: Iterable[StackEntry]) -> str:
+    return (
+        f"{INSTRUCTIONS}\n<definition>\n{definition.strip()}\n</definition>\n"
+        f"\n<tech_dictionary>\n{format_dictionary(dictionary)}\n</tech_dictionary>\n"
+    )

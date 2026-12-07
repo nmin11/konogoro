@@ -26,7 +26,12 @@ export function formatAmountRange(
 }
 
 /** Annual salary when the posting gives one, otherwise the monthly figure. */
-export function formatPay(job: JobFacts): string | null {
+export function formatPay(
+  job: Pick<
+    JobFacts,
+    "salary_min" | "salary_max" | "salary_monthly_min" | "salary_monthly_max"
+  >,
+): string | null {
   const annual = formatAmountRange(job.salary_min, job.salary_max);
   if (annual) return annual;
   const monthly = formatAmountRange(
@@ -40,7 +45,9 @@ export function formatPay(job: JobFacts): string | null {
  * The required Japanese level in a word or two, or null when the posting states none.
  * "일본어 또는 영어" covers postings that accept either language.
  */
-export function japaneseLevelText(job: JobFacts): string | null {
+export function japaneseLevelText(
+  job: Pick<JobFacts, "language_either" | "japanese_level" | "jlpt_min">,
+): string | null {
   if (job.language_either === "yes") return "일본어 또는 영어";
   if (job.japanese_level === "unknown") return null;
   const jlpt = job.jlpt_min === "unknown" ? "" : ` (${job.jlpt_min})`;
@@ -57,7 +64,7 @@ export function unstatedJapaneseText(language: PostingLanguage): string {
     : "영어 공고 · 일본어 요건 미기재";
 }
 
-export function formatLocation(job: JobFacts): string | null {
+export function formatLocation(job: Pick<JobFacts, "location">): string | null {
   return job.location.length > 0
     ? job.location.map(locationLabel).join(", ")
     : null;
@@ -68,7 +75,10 @@ export function formatLocation(job: JobFacts): string | null {
  * The company-wide policy stands in only when the posting says nothing,
  * and is marked as such.
  */
-export function formatRemote(job: JobFacts, company?: Company): string | null {
+export function formatRemote(
+  job: Pick<JobFacts, "remote">,
+  company?: Company,
+): string | null {
   if (job.remote !== "unknown") return REMOTE_LABEL[job.remote];
   return company?.remote ? `${REMOTE_LABEL[company.remote]} (회사 기준)` : null;
 }

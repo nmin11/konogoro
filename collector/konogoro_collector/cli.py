@@ -25,6 +25,7 @@ TARGETS_PATH = COLLECTOR_DIR / "targets.toml"
 JOB_SCHEMA_PATH = REPO_DIR / "schema" / "job.schema.json"
 DEFINITION_PATH = REPO_DIR / "docs" / "schema.md"
 COMPANIES_PATH = REPO_DIR / "docs" / "companies.csv"
+STACK_PATH = REPO_DIR / "docs" / "stack.csv"
 
 
 def load_targets(path: Path) -> list[Target]:
@@ -65,6 +66,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .adapters.claude_code import ClaudeCodeExtractor
     from .adapters.definition import read_sections
     from .adapters.schema import JobSchemaValidator, load_job_schema, model_output_schema
+    from .adapters.stack_dictionary import read_stack_dictionary
     from .core.extract import extract_jobs
     from .core.prompt import build_system_prompt
 
@@ -79,7 +81,9 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     raws = raws[: args.limit]
 
     job_schema = load_job_schema(JOB_SCHEMA_PATH)
-    system_prompt = build_system_prompt(read_sections(DEFINITION_PATH))
+    system_prompt = build_system_prompt(
+        read_sections(DEFINITION_PATH), read_stack_dictionary(STACK_PATH)
+    )
     output_schema = model_output_schema(job_schema)
     return extract_jobs(
         raws,

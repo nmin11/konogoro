@@ -1,4 +1,4 @@
-// Shapes of the published JSON (konogoro-data/published), schema version 5.
+// Shapes of the published JSON (konogoro-data/published), schema version 6.
 // Field meanings and allowed values: docs/schema.md.
 
 export type Unknown = "unknown";
@@ -136,6 +136,7 @@ export interface Translation {
   summary_ko?: { text: string; points: string[] } | null;
   required_ko?: string[] | null;
   preferred_ko?: string[] | null;
+  persona_ko?: string[] | null;
   process_ko?: string | null;
 }
 

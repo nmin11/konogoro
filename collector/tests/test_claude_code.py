@@ -6,6 +6,7 @@ import pytest
 
 from konogoro_collector.adapters.claude_code import ClaudeCodeExtractor
 from konogoro_collector.core.ports import ExtractionError
+from konogoro_collector.core.models import StackEntry
 from konogoro_collector.core.prompt import build_system_prompt
 
 ANSWER = {"extracted": {}, "translation": {}}
@@ -67,7 +68,14 @@ def test_every_failure_is_an_extraction_error(outcome, message):
 
 
 def test_system_prompt_wraps_the_definition():
-    prompt = build_system_prompt("## 분류 기준\n내용\n")
+    dictionary = [
+        StackEntry("language", "Go"),
+        StackEntry("language", "Shell Script"),
+        StackEntry("language", "Bash", "Shell Script"),
+        StackEntry("cloud", "AWS"),
+    ]
+    prompt = build_system_prompt("## 분류 기준\n내용\n", dictionary)
+    assert "language: Go | Shell Script\ncloud: AWS\nvariants: Bash -> Shell Script" in prompt
     assert "<definition>\n## 분류 기준\n내용\n</definition>" in prompt
 
 

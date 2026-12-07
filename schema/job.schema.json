@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 5
+      "const": 6
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -376,6 +376,7 @@
         "summary_ko",
         "required_ko",
         "preferred_ko",
+        "persona_ko",
         "process_ko"
       ],
       "properties": {
@@ -403,6 +404,11 @@
         },
         "preferred_ko": {
           "description": "Preferred qualifications, one entry per item in the raw text.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "persona_ko": {
+          "description": "The kind of person sought (求める人材像), one entry per item in the raw text. Empty when the posting has no such section.",
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         },

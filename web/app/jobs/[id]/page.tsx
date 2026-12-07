@@ -40,6 +40,7 @@ export default async function JobDetailPage({ params }: Props) {
   const sourceUrl = job.sources[0].url;
   const required = translation.required_ko ?? [];
   const preferred = translation.preferred_ko ?? [];
+  const persona = translation.persona_ko ?? [];
   const quotes = [
     {
       keyword: "일본어",
@@ -87,6 +88,8 @@ export default async function JobDetailPage({ params }: Props) {
               quotes={quotesFor("preferred", quotes, required, preferred)}
             />
           )}
+
+          {persona.length > 0 && <RequirementList title="인재상" items={persona} />}
 
           {extracted.overseas_source_text.length + extracted.visa_source_text.length >
             0 && (
