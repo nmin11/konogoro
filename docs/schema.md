@@ -226,6 +226,7 @@
 - 버전과 판 이름은 떼고 기술 이름만 기입 (HTML5는 `HTML`, OAuth 2.0은 `OAuth`)
 - 제품 이름이 아닌 일반 개념(リバースプロキシ, 仮想化基盤)은 스택이 아니라 `new_requirements`에 기입
 - 표기가 갈린 기술(GCP와 Google Cloud 등)은 추출 뒤에 한 표기로 통일
+- 택일 묶음(`stack_any_of`)에 넣은 기술은 `stack_required`에 넣지 않음
 
 ### 경력과 연봉
 
