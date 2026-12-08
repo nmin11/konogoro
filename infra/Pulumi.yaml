@@ -1,0 +1,6 @@
+name: konogoro
+description: Hosting for konogoro.com on Cloudflare Pages
+runtime:
+  name: nodejs
+  options:
+    packagemanager: pnpm

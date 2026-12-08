@@ -92,7 +92,8 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - 빌드 시점에 `konogoro-data/published`를 읽고, 위치는 `KONOGORO_DATA_DIR`로 변경
   - `app/`의 페이지는 조립만 하고, 화면 조각은 `components/<페이지>/`에 위치
   - Next.js 16은 이전 판과 규칙이 다르므로, 코드를 쓰기 전에 `web/node_modules/next/dist/docs/`의 해당 문서 확인
-- 수집은 GitHub Actions의 일일 예약으로 실행 (`.github/workflows/collect.yml`)
+- 수집과 배포는 GitHub Actions의 일일 예약으로 실행 (`.github/workflows/daily.yml`)
+  - `collect` 작업이 원문을 수집하고, 이어서 `deploy` 작업이 `publish`, 빌드, 업로드를 처리
   - 모델을 쓰지 않으므로 API 키가 필요 없음
   - 수집 코드는 Actions 전용 기능에 의존하지 않는 일반 스크립트로 구성
 - 추출과 번역은 로컬에서 Claude Code CLI로 실행하고, 구조화 출력으로 받음
@@ -100,3 +101,5 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - 모델은 Opus를 사용하고, 바꿀 때는 `--model`로 지정
   - 실패한 공고는 건너뛰고, 다시 실행하면 그 공고만 재시도
   - 주 1회는 반드시 실행하고, 처리 안 된 공고가 쌓이면 수시로 실행
+- 호스팅은 Cloudflare Pages이고, 프로젝트와 도메인 연결은 `infra/`의 Pulumi로 관리
+  - `pulumi up`은 로컬에서 직접 실행하고 Actions에 넣지 않음

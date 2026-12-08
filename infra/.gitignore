@@ -1,0 +1,4 @@
+/node_modules
+
+# Holds the Cloudflare account id; pulumi runs only on a local machine
+Pulumi.*.yaml
