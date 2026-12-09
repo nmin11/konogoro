@@ -3,6 +3,7 @@ import type {
   EmploymentType,
   EnglishLevel,
   JapaneseLevel,
+  Level,
   Remote,
   Role,
   Screening,
@@ -12,6 +13,13 @@ import type {
 
 /** Shown wherever a posting does not state a value. */
 export const NOT_STATED = "공고에 없음";
+
+export const LEVEL_LABEL: Record<Level, string> = {
+  junior: "주니어",
+  mid: "미들",
+  senior: "시니어",
+  lead: "리드",
+};
 
 export const ROLE_LABEL: Record<Role, string> = {
   backend: "백엔드",

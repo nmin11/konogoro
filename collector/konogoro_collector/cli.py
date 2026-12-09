@@ -2,6 +2,7 @@
 
     uv run python -m konogoro_collector.cli collect --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli tidy --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli review --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli publish --data-dir ../../konogoro-data
 
@@ -85,7 +86,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         read_sections(DEFINITION_PATH), read_stack_dictionary(STACK_PATH)
     )
     output_schema = model_output_schema(job_schema)
-    return extract_jobs(
+    failures = extract_jobs(
         raws,
         ClaudeCodeExtractor(system_prompt, output_schema, model=args.model),
         FileJobStore(args.data_dir),
@@ -93,6 +94,16 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         now=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         force=args.force,
     )
+    run_tidy(args, parser)
+    return failures
+
+
+def run_tidy(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.aliases import read_aliases
+    from .core.tidy import tidy_jobs
+
+    tidy_jobs(FileJobStore(args.data_dir), read_aliases(args.data_dir))
+    return 0
 
 
 def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -158,6 +169,13 @@ def main() -> int:
     )
     review.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
     review.set_defaults(run=run_review)
+
+    tidy = commands.add_parser(
+        "tidy",
+        parents=[common],
+        help="apply aliases.csv to extracted jobs; extract does this when it ends",
+    )
+    tidy.set_defaults(run=run_tidy)
 
     publish = commands.add_parser(
         "publish", parents=[common], help="write the JSON the site reads, without raw text"

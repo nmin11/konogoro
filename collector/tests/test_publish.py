@@ -30,7 +30,7 @@ def raw(
 
 def job(source_id="acme-1", role="backend") -> dict:
     return {
-        "schema_version": 6,
+        "schema_version": 7,
         "job_id": f"hrmos-{source_id}",
         "company": "Acme",
         "first_seen_at": "2026-11-29",

@@ -74,6 +74,9 @@ class JobStore(Protocol):
 
     def save(self, job_id: str, job: dict[str, Any]) -> None: ...
 
+    def ids(self) -> list[str]:
+        """Every stored job, in a stable order."""
+
 
 class PublishedStore(Protocol):
     def replace(self, index: list[dict[str, Any]], details: dict[str, dict[str, Any]]) -> None:

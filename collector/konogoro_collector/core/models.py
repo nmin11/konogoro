@@ -58,6 +58,14 @@ class StackEntry:
 
 
 @dataclass(frozen=True)
+class Aliases:
+    """The hand-kept naming table: a spelling met in a job, and the one to store."""
+
+    stack: dict[str, str]
+    entity: dict[str, str]
+
+
+@dataclass(frozen=True)
 class Company:
     """One row of docs/companies.csv, limited to what the site shows."""
 

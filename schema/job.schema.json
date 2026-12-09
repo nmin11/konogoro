@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 6
+      "const": 7
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -120,6 +120,7 @@
         "title_ja",
         "hiring_entity",
         "role",
+        "level",
         "stack_required",
         "stack_preferred",
         "stack_any_of",
@@ -192,6 +193,10 @@
             "other",
             "not_engineering"
           ]
+        },
+        "level": {
+          "description": "Seniority the posting names; unknown when it names none.",
+          "enum": ["junior", "mid", "senior", "lead", "unknown"]
         },
         "stack_required": {
           "description": "Technologies in the required qualifications, in tech dictionary spelling.",

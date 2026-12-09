@@ -34,6 +34,7 @@ jobs/<job_id>.json                추출 결과와 번역
 published/jobs.json               공개용 목록 (필터와 집계에 쓰는 항목)
 published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고는 번역 본문 없음)
 duplicates.csv                    같은 공고의 다른 언어판 (사람이 확인한 짝)
+aliases.csv                       표기 통일표 (공고에 적힌 표기 → 저장하는 이름)
 ```
 
 SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사용
@@ -100,6 +101,7 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - Anthropic API는 쓰지 않고 구독으로 처리
   - 모델은 Opus를 사용하고, 바꿀 때는 `--model`로 지정
   - 실패한 공고는 건너뛰고, 다시 실행하면 그 공고만 재시도
+  - 추출이 끝나면 뒷손질(`tidy`)이 이어서 실행되어 `aliases.csv`의 표기 통일을 적용
   - 주 1회는 반드시 실행하고, 처리 안 된 공고가 쌓이면 수시로 실행
 - 호스팅은 Cloudflare Pages이고, 프로젝트와 도메인 연결은 `infra/`의 Pulumi로 관리
   - `pulumi up`은 로컬에서 직접 실행하고 Actions에 넣지 않음

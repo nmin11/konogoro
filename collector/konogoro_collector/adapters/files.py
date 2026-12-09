@@ -175,6 +175,9 @@ class FileJobStore:
         self._dir.mkdir(parents=True, exist_ok=True)
         _write_json(self._dir / f"{job_id}.json", job)
 
+    def ids(self) -> list[str]:
+        return sorted(path.stem for path in self._dir.glob("*.json"))
+
 
 class FilePublishedStore:
     def __init__(self, data_dir: Path):

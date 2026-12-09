@@ -3,6 +3,7 @@ import type { JobDetail, Unknown } from "@/lib/types";
 import {
   EMPLOYMENT_LABEL,
   ENGLISH_LABEL,
+  LEVEL_LABEL,
   NOT_STATED,
   OVERSEAS_LABEL,
   ROLE_LABEL,
@@ -42,6 +43,11 @@ function factsOf({ extracted: x, company, language }: JobDetail): Fact[] {
 
   return [
     { label: "직군", value: ROLE_LABEL[x.role] },
+    {
+      label: "직급",
+      value: x.level && x.level !== "unknown" ? LEVEL_LABEL[x.level] : null,
+      optional: true,
+    },
     {
       label: "경력",
       value:

@@ -3,6 +3,9 @@
 
 export type Unknown = "unknown";
 
+/** Seniority a posting names. */
+export type Level = "junior" | "mid" | "senior" | "lead";
+
 export type Role =
   | "backend"
   | "frontend"
@@ -60,6 +63,8 @@ export interface JobFacts {
   title_ja: string;
   hiring_entity: string | null;
   role: Role;
+  /** Absent in postings extracted before schema 7. */
+  level?: Level | Unknown;
   stack_required: string[];
   stack_preferred: string[];
   stack_any_of: string[][];
