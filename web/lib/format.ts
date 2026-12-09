@@ -91,6 +91,12 @@ export function splitTitle(job: { title_ko: string; title_ja: string }): {
   ko: string;
   ja: string;
 } {
+  // The plain case first: an original with unbalanced brackets defeats the pattern below.
+  const original = job.title_ja.trim();
+  const plain = `(${original})`;
+  if (job.title_ko.endsWith(plain) && job.title_ko.length > plain.length) {
+    return { ko: job.title_ko.slice(0, -plain.length).trimEnd(), ja: original };
+  }
   const match = job.title_ko.match(
     /^(.*\S)\s*\((?:원문:\s*)?([^()]*(?:\([^()]*\)[^()]*)*)\)$/,
   );
