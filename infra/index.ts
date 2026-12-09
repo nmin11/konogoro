@@ -38,6 +38,39 @@ new cloudflare.DnsRecord("apex", {
   ttl: 1, // automatic, required when proxied
 });
 
+// www has no site of its own.
+// The record only brings requests to Cloudflare (100:: is the address for "no origin"),
+// where the rule below sends them to the apex.
+new cloudflare.DnsRecord("www", {
+  zoneId: zone.zoneId,
+  name: `www.${DOMAIN}`,
+  type: "AAAA",
+  content: "100::",
+  proxied: true,
+  ttl: 1,
+});
+
+new cloudflare.Ruleset("redirects", {
+  zoneId: zone.zoneId,
+  name: "redirects",
+  kind: "zone",
+  phase: "http_request_dynamic_redirect",
+  rules: [
+    {
+      description: "www to apex",
+      expression: `(http.host eq "www.${DOMAIN}")`,
+      action: "redirect",
+      actionParameters: {
+        fromValue: {
+          statusCode: 301,
+          targetUrl: { expression: `concat("https://${DOMAIN}", http.request.uri.path)` },
+          preserveQueryString: true,
+        },
+      },
+    },
+  ],
+});
+
 // GitHub token that may start workflows of this repository and nothing else.
 const wake = new cloudflare.WorkersScript("wake", {
   accountId,
