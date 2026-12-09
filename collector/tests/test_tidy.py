@@ -21,15 +21,20 @@ class Jobs:
         self.saved.append(job_id)
 
 
-def job(entity, required, any_of=(), lines=()):
+def job(entity, required, any_of=(), lines=(), title=("엔지니어", "エンジニア")):
     return {
         "extracted": {
+            "title_ja": title[1],
             "hiring_entity": entity,
             "stack_required": list(required),
             "stack_preferred": [],
             "stack_any_of": [list(group) for group in any_of],
         },
-        "translation": {"required_ko": list(lines), "preferred_ko": []},
+        "translation": {
+            "title_ko": f"{title[0]} ({title[1]})",
+            "required_ko": list(lines),
+            "preferred_ko": [],
+        },
     }
 
 
@@ -64,3 +69,19 @@ def test_names_are_unified_and_a_division_is_no_hiring_entity():
 def test_the_source_label_goes_whatever_the_spacing():
     assert strip_source_label("협업 (원문 : チーム開発)") == "협업 (チーム開発)"
     assert strip_source_label("(원문에 가까운 표현)") == "(원문에 가까운 표현)"
+
+
+def test_title_marks_are_unified_and_leftover_kana_is_reported():
+    jobs = Jobs(
+        {
+            "a": job(None, [], title=("【iOS 엔지니어】AI・데이터_도쿄", "【iOSエンジニア】AI・データ_東京")),
+            "b": job(None, [], title=("머니포워드 케ッサイ로 전출", "マネーフォワードケッサイへ出向")),
+            "c": job(None, [], lines=["가상 머신(VM) 운영 경험 (バーチャルマシン（VM)の運用経験)"]),
+        }
+    )
+    lines = []
+    assert tidy_jobs(jobs, ALIASES, report=lines.append) == 1
+
+    title = jobs.jobs["a"]["translation"]["title_ko"]
+    assert title == "[iOS 엔지니어]AI·데이터_도쿄 (【iOSエンジニア】AI・データ_東京)"
+    assert lines == ["kana left in b: title_ko", "tidied 1 jobs"]

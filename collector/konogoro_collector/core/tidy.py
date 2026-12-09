@@ -6,7 +6,7 @@ which hiring entities turned out to be divisions rather than companies.
 Applying the table twice changes nothing.
 """
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
 from .models import Aliases
@@ -14,6 +14,7 @@ from .ports import JobStore
 
 SOURCE_LABELS = ("원문", "原文")
 LABELLED_LINES = ("required_ko", "preferred_ko", "persona_ko")
+TITLE_MARKS = str.maketrans("【】・", "[]·")
 
 
 def unify(names: Iterable[str], aliases: dict[str, str]) -> list[str]:
@@ -38,6 +39,45 @@ def strip_source_label(line: str) -> str:
     return line
 
 
+def tidy_title(title: str, title_ja: str) -> str:
+    """The Korean half gets [] and · for 【】 and ・; the quoted original stays as posted."""
+    quoted = f" ({title_ja})"
+    if not title.endswith(quoted):
+        return title
+    return title[: -len(quoted)].translate(TITLE_MARKS) + quoted
+
+
+def texts(value: Any) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from texts(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from texts(item)
+
+
+def has_bare_kana(text: str) -> bool:
+    """Kana outside brackets; a posting may open with ( and close with ）."""
+    depth = 0
+    for char in text:
+        if char in "(（":
+            depth += 1
+        elif char in ")）":
+            depth = max(depth - 1, 0)
+        elif depth == 0 and "\u3040" <= char <= "\u30ff":
+            return True
+    return False
+
+
+def kana_left(translation: dict[str, Any]) -> list[str]:
+    """Translated fields that still hold kana outside the bracketed originals."""
+    return [
+        key for key, value in translation.items() if any(has_bare_kana(text) for text in texts(value))
+    ]
+
+
 def tidy_job(job: dict[str, Any], aliases: Aliases) -> bool:
     """Rewrites the job in place and says whether anything changed."""
     extracted, translation = job["extracted"], job["translation"]
@@ -54,11 +94,14 @@ def tidy_job(job: dict[str, Any], aliases: Aliases) -> bool:
         for key in LABELLED_LINES
         if translation.get(key)
     }
-    changed = any(extracted[key] != value for key, value in after.items()) or any(
-        translation[key] != value for key, value in lines.items()
+    title = tidy_title(translation["title_ko"], extracted["title_ja"])
+    changed = (
+        any(extracted[key] != value for key, value in after.items())
+        or any(translation[key] != value for key, value in lines.items())
+        or translation["title_ko"] != title
     )
     extracted.update(after)
-    translation.update(lines)
+    translation.update(lines, title_ko=title)
     return changed
 
 
@@ -67,8 +110,12 @@ def tidy_jobs(jobs: JobStore, aliases: Aliases, report: Callable[[str], None] = 
     changed = 0
     for job_id in jobs.ids():
         job = jobs.load(job_id)
-        if job is not None and tidy_job(job, aliases):
+        if job is None:
+            continue
+        if tidy_job(job, aliases):
             jobs.save(job_id, job)
             changed += 1
+        if left := kana_left(job["translation"]):
+            report(f"kana left in {job_id}: {', '.join(left)}")
     report(f"tidied {changed} jobs")
     return changed
