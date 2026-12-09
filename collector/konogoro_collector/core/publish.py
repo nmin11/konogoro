@@ -7,11 +7,13 @@ no raw text, and no hash of it.
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict
+from datetime import date
 from typing import Any
 
 from .extract import QUOTE_FIELDS, job_id_for
 from .models import Company, RawPosting
 from .ports import JobStore, PublishedStore
+from .report import weekly_reports
 
 EXCLUDED_ROLE = "not_engineering"
 
@@ -110,6 +112,7 @@ def publish_jobs(
     jobs: JobStore,
     companies: Mapping[str, Company],
     published: PublishedStore,
+    today: date,
     report: Callable[[str], None] = print,
     duplicates: Mapping[str, str] | None = None,
 ) -> int:
@@ -117,7 +120,8 @@ def publish_jobs(
     nothing is written when there are any.
     Postings not extracted yet are skipped,
     so new ones waiting for extraction do not hold back the rest.
-    duplicates maps a posting to the one it repeats (same posting, another language)."""
+    duplicates maps a posting to the one it repeats (same posting, another language).
+    today is the day in Japan; weekly reports are written for the weeks that ended before it."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
     for raw in raws:
@@ -142,11 +146,12 @@ def publish_jobs(
         (build_summary(detail) for detail in details.values()),
         key=lambda summary: (summary["company"], summary["job_id"]),
     )
-    published.replace(index, details)
+    weekly = weekly_reports(index, today)
+    published.replace(index, details, weekly)
     closed = sum(1 for detail in details.values() if detail["status"] == "closed")
     report(
         f"{len(details)} published ({closed} closed), "
         f"{excluded} left out as {EXCLUDED_ROLE}, {merged} merged as duplicates, "
-        f"{waiting} not extracted yet"
+        f"{waiting} not extracted yet, {len(weekly)} weekly reports"
     )
     return 0

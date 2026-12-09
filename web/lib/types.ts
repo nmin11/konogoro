@@ -162,3 +162,24 @@ export interface JobDetail {
   extracted: Extracted;
   translation: Translation;
 }
+
+/** Something worth a line in a weekly report. */
+export interface NotableChange {
+  /** One company put up several postings in the week. */
+  kind: "posted_together";
+  company: string;
+  count: number;
+}
+
+/**
+ * published/reports/weekly/<start>.json: one finished week, Monday to Sunday in Japan.
+ * Counted again on every publish, so the figures of a past week can still move.
+ */
+export interface WeeklyReport {
+  start: string;
+  end: string;
+  /** Newest first. */
+  new_job_ids: string[];
+  closed_job_ids: string[];
+  notable: NotableChange[];
+}

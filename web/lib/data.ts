@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import type { JobDetail, JobSummary } from "./types";
+import type { JobDetail, JobSummary, WeeklyReport } from "./types";
 
 // konogoro-data is a separate private repository,
 // checked out next to this one by default.
@@ -43,3 +43,17 @@ export const getJob = cache(
   (jobId: string): Promise<JobDetail> =>
     readPublished<JobDetail>(path.join("jobs", `${jobId}.json`)),
 );
+
+/** Newest week first. Empty until the first whole week has been collected. */
+export const listWeeklyReports = cache(async (): Promise<WeeklyReport[]> => {
+  const directory = path.join("reports", "weekly");
+  const names = await readdir(path.join(DATA_DIR, "published", directory)).catch(
+    () => [] as string[],
+  );
+  const reports = await Promise.all(
+    names
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => readPublished<WeeklyReport>(path.join(directory, name))),
+  );
+  return reports.sort((a, b) => b.start.localeCompare(a.start));
+});

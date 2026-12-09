@@ -5,6 +5,7 @@ raw/<source>/index.json        what the collector knows about each posting
 jobs/<job_id>.json             extraction and translation of one posting
 published/jobs.json            what the site lists and filters by, one entry per posting
 published/jobs/<job_id>.json   what the site shows for one posting
+published/reports/weekly/<monday>.json   counts of one finished week
 
 An index entry also tracks whether the posting is still listed:
     missed_on    days on which the company's list was read and the posting
@@ -183,12 +184,18 @@ class FilePublishedStore:
     def __init__(self, data_dir: Path):
         self._dir = data_dir / "published"
 
-    def replace(self, index: list[dict], details: dict[str, dict]) -> None:
-        jobs_dir = self._dir / "jobs"
-        jobs_dir.mkdir(parents=True, exist_ok=True)
-        for path in jobs_dir.glob("*.json"):
-            if path.stem not in details:
-                path.unlink()
-        for job_id, detail in details.items():
-            _write_json(jobs_dir / f"{job_id}.json", detail)
+    def replace(self, index: list[dict], details: dict[str, dict], weekly: list[dict]) -> None:
+        self._replace_dir(self._dir / "jobs", details)
+        self._replace_dir(
+            self._dir / "reports" / "weekly", {report["start"]: report for report in weekly}
+        )
         _write_json(self._dir / "jobs.json", index)
+
+    @staticmethod
+    def _replace_dir(directory: Path, records: dict[str, dict]) -> None:
+        directory.mkdir(parents=True, exist_ok=True)
+        for path in directory.glob("*.json"):
+            if path.stem not in records:
+                path.unlink()
+        for name, record in records.items():
+            _write_json(directory / f"{name}.json", record)

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { JobListItem } from "@/lib/listing";
+import { EmploymentPill } from "@/components/shared/EmploymentPill";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import {
   formatDate,
@@ -37,6 +38,7 @@ export function JobRow({ job, isNew }: { job: JobListItem; isNew: boolean }) {
             isNew={isNew}
             closesAt={job.closes_at}
           />
+          <EmploymentPill type={job.employment_type} />
         </div>
         <div className="text-[13px] text-muted">{meta.join(" · ")}</div>
         {job.stack_required.length > 0 && (

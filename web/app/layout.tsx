@@ -23,6 +23,9 @@ export const metadata: Metadata = {
     default: "このごろ: 한국 개발자를 위한 일본 채용 시장 리포트",
     template: "%s | このごろ",
   },
+  alternates: {
+    types: { "application/rss+xml": "/feed.xml" },
+  },
   description:
     "일본 기업의 개발자 채용 공고를 한국어로 옮겨 정리합니다. 각 공고에서 원문으로 이동할 수 있습니다.",
 };

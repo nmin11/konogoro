@@ -150,7 +150,7 @@ def test_limit_caps_postings_per_target():
 
 def test_core_imports_nothing_from_the_outside_world():
     """The one structural rule of this package, see core/ports.py."""
-    allowed = {"collections", "dataclasses", "typing"}
+    allowed = {"collections", "dataclasses", "datetime", "typing"}
     for path in Path(konogoro_collector.core.__file__).parent.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):

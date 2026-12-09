@@ -10,6 +10,7 @@ import type {
   VisaSupport,
   YesNoUnknown,
 } from "./types";
+import type { RoleFilter } from "./filters";
 
 /** Shown wherever a posting does not state a value. */
 export const NOT_STATED = "공고에 없음";
@@ -42,6 +43,17 @@ export const ROLE_LABEL: Record<Role, string> = {
   open: "오픈 포지션",
   other: "기타",
   not_engineering: "비개발",
+};
+
+/** The role choices of the list filter, which the weekly report counts by too. */
+export const ROLE_FILTER_LABEL: Record<RoleFilter, string> = {
+  backend: ROLE_LABEL.backend,
+  frontend: ROLE_LABEL.frontend,
+  mobile: ROLE_LABEL.mobile,
+  infra: ROLE_LABEL.infra,
+  data: ROLE_LABEL.data,
+  ai: ROLE_LABEL.ai,
+  game: "게임",
 };
 
 export const JAPANESE_LABEL: Record<JapaneseLevel, string> = {

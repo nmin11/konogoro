@@ -79,9 +79,15 @@ class JobStore(Protocol):
 
 
 class PublishedStore(Protocol):
-    def replace(self, index: list[dict[str, Any]], details: dict[str, dict[str, Any]]) -> None:
-        """Make the published set exactly this: the list and one record per job id.
-        Records published earlier and not in details are removed."""
+    def replace(
+        self,
+        index: list[dict[str, Any]],
+        details: dict[str, dict[str, Any]],
+        weekly: list[dict[str, Any]],
+    ) -> None:
+        """Make the published set exactly this:
+        the list, one record per job id and one weekly report per starting day.
+        Records and reports published earlier and not given are removed."""
 
 
 class JobValidator(Protocol):

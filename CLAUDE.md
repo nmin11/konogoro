@@ -33,6 +33,7 @@ raw/<source>/<source_id>.txt      수집한 원문
 jobs/<job_id>.json                추출 결과와 번역
 published/jobs.json               공개용 목록 (필터와 집계에 쓰는 항목)
 published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고는 번역 본문 없음)
+published/reports/weekly/<월요일>.json   주간 리포트의 집계 (끝난 주마다 하나)
 duplicates.csv                    같은 공고의 다른 언어판 (사람이 확인한 짝)
 aliases.csv                       표기 통일표 (공고에 적힌 표기 → 저장하는 이름)
 ```
@@ -70,6 +71,7 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - 수집 범위가 바뀐 뒤 처음 잡힌 공고(`baseline`)는 `first_seen_at`으로 세지 않음
 - 열려 있는 공고 전체의 현황과 최근 게시 공고의 흐름을 구분해 표시
   - 몇 년째 열려 있는 공고가 많아, 섞으면 최신 경향이 흐려짐
+- 주간 리포트는 일본 시간 월요일부터 일요일까지이고, `publish`가 끝난 주를 매번 다시 집계
 - 목록에서 사라진 공고는 마감으로 기록
   - 공고가 열려 있던 기간과 열린 공고 수의 추이에 활용
 

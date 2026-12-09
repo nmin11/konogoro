@@ -1,17 +1,7 @@
 import type { ReactNode } from "react";
 import type { Count, ListQuery, RoleFilter } from "@/lib/filters";
 import { isFiltered } from "@/lib/filters";
-import { ROLE_LABEL } from "@/lib/labels";
-
-const ROLE_FILTER_LABEL: Record<RoleFilter, string> = {
-  backend: ROLE_LABEL.backend,
-  frontend: ROLE_LABEL.frontend,
-  mobile: ROLE_LABEL.mobile,
-  infra: ROLE_LABEL.infra,
-  data: ROLE_LABEL.data,
-  ai: ROLE_LABEL.ai,
-  game: "게임",
-};
+import { ROLE_FILTER_LABEL } from "@/lib/labels";
 
 const LEGEND_CLASS = "mb-1 p-0 font-mono text-xs text-muted";
 const FIGURE_CLASS = "font-mono text-[13px] text-muted";

@@ -39,6 +39,7 @@ const LIST_ITEM_FIELDS = [
   "salary_monthly_max",
   "location",
   "remote",
+  "employment_type",
   "posted_at",
   "closes_at",
 ] as const satisfies readonly (keyof JobSummary)[];

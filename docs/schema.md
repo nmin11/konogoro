@@ -63,7 +63,7 @@
 | `salary_monthly_max` | 숫자 | 만 엔 단위 월급, 또는 unknown | 공고가 월급을 적은 경우만 |
 | `location` | 문자열 | 도도부현 이름 | 여러 곳이면 목록화 |
 | `remote` | 선택 | none, partial, full, unknown | 아래 근무 형태 기준 참고 |
-| `employment_type` | 선택 | fulltime, contract, outsourcing, other | 정사원만 리포트에 집계 |
+| `employment_type` | 선택 | fulltime, contract, outsourcing, other | 정사원이 아니면 표시를 붙여 함께 집계 |
 | `benefits` | 목록 | 복리후생 사전의 태그 | 아래 복리후생 기준 참고 |
 | `posted_at` | 날짜 | 또는 unknown | 원문이 게시일을 밝힌 경우만 |
 | `first_seen_at` | 날짜 |  | 수집기가 처음 발견한 날 (null 없음) |

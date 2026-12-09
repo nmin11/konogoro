@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 from konogoro_collector.adapters.companies import read_companies
 from konogoro_collector.adapters.files import FilePublishedStore
@@ -77,6 +78,7 @@ def publish(tmp_path, raws, jobs, companies=None, duplicates=None) -> tuple[int,
         FakeJobs(*jobs),
         {"Acme": ACME} if companies is None else companies,
         FilePublishedStore(tmp_path),
+        today=date(2026, 12, 9),
         report=lines.append,
         duplicates=duplicates,
     )
@@ -121,6 +123,17 @@ def test_publishes_without_raw_text(tmp_path):
     assert (summary["title_ko"], summary["role"]) == ("백엔드 엔지니어", "backend")
     assert summary["japanese_level"] == "business" and summary["posted_at"] == "2026-03-24"
     assert "japanese_source_text" not in summary and "new_requirements" not in summary
+
+
+def test_writes_a_report_for_each_finished_week(tmp_path):
+    (tmp_path / "published" / "reports" / "weekly").mkdir(parents=True)
+    (tmp_path / "published" / "reports" / "weekly" / "2026-11-23.json").write_text("{}")
+
+    publish(tmp_path, [raw(closed_at="2026-12-03")], [job()])
+
+    reports = sorted(path.name for path in (tmp_path / "published/reports/weekly").iterdir())
+    assert reports == ["2026-11-30.json"]
+    assert read(tmp_path, "reports/weekly/2026-11-30.json")["closed_job_ids"] == ["hrmos-acme-1"]
 
 
 def test_a_closed_posting_loses_its_translated_body(tmp_path):
