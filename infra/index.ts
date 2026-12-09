@@ -1,14 +1,18 @@
 // Where the site is served: a Cloudflare Pages project and the domain in front of it.
 // The pages themselves are uploaded by the daily workflow, not from here.
+// A small Worker starts that workflow every morning.
 // Run by hand with `pulumi up`; needs CLOUDFLARE_API_TOKEN in the environment.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import * as cloudflare from "@pulumi/cloudflare";
 import * as pulumi from "@pulumi/pulumi";
 
 const DOMAIN = "konogoro.com";
 const PROJECT = "konogoro";
 
-const accountId = new pulumi.Config().require("accountId");
+const config = new pulumi.Config();
+const accountId = config.require("accountId");
 const zone = cloudflare.getZoneOutput({ filter: { name: DOMAIN } });
 
 const project = new cloudflare.PagesProject("site", {
@@ -32,6 +36,25 @@ new cloudflare.DnsRecord("apex", {
   content: project.subdomain,
   proxied: true,
   ttl: 1, // automatic, required when proxied
+});
+
+// GitHub token that may start workflows of this repository and nothing else.
+const wake = new cloudflare.WorkersScript("wake", {
+  accountId,
+  scriptName: "konogoro-wake",
+  mainModule: "wake.js",
+  content: readFileSync(join(__dirname, "wake.js"), "utf8"),
+  compatibilityDate: "2026-12-01",
+  bindings: [
+    { type: "secret_text", name: "GITHUB_TOKEN", text: config.requireSecret("githubToken") },
+  ],
+  observability: { enabled: true },
+});
+
+new cloudflare.WorkersCronTrigger("wake-schedule", {
+  accountId,
+  scriptName: wake.scriptName,
+  schedules: [{ cron: "30 21 * * *" }], // UTC; 06:30 in Japan
 });
 
 export const pagesAddress = project.subdomain;

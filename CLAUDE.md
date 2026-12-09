@@ -93,7 +93,8 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - 빌드 시점에 `konogoro-data/published`를 읽고, 위치는 `KONOGORO_DATA_DIR`로 변경
   - `app/`의 페이지는 조립만 하고, 화면 조각은 `components/<페이지>/`에 위치
   - Next.js 16은 이전 판과 규칙이 다르므로, 코드를 쓰기 전에 `web/node_modules/next/dist/docs/`의 해당 문서 확인
-- 수집과 배포는 GitHub Actions의 일일 예약으로 실행 (`.github/workflows/daily.yml`)
+- 수집과 배포는 GitHub Actions에서 매일 실행 (`.github/workflows/daily.yml`)
+  - 일본 시간 6시 30분에 Cloudflare Worker(`infra/wake.js`)가 시작시킴. GitHub의 예약은 몇 시간씩 늦어 쓰지 않음
   - `collect` 작업이 원문을 수집하고, 이어서 `deploy` 작업이 `publish`, 빌드, 업로드를 처리
   - 모델을 쓰지 않으므로 API 키가 필요 없음
   - 수집 코드는 Actions 전용 기능에 의존하지 않는 일반 스크립트로 구성

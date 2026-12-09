@@ -6,9 +6,9 @@ name: daily
 # Extraction and translation are run by hand on a local machine;
 # what they add goes live with the next run, or at once with a manual run.
 
+# Started at 06:30 in Japan by a Cloudflare Worker (infra/wake.js);
+# GitHub's own schedule ran hours late.
 on:
-  schedule:
-    - cron: "30 21 * * *" # 06:30 in Japan
   workflow_dispatch:
 
 permissions:
