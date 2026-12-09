@@ -39,12 +39,41 @@ def strip_source_label(line: str) -> str:
     return line
 
 
+def trailing_group(text: str) -> int | None:
+    """Where the bracketed group that ends the text opens, if it ends with one."""
+    if text[-1:] not in (")", "）"):
+        return None
+    depth = 0
+    for at in range(len(text) - 1, -1, -1):
+        if text[at] in ")）":
+            depth += 1
+        elif text[at] in "(（":
+            depth -= 1
+            if depth == 0:
+                return at
+    return None
+
+
+def plain(text: str) -> str:
+    return "".join(text.translate(TITLE_MARKS).split())
+
+
 def tidy_title(title: str, title_ja: str) -> str:
-    """The Korean half gets [] and · for 【】 and ・; the quoted original stays as posted."""
+    """The Korean half with [] and · for 【】 and ・, then the original exactly as posted.
+
+    The model sometimes leaves the original out or rewrites its marks.
+    A title that holds the original elsewhere, or is the original, is left alone.
+    """
     quoted = f" ({title_ja})"
-    if not title.endswith(quoted):
+    if title.endswith(quoted):
+        korean = title[: -len(quoted)]
+    elif title_ja in title:
         return title
-    return title[: -len(quoted)].translate(TITLE_MARKS) + quoted
+    else:
+        opens = trailing_group(title)
+        rewritten = opens is not None and plain(title[opens + 1 : -1]) == plain(title_ja)
+        korean = title[:opens].rstrip() if rewritten else title
+    return korean.translate(TITLE_MARKS) + quoted
 
 
 def texts(value: Any) -> Iterator[str]:

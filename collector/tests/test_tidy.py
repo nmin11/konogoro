@@ -77,11 +77,21 @@ def test_title_marks_are_unified_and_leftover_kana_is_reported():
             "a": job(None, [], title=("【iOS 엔지니어】AI・데이터_도쿄", "【iOSエンジニア】AI・データ_東京")),
             "b": job(None, [], title=("머니포워드 케ッサイ로 전출", "マネーフォワードケッサイへ出向")),
             "c": job(None, [], lines=["가상 머신(VM) 운영 경험 (バーチャルマシン（VM)の運用経験)"]),
+            "d": job(None, [], title=("SRE", "SRE")),
         }
     )
+    jobs.jobs["d"]["translation"]["title_ko"] = "SRE"
+    jobs.jobs["e"] = job(None, [], title=("[시니어] 데이터 그룹", "【シニア】データG"))
+    jobs.jobs["e"]["translation"]["title_ko"] = "[시니어] 데이터 그룹 ([シニア]データG)"
+    jobs.jobs["f"] = job(None, [], title=("QA 리드", "QAリード"))
+    jobs.jobs["f"]["translation"]["title_ko"] = "QA 리드 (품질 보증)"
     lines = []
-    assert tidy_jobs(jobs, ALIASES, report=lines.append) == 1
+    assert tidy_jobs(jobs, ALIASES, report=lines.append) == 3
 
     title = jobs.jobs["a"]["translation"]["title_ko"]
     assert title == "[iOS 엔지니어]AI·데이터_도쿄 (【iOSエンジニア】AI・データ_東京)"
-    assert lines == ["kana left in b: title_ko", "tidied 1 jobs"]
+    # A title given without its original, or with the original's marks rewritten, gets it back.
+    assert jobs.jobs["d"]["translation"]["title_ko"] == "SRE"
+    assert jobs.jobs["e"]["translation"]["title_ko"] == "[시니어] 데이터 그룹 (【シニア】データG)"
+    assert jobs.jobs["f"]["translation"]["title_ko"] == "QA 리드 (품질 보증) (QAリード)"
+    assert lines == ["kana left in b: title_ko", "tidied 3 jobs"]
