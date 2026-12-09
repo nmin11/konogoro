@@ -8,7 +8,7 @@ const TONE_CLASS: Record<Tone, string> = {
   warn: "border-warn text-warn",
 };
 
-/** The small status label next to a title: 신규, 마감. */
+/** The small status label next to a title: 신규, 재게시, 마감. */
 export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { JobListItem } from "@/lib/listing";
+import type { JobListItem, RecentChange } from "@/lib/listing";
 import { EmploymentPill } from "@/components/shared/EmploymentPill";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import {
@@ -15,7 +15,15 @@ import {
 const STACK_LIMIT = 5;
 
 /** One posting in the list. The whole row opens the posting. */
-export function JobRow({ job, isNew }: { job: JobListItem; isNew: boolean }) {
+export function JobRow({
+  job,
+  isNew,
+  recent,
+}: {
+  job: JobListItem;
+  isNew: boolean;
+  recent: RecentChange[];
+}) {
   const japanese = japaneseLevelText(job);
   const meta = [
     job.company,
@@ -37,6 +45,7 @@ export function JobRow({ job, isNew }: { job: JobListItem; isNew: boolean }) {
             status={job.status}
             isNew={isNew}
             closesAt={job.closes_at}
+            recent={recent}
           />
           <EmploymentPill type={job.employment_type} />
         </div>

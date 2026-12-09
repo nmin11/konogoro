@@ -1,9 +1,18 @@
 import Link from "next/link";
 import type { JobDetail } from "@/lib/types";
+import type { RecentChange } from "@/lib/listing";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import { formatLocation, formatRemote, splitTitle } from "@/lib/format";
 
-export function JobHeader({ job, isNew }: { job: JobDetail; isNew: boolean }) {
+export function JobHeader({
+  job,
+  isNew,
+  recent,
+}: {
+  job: JobDetail;
+  isNew: boolean;
+  recent: RecentChange[];
+}) {
   const { company, extracted } = job;
   const title = splitTitle({
     title_ko: job.translation.title_ko,
@@ -26,6 +35,7 @@ export function JobHeader({ job, isNew }: { job: JobDetail; isNew: boolean }) {
           status={job.status}
           isNew={isNew}
           closesAt={extracted.closes_at}
+          recent={recent}
         />
         <span className="text-sm text-muted">{meta.join(" · ")}</span>
       </div>

@@ -106,6 +106,11 @@ export interface JobSummary extends JobFacts {
   baseline: boolean;
   language: PostingLanguage;
   title_ko: string;
+  /** The last day the posting came back after closing, if it ever did. */
+  reopened_at: string | null;
+  /** The last day its pay, or its Japanese requirement, changed. */
+  salary_changed_at: string | null;
+  japanese_changed_at: string | null;
 }
 
 export interface Company {
@@ -145,6 +150,25 @@ export interface Translation {
   process_ko?: string | null;
 }
 
+type SalaryFields = Pick<
+  JobFacts,
+  "salary_min" | "salary_max" | "salary_monthly_min" | "salary_monthly_max"
+>;
+type JapaneseFields = Pick<JobFacts, "japanese_level" | "jlpt_min">;
+
+/**
+ * The posting's pay, or its Japanese requirement, read differently after its text changed.
+ * before and after carry every field of the kind, changed or not.
+ */
+export type ChangeEvent =
+  | { date: string; kind: "salary"; before: SalaryFields; after: SalaryFields }
+  | {
+      date: string;
+      kind: "japanese";
+      before: JapaneseFields;
+      after: JapaneseFields;
+    };
+
 /** published/jobs/<job_id>.json */
 export interface JobDetail {
   schema_version: number;
@@ -161,6 +185,10 @@ export interface JobDetail {
   extraction_model: string;
   extracted: Extracted;
   translation: Translation;
+  /** Earlier closures that ended with the posting back on the list. */
+  reopenings: { closed_at: string; reopened_at: string }[];
+  /** Oldest first. */
+  changes: ChangeEvent[];
 }
 
 /** Something worth a line in a weekly report. */

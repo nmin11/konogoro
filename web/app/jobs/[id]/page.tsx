@@ -12,7 +12,7 @@ import { StackChips } from "@/components/job-detail/StackChips";
 import { TranslationNotice } from "@/components/job-detail/TranslationNotice";
 import { getJob, listJobs } from "@/lib/data";
 import { formatDate, quotesFor, splitTitle } from "@/lib/format";
-import { isNewPosting, lastCollectedAt } from "@/lib/listing";
+import { isNewPosting, lastCollectedAt, recentChanges } from "@/lib/listing";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -51,14 +51,18 @@ export default async function JobDetailPage({ params }: Props) {
       sentences: extracted.english_source_text,
     },
   ];
+  const jobs = await listJobs();
+  const lastCollected = lastCollectedAt(jobs);
   const isNew = isNewPosting(
     { ...job, posted_at: extracted.posted_at },
-    lastCollectedAt(await listJobs()),
+    lastCollected,
   );
+  const summary = jobs.find((listed) => listed.job_id === job.job_id);
+  const recent = summary ? recentChanges(summary, lastCollected) : [];
 
   return (
     <div className="text-base leading-[1.7]">
-      <JobHeader job={job} isNew={isNew} />
+      <JobHeader job={job} isNew={isNew} recent={recent} />
       <TranslationNotice sourceUrl={sourceUrl} />
 
       <div className="mx-auto flex max-w-280 flex-wrap items-start gap-12 px-6 pt-10 pb-16">

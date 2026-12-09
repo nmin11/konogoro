@@ -5,6 +5,9 @@ export const PAGE_SIZE = 30;
 /** A posting counts as new for this many days after it was posted. */
 const NEW_FOR_DAYS = 7;
 
+/** A reopening or a change is marked on the posting for this many days. */
+const CHANGED_FOR_DAYS = 30;
+
 export function pageCount(total: number): number {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
@@ -42,6 +45,9 @@ const LIST_ITEM_FIELDS = [
   "employment_type",
   "posted_at",
   "closes_at",
+  "reopened_at",
+  "salary_changed_at",
+  "japanese_changed_at",
 ] as const satisfies readonly (keyof JobSummary)[];
 
 export type JobListItem = Pick<JobSummary, (typeof LIST_ITEM_FIELDS)[number]>;
@@ -77,8 +83,35 @@ export function isNewPosting(
   job: Parameters<typeof newSince>[0],
   asOf: string | null,
 ): boolean {
-  const since = newSince(job);
-  if (!since || !asOf) return false;
-  const days = (Date.parse(asOf) - Date.parse(since)) / 86_400_000;
-  return days >= 0 && days < NEW_FOR_DAYS;
+  const days = daysBetween(newSince(job), asOf);
+  return days !== null && days >= 0 && days < NEW_FOR_DAYS;
+}
+
+function daysBetween(since: string | null, asOf: string | null): number | null {
+  if (!since || !asOf) return null;
+  return (Date.parse(asOf) - Date.parse(since)) / 86_400_000;
+}
+
+export type RecentChange = "reopened" | "salary" | "japanese";
+
+/** What happened to a posting lately, for the labels next to its title. */
+export function recentChanges(
+  job: Pick<
+    JobSummary,
+    "reopened_at" | "salary_changed_at" | "japanese_changed_at"
+  >,
+  asOf: string | null,
+): RecentChange[] {
+  const dates: [RecentChange, string | null][] = [
+    ["reopened", job.reopened_at],
+    ["salary", job.salary_changed_at],
+    ["japanese", job.japanese_changed_at],
+  ];
+  // asOf is the last day a new posting turned up, and a change can be later than that.
+  return dates
+    .filter(([, date]) => {
+      const days = daysBetween(date, asOf);
+      return days !== null && days < CHANGED_FOR_DAYS;
+    })
+    .map(([change]) => change);
 }

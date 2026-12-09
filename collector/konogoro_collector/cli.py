@@ -64,6 +64,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 
 
 def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.changes import FileChangeLog
     from .adapters.claude_code import ClaudeCodeExtractor
     from .adapters.definition import read_sections
     from .adapters.schema import JobSchemaValidator, load_job_schema, model_output_schema
@@ -93,6 +94,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         JobSchemaValidator(job_schema),
         now=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         force=args.force,
+        changes=FileChangeLog(args.data_dir),
     )
     run_tidy(args, parser)
     return failures
@@ -124,6 +126,7 @@ def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
 
 
 def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.changes import FileChangeLog
     from .adapters.companies import read_companies
     from .adapters.duplicates import read_duplicates
     from .adapters.files import JST, FilePublishedStore
@@ -136,6 +139,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         FilePublishedStore(args.data_dir),
         today=datetime.now(JST).date(),
         duplicates=read_duplicates(args.data_dir),
+        changes=FileChangeLog(args.data_dir).read(),
     )
 
 

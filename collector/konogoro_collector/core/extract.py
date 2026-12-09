@@ -3,8 +3,9 @@
 from collections.abc import Callable, Iterable
 from typing import Any
 
+from .changes import field_changes
 from .models import RawPosting
-from .ports import ExtractionError, Extractor, JobStore, JobValidator
+from .ports import ChangeLog, ExtractionError, Extractor, JobStore, JobValidator
 
 SCHEMA_VERSION = 7
 
@@ -27,7 +28,6 @@ def job_id_for(raw: RawPosting) -> str:
 def build_job(raw: RawPosting, output: dict[str, Any], extracted_at: str) -> dict[str, Any]:
     extracted = dict(output["extracted"])
     if raw.posted_at:
-        # The source's own posting date is a fact; prefer it to the model's reading.
         extracted["posted_at"] = raw.posted_at
     return {
         "schema_version": SCHEMA_VERSION,
@@ -68,6 +68,16 @@ def is_current(job: dict[str, Any] | None, raw: RawPosting) -> bool:
     )
 
 
+def text_changed(job: dict[str, Any] | None, raw: RawPosting) -> bool:
+    """True when the stored job was extracted from an earlier text of the posting.
+    A job of another schema version does not count: its fields may have meant something else."""
+    return (
+        job is not None
+        and job.get("schema_version") == SCHEMA_VERSION
+        and not is_current(job, raw)
+    )
+
+
 def extract_jobs(
     raws: Iterable[RawPosting],
     extractor: Extractor,
@@ -76,17 +86,22 @@ def extract_jobs(
     now: Callable[[], str],
     force: bool = False,
     report: Callable[[str], None] = print,
+    changes: ChangeLog | None = None,
 ) -> int:
     """Returns the number of failures.
-    Jobs already extracted from the same raw text are skipped unless force is set."""
+    Jobs already extracted from the same raw text are skipped unless force is set.
+    When the text of a posting changed, the followed fields that changed with it go to changes;
+    extracting the same text again records nothing."""
     failures = 0
     for raw in raws:
         job_id = job_id_for(raw)
-        if not force and is_current(jobs.load(job_id), raw):
+        previous = jobs.load(job_id)
+        if not force and is_current(previous, raw):
             report(f"{job_id}: up to date")
             continue
+        extracted_at = now()
         try:
-            job = build_job(raw, extractor.extract(raw.text), now())
+            job = build_job(raw, extractor.extract(raw.text), extracted_at)
         except ExtractionError as error:
             report(f"{job_id}: failed: {error}")
             failures += 1
@@ -96,6 +111,15 @@ def extract_jobs(
             failures += 1
             continue
         jobs.save(job_id, job)
-        altered = missing_quotes(job, raw.text)
-        report(f"{job_id}: extracted" + (f", not verbatim: {', '.join(altered)}" if altered else ""))
+        line = f"{job_id}: extracted"
+        if changes is not None and text_changed(previous, raw):
+            found = field_changes(
+                job_id, previous["extracted"], job["extracted"], raw.changed_at or extracted_at[:10]
+            )
+            if found:
+                changes.add(found)
+                line += f", changed: {', '.join(change.field for change in found)}"
+        if altered := missing_quotes(job, raw.text):
+            line += f", not verbatim: {', '.join(altered)}"
+        report(line)
     return failures

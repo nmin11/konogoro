@@ -5,13 +5,14 @@ so nothing reaches the site that is not named here:
 no raw text, and no hash of it.
 """
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict
 from datetime import date
 from typing import Any
 
+from .changes import FIELDS, change_events
 from .extract import QUOTE_FIELDS, job_id_for
-from .models import Company, RawPosting
+from .models import Change, Company, RawPosting
 from .ports import JobStore, PublishedStore
 from .report import weekly_reports
 
@@ -35,7 +36,9 @@ def text_language(text: str) -> str:
     return "ja" if japanese >= JAPANESE_SHARE * (japanese + latin) else "en"
 
 
-def build_detail(raw: RawPosting, job: Mapping[str, Any], company: Company) -> dict[str, Any]:
+def build_detail(
+    raw: RawPosting, job: Mapping[str, Any], company: Company, changes: Sequence[Change] = ()
+) -> dict[str, Any]:
     """Everything the site shows for one posting.
     A closed posting keeps its facts and loses its translated body."""
     closed = raw.closed_at is not None
@@ -63,7 +66,13 @@ def build_detail(raw: RawPosting, job: Mapping[str, Any], company: Company) -> d
         "extraction_model": job["extraction_model"],
         "extracted": dict(job["extracted"]),
         "translation": {"title_ko": translation["title_ko"]} if closed else dict(translation),
+        "reopenings": [asdict(reopening) for reopening in raw.reopenings],
+        "changes": change_events(job["extracted"], changes),
     }
+
+
+def last_date(dates: Iterable[str]) -> str | None:
+    return max(dates, default=None)
 
 
 def build_summary(detail: Mapping[str, Any]) -> dict[str, Any]:
@@ -79,6 +88,13 @@ def build_summary(detail: Mapping[str, Any]) -> dict[str, Any]:
         "baseline": detail["baseline"],
         "language": detail["language"],
         "title_ko": detail["translation"]["title_ko"],
+        "reopened_at": last_date(past["reopened_at"] for past in detail["reopenings"]),
+        **{
+            f"{kind}_changed_at": last_date(
+                event["date"] for event in detail["changes"] if event["kind"] == kind
+            )
+            for kind in FIELDS
+        },
         **{
             field: value
             for field, value in detail["extracted"].items()
@@ -115,12 +131,14 @@ def publish_jobs(
     today: date,
     report: Callable[[str], None] = print,
     duplicates: Mapping[str, str] | None = None,
+    changes: Mapping[str, Sequence[Change]] | None = None,
 ) -> int:
     """Returns the number of postings whose company is unknown;
     nothing is written when there are any.
     Postings not extracted yet are skipped,
     so new ones waiting for extraction do not hold back the rest.
     duplicates maps a posting to the one it repeats (same posting, another language).
+    changes are the recorded field changes by job id.
     today is the day in Japan; weekly reports are written for the weeks that ended before it."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
@@ -136,7 +154,9 @@ def publish_jobs(
         elif job["extracted"]["role"] == EXCLUDED_ROLE:
             excluded += 1
         else:
-            details[job_id] = build_detail(raw, job, companies[raw.company])
+            details[job_id] = build_detail(
+                raw, job, companies[raw.company], (changes or {}).get(job_id, ())
+            )
     if failures:
         report(f"nothing published: {failures} postings could not be")
         return failures

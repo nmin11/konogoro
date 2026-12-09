@@ -5,10 +5,10 @@ an API SDK or touch the file system.
 Those live in sources/ and adapters/.
 """
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from typing import Any, Protocol
 
-from .models import Posting, PostingRef, RawPosting, SaveStatus, Target
+from .models import Change, Posting, PostingRef, RawPosting, SaveStatus, Target
 
 
 class SourceError(Exception):
@@ -76,6 +76,11 @@ class JobStore(Protocol):
 
     def ids(self) -> list[str]:
         """Every stored job, in a stable order."""
+
+
+class ChangeLog(Protocol):
+    def add(self, changes: Sequence[Change]) -> None:
+        """Keep the changes for good; extracting the job again must not lose them."""
 
 
 class PublishedStore(Protocol):

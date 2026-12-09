@@ -4,11 +4,11 @@ from konogoro_collector.core.extract import (
     job_id_for,
     missing_quotes,
 )
-from konogoro_collector.core.models import RawPosting
+from konogoro_collector.core.models import Change, RawPosting
 from konogoro_collector.core.ports import ExtractionError
 
 
-def raw(source_id="acme-1", posted_at="2026-03-24", sha="a" * 64) -> RawPosting:
+def raw(source_id="acme-1", posted_at="2026-03-24", sha="a" * 64, changed_at=None) -> RawPosting:
     return RawPosting(
         source="hrmos",
         source_id=source_id,
@@ -20,12 +20,13 @@ def raw(source_id="acme-1", posted_at="2026-03-24", sha="a" * 64) -> RawPosting:
         fetched_at="2026-11-29T07:00:00Z",
         raw_sha256=sha,
         text="本文",
+        changed_at=changed_at,
     )
 
 
-def output(posted_at="unknown"):
+def output(posted_at="unknown", salary_max=800):
     return {
-        "extracted": {"role": "backend", "posted_at": posted_at},
+        "extracted": {"role": "backend", "posted_at": posted_at, "salary_max": salary_max},
         "translation": {"title_ko": "제목"},
         "model": "model-a",
     }
@@ -117,6 +118,35 @@ def test_skips_jobs_extracted_from_the_same_raw_text():
 
     _, extractor, _, _ = run([raw()], jobs=FakeJobs({job_id_for(raw()): current}), force=True)
     assert len(extractor.calls) == 1
+
+
+class FakeChanges:
+    def __init__(self):
+        self.added = []
+
+    def add(self, changes):
+        self.added.extend(changes)
+
+
+def test_records_what_changed_with_the_text_and_only_then():
+    def rerun(stored, **kwargs):
+        log = FakeChanges()
+        lines = run(
+            [raw(sha="b" * 64, changed_at="2026-12-08")],
+            jobs=FakeJobs({"hrmos-acme-1": stored}),
+            changes=log,
+            **kwargs,
+        )[3]
+        return log.added, lines
+
+    earlier = build_job(raw(), output(salary_max=700), "earlier")
+    added, lines = rerun(earlier)
+    assert added == [Change("hrmos-acme-1", "2026-12-08", "salary_max", 700, 800)]
+    assert lines == ["hrmos-acme-1: extracted, changed: salary_max"]
+
+    same_text = build_job(raw(sha="b" * 64), output(salary_max=700), "earlier")
+    assert rerun(same_text, force=True)[0] == []
+    assert rerun(earlier | {"schema_version": 6})[0] == []
 
 
 def test_a_failed_extraction_does_not_stop_the_rest():

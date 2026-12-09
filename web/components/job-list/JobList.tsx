@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { JobListItem } from "@/lib/listing";
-import { isNewPosting } from "@/lib/listing";
+import { isNewPosting, recentChanges } from "@/lib/listing";
 import { JobRow } from "./JobRow";
 
 export function JobList({
@@ -48,6 +48,7 @@ export function JobList({
             key={job.job_id}
             job={job}
             isNew={isNewPosting(job, lastCollected)}
+            recent={recentChanges(job, lastCollected)}
           />
         ))
       )}

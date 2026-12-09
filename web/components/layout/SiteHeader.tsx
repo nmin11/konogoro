@@ -3,6 +3,7 @@ import { NavLink } from "./NavLink";
 
 // The canvas also has 새 리포트 알림 in the menu.
 // Notifications are on hold; the feed is linked from the footer.
+// 리포트 in the menu is the monthly report, which is not built yet.
 export function SiteHeader() {
   return (
     <header className="border-b border-rule">
@@ -15,7 +16,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="주요 메뉴" className="flex flex-wrap items-center gap-2">
           <NavLink href="/" under={["/", "/weekly/"]}>
-            리포트
+            홈
           </NavLink>
           <NavLink href="/jobs/" under={["/jobs/"]}>
             공고

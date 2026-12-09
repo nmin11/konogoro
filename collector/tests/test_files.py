@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 
 from konogoro_collector.adapters.files import FileJobStore, FileRawStore
-from konogoro_collector.core.models import Posting, PostingRef
+from konogoro_collector.core.models import Posting, PostingRef, Reopening
 
 REF = PostingRef("acme-1", "https://example.com/1")
 
@@ -22,6 +22,8 @@ def test_tracks_new_changed_unchanged(tmp_path):
     store = FileRawStore(tmp_path, clock=lambda: day2)
     assert store.save("hrmos", REF, "Acme", posting("a\n")) == "unchanged"
     assert store.save("hrmos", REF, "Acme", posting("b\n")) == "changed"
+    assert store.save("hrmos", REF, "Acme", posting("b\n")) == "unchanged"
+    assert store.read_all("hrmos")[0].changed_at == "2026-11-28"
     store.flush()
 
     raw_dir = tmp_path / "raw" / "hrmos"
@@ -88,6 +90,9 @@ def test_a_closed_posting_that_returns_is_reopened(tmp_path):
     assert "closed_at" not in entry
     assert entry["first_seen_at"] == "2026-12-01"
     assert entry["reopenings"] == [{"closed_at": "2026-12-02", "reopened_at": "2026-12-09"}]
+    assert FileRawStore(tmp_path).read_all("hrmos")[0].reopenings == (
+        Reopening("2026-12-02", "2026-12-09"),
+    )
 
 
 def test_marks_postings_first_seen_under_a_new_scope(tmp_path):

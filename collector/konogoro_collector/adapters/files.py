@@ -13,6 +13,7 @@ An index entry also tracks whether the posting is still listed:
     closed_at    set once it was missing on CLOSE_AFTER_DAYS days, to the
                  first of those days
     reopenings   earlier closures of a posting that came back
+    changed_at   the last day the text was found different from the day before
     baseline     first seen on a run whose scope was new, so first_seen_at
                  says nothing about when it was posted
 
@@ -26,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ..core.models import Posting, PostingRef, RawPosting, SaveStatus
+from ..core.models import Posting, PostingRef, RawPosting, Reopening, SaveStatus
 
 JST = ZoneInfo("Asia/Tokyo")
 CLOSE_AFTER_DAYS = 3
@@ -79,6 +80,10 @@ class FileRawStore:
             reopenings.append({"closed_at": previous["closed_at"], "reopened_at": today})
         if reopenings:
             index[ref.source_id]["reopenings"] = reopenings
+        if previous and previous["raw_sha256"] != digest:
+            index[ref.source_id]["changed_at"] = today
+        elif previous and "changed_at" in previous:
+            index[ref.source_id]["changed_at"] = previous["changed_at"]
         return status
 
     def open_scope(self, source: str, company: str, scope: str) -> None:
@@ -143,6 +148,8 @@ class FileRawStore:
                 text=(directory / f"{source_id}.txt").read_text(encoding="utf-8"),
                 closed_at=entry.get("closed_at"),
                 baseline=bool(entry.get("baseline")),
+                changed_at=entry.get("changed_at"),
+                reopenings=tuple(Reopening(**past) for past in entry.get("reopenings", [])),
             )
             for source_id, entry in sorted(self._index(source).items())
         ]

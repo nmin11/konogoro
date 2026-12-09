@@ -36,6 +36,7 @@ published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고
 published/reports/weekly/<월요일>.json   주간 리포트의 집계 (끝난 주마다 하나)
 duplicates.csv                    같은 공고의 다른 언어판 (사람이 확인한 짝)
 aliases.csv                       표기 통일표 (공고에 적힌 표기 → 저장하는 이름)
+changes.csv                       연봉·일본어 요건의 변경 기록 (추출이 덧붙이고, 오탐은 사람이 삭제)
 ```
 
 SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사용

@@ -3,7 +3,7 @@ from datetime import date
 
 from konogoro_collector.adapters.companies import read_companies
 from konogoro_collector.adapters.files import FilePublishedStore
-from konogoro_collector.core.models import Company, RawPosting
+from konogoro_collector.core.models import Change, Company, RawPosting, Reopening
 from konogoro_collector.core.publish import publish_jobs
 
 RAW_TEXT = "日本語ビジネスレベル必須。\n社内の事情をここに書く。\n"
@@ -11,7 +11,7 @@ ACME = Company("Acme", "업무용 SaaS", False, "https://example.com/jobs", "par
 
 
 def raw(
-    source_id="acme-1", company="Acme", closed_at=None, baseline=False, text=RAW_TEXT
+    source_id="acme-1", company="Acme", closed_at=None, baseline=False, text=RAW_TEXT, reopenings=()
 ) -> RawPosting:
     return RawPosting(
         source="hrmos",
@@ -26,6 +26,7 @@ def raw(
         text=text,
         closed_at=closed_at,
         baseline=baseline,
+        reopenings=reopenings,
     )
 
 
@@ -51,6 +52,11 @@ def job(source_id="acme-1", role="backend") -> dict:
             "role": role,
             "japanese_level": "business",
             "japanese_source_text": ["日本語ビジネスレベル必須。"],
+            "jlpt_min": "unknown",
+            "salary_min": 500,
+            "salary_max": 900,
+            "salary_monthly_min": "unknown",
+            "salary_monthly_max": "unknown",
             "new_requirements": ["ネットワークの経験"],
             "new_benefits": [],
             "posted_at": "2026-03-24",
@@ -71,7 +77,9 @@ class FakeJobs:
         return self._jobs.get(job_id)
 
 
-def publish(tmp_path, raws, jobs, companies=None, duplicates=None) -> tuple[int, list[str]]:
+def publish(
+    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None
+) -> tuple[int, list[str]]:
     lines = []
     failures = publish_jobs(
         raws,
@@ -81,6 +89,7 @@ def publish(tmp_path, raws, jobs, companies=None, duplicates=None) -> tuple[int,
         today=date(2026, 12, 9),
         report=lines.append,
         duplicates=duplicates,
+        changes=changes,
     )
     return failures, lines
 
@@ -239,3 +248,23 @@ def test_reads_the_company_list(tmp_path):
         "https://example.com/recruit",
     )
     assert companies["Bolt"] == Company("Bolt", "게임", False, None, None, None)
+
+
+def test_publishes_reopenings_and_changes(tmp_path):
+    raws = [raw(reopenings=(Reopening("2026-11-10", "2026-12-01"),)), raw("acme-2")]
+    changes = {"hrmos-acme-1": [Change("hrmos-acme-1", "2026-12-08", "salary_max", 800, 900)]}
+    assert publish(tmp_path, raws, [job(), job("acme-2")], changes=changes)[0] == 0
+
+    detail = read(tmp_path, "jobs/hrmos-acme-1.json")
+    assert detail["reopenings"] == [{"closed_at": "2026-11-10", "reopened_at": "2026-12-01"}]
+    (event,) = detail["changes"]
+    assert (event["date"], event["kind"]) == ("2026-12-08", "salary")
+    assert (event["before"]["salary_min"], event["before"]["salary_max"]) == (500, 800)
+    assert event["after"]["salary_max"] == 900
+
+    changed, quiet = read(tmp_path, "jobs.json")
+    assert changed["reopened_at"] == "2026-12-01"
+    assert changed["salary_changed_at"] == "2026-12-08"
+    assert changed["japanese_changed_at"] is None
+    assert quiet["reopened_at"] is None and quiet["salary_changed_at"] is None
+    assert "changes" not in changed and read(tmp_path, "jobs/hrmos-acme-2.json")["changes"] == []

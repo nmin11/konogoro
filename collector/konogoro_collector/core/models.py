@@ -31,6 +31,14 @@ class Posting:
 
 
 @dataclass(frozen=True)
+class Reopening:
+    """A closure that ended: the posting came back on the list."""
+
+    closed_at: str
+    reopened_at: str
+
+
+@dataclass(frozen=True)
 class RawPosting:
     """A collected posting as read back from the raw store."""
 
@@ -46,6 +54,20 @@ class RawPosting:
     text: str
     closed_at: str | None = None
     baseline: bool = False
+    changed_at: str | None = None
+    reopenings: tuple[Reopening, ...] = ()
+
+
+@dataclass(frozen=True)
+class Change:
+    """One extracted field that read differently after the posting's text changed.
+    date is the day the text was found changed."""
+
+    job_id: str
+    date: str
+    field: str
+    old: str | int | float
+    new: str | int | float
 
 
 @dataclass(frozen=True)
