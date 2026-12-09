@@ -15,12 +15,15 @@ import json
 import logging
 import re
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..core.models import Posting, PostingRef, Target
 from ..core.ports import Fetcher, SourceError
+
+JAPAN = timezone(timedelta(hours=9))
 
 logger = logging.getLogger(__name__)
 
@@ -217,8 +220,19 @@ def _posted_at(soup: BeautifulSoup) -> str | None:
         if isinstance(data, dict) and data.get("@type") == "JobPosting":
             posted = data.get("datePosted")
             if isinstance(posted, str) and re.match(r"\d{4}-\d{2}-\d{2}", posted):
-                return posted[:10]
+                return _japan_date(posted)
     return None
+
+
+def _japan_date(posted: str) -> str:
+    """The day in Japan: HRMOS gives the time in UTC, and a morning posting is still yesterday there."""
+    try:
+        at = datetime.fromisoformat(posted.replace("Z", "+00:00"))
+    except ValueError:
+        return posted[:10]
+    if at.tzinfo is None:
+        return posted[:10]
+    return at.astimezone(JAPAN).date().isoformat()
 
 
 def _inline_text(tag: Tag) -> str:

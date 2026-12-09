@@ -103,6 +103,19 @@ def test_parse_posting_text():
     assert posting.coverage >= 1
 
 
+@pytest.mark.parametrize(
+    ("posted", "day"),
+    [
+        ("2026-12-08T06:39:48.000Z", "2026-12-08"),
+        ("2026-12-08T23:00:00.000Z", "2026-12-09"),  # 08:00 in Japan, the next day
+        ("2026-12-08", "2026-12-08"),
+    ],
+)
+def test_posted_at_is_the_day_in_japan(posted, day):
+    html = POSTING_HTML.replace("2026-03-24T02:57:35.000Z", posted)
+    assert hrmos.parse_posting(html).posted_at == day
+
+
 def test_coverage_drops_when_the_page_has_text_the_parser_does_not_keep():
     """A layout change that moves the role into a section the parser does not
     know must show up as low coverage, not pass silently."""
