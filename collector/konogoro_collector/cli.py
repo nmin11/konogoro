@@ -44,10 +44,19 @@ def load_targets(path: Path) -> list[Target]:
     ]
 
 
+def read_raws(args: argparse.Namespace) -> list:
+    """The collected postings of every source, or of the one asked for."""
+    store = FileRawStore(args.data_dir)
+    names = [args.source] if args.source else store.sources()
+    return [raw for name in names for raw in store.read_all(name)]
+
+
 def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.http import PoliteClient
     from .core.collect import collect
+    from .sources.greenhouse import GreenhouseSource
     from .sources.hrmos import HrmosSource
+    from .sources.lever import LeverSource
 
     targets = load_targets(TARGETS_PATH)
     if args.company:
@@ -57,7 +66,11 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 
     client = PoliteClient()
     try:
-        sources = {HrmosSource.name: HrmosSource(client)}
+        sources = {
+            source.name: source(client) for source in (GreenhouseSource, HrmosSource, LeverSource)
+        }
+        if unknown := sorted({target.source for target in targets} - sources.keys()):
+            parser.error(f"targets.toml names sources without a collector: {unknown}")
         return collect(targets, sources, FileRawStore(args.data_dir), limit=args.limit)
     finally:
         client.close()
@@ -72,13 +85,13 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .core.extract import extract_jobs
     from .core.prompt import build_system_prompt
 
-    raws = FileRawStore(args.data_dir).read_all(args.source)
+    raws = read_raws(args)
     if args.ids_file:
         wanted = [line.strip() for line in args.ids_file.read_text(encoding="utf-8").splitlines()]
         wanted = [line for line in wanted if line and not line.startswith("#")]
         known = {raw.source_id for raw in raws}
         if unknown := [source_id for source_id in wanted if source_id not in known]:
-            parser.error(f"not in raw/{args.source}: {unknown}")
+            parser.error(f"not collected: {unknown}")
         raws = [raw for raw in raws if raw.source_id in wanted]
     raws = raws[: args.limit]
 
@@ -115,7 +128,7 @@ def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
     jobs = FileJobStore(args.data_dir)
     pairs = [
         (raw, job)
-        for raw in FileRawStore(args.data_dir).read_all(args.source)
+        for raw in read_raws(args)
         if (job := jobs.load(job_id_for(raw))) is not None
     ]
     path = args.data_dir / "review" / "index.html"
@@ -133,7 +146,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .core.publish import publish_jobs
 
     return publish_jobs(
-        FileRawStore(args.data_dir).read_all(args.source),
+        read_raws(args),
         FileJobStore(args.data_dir),
         read_companies(COMPANIES_PATH),
         FilePublishedStore(args.data_dir),
@@ -162,7 +175,7 @@ def main() -> int:
     extract = commands.add_parser(
         "extract", parents=[common], help="extract and translate collected postings"
     )
-    extract.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
+    extract.add_argument("--source", help="read only this source (default: every source)")
     extract.add_argument("--ids-file", type=Path, help="file listing the source ids to extract")
     extract.add_argument("--limit", type=int, help="extract at most this many postings")
     extract.add_argument("--model", default="opus", help="Claude Code model to use (default: opus)")
@@ -172,7 +185,7 @@ def main() -> int:
     review = commands.add_parser(
         "review", parents=[common], help="write a page comparing raw text and extraction"
     )
-    review.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
+    review.add_argument("--source", help="read only this source (default: every source)")
     review.set_defaults(run=run_review)
 
     tidy = commands.add_parser(
@@ -185,7 +198,7 @@ def main() -> int:
     publish = commands.add_parser(
         "publish", parents=[common], help="write the JSON the site reads, without raw text"
     )
-    publish.add_argument("--source", default="hrmos", help="raw source to read (default: hrmos)")
+    publish.add_argument("--source", help="read only this source (default: every source)")
     publish.set_defaults(run=run_publish)
 
     args = parser.parse_args()

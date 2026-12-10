@@ -132,6 +132,14 @@ class FileRawStore:
                     encoding="utf-8",
                 )
 
+    def sources(self) -> list[str]:
+        """Every source that has collected postings."""
+        if not self._raw_dir.is_dir():
+            return []
+        return sorted(
+            path.name for path in self._raw_dir.iterdir() if (path / "index.json").is_file()
+        )
+
     def read_all(self, source: str) -> list[RawPosting]:
         directory = self._raw_dir / source
         return [

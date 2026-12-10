@@ -26,6 +26,7 @@
 | 스키마 7 | 12-09 | 직급(`level`) 항목. 추출 뒤 표기 통일을 수집기의 `tidy` 명령으로 옮기고 `extract` 끝에 자동 실행 |
 | W5 | 12-09 | 주간 리포트. `publish`가 끝난 주마다 `published/reports/weekly/<월요일>.json`을 쓰고, 홈(`/`)이 최신 호, `/weekly/<월요일>/`이 지난 호, `/feed.xml`이 RSS. 첫 호는 11-30 ~ 12-06 (신규 8건, 마감 9건) |
 | W6 | 12-09 | 변경 이력. `extract`가 연봉·일본어 요건의 변경을 `changes.csv`에 기록하고, `publish`가 재게시와 함께 공개. 리스트와 상세에 배지(30일), 상세에 변경 이력. 실제 기록은 아직 0건이라 화면은 가짜 데이터로 확인 |
+| 출처 확대 1 | 12-10 | Greenhouse와 Lever 수집기. `extract`, `review`, `publish`가 모든 출처를 읽음. 대상 21곳 → 28곳 (CyberAgent, LINE WORKS, PayPay, Datadog, Stripe, Coupang, Woven by Toyota). 새 기업의 공고 약 250건은 아직 수집·추출 전 |
 
 ## 열린 질문
 
@@ -43,8 +44,13 @@
     - 회사 이름과 슬러그가 달라 12-09 확인에서 빠짐
     - kubell, GREE, Nikkei는 엔지니어 경력 공고가 0~1건이고, Panasonic은 520건 대부분이 하드웨어·영업
     - DMM은 목록에 1건만 보이고, NTT docomo와 Gunosy는 0건, Classi는 목록 페이지가 404
-  - HRMOS 밖은 채용 시스템마다 수집기를 새로 만들어야 하므로 단계로 잡아야 함
-  - 남은 결정: 어느 채용 시스템부터 할지, W7 앞에 둘지 뒤에 둘지
+  - HRMOS 밖은 채용 시스템마다 수집기가 필요
+    - Greenhouse와 Lever는 12-10에 추가 (공개 API)
+    - 다음 후보: Talentio 13곳, HERP 10곳, Workable 3곳
+  - 구인 사이트(Green, Wantedly 등)를 넣을지는 미정 (12-10 논의 중)
+  - Woven by Toyota는 같은 공고를 일·영 두 판으로 올리는 것으로 보임
+    - 둘 다 수집하므로 `duplicates.csv`에 짝을 넣기 전에는 중복 공개됨
+  - 남은 결정: 다음 수집기를 W7 앞에 둘지 뒤에 둘지
 - `companies.csv`의 원격 근무 열은 비워 둠 (12-09 결정)
   - 화면이 "회사 기준"으로 쓰는 값이라 열은 유지
   - 검색으로는 회사 전체 제도를 밝힌 공식 페이지를 찾지 못함 (구인 사이트와 공고별 기재뿐)

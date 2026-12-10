@@ -1,7 +1,7 @@
 """HRMOS company recruiting pages (hrmos.co/pages/<slug>/jobs).
 
-A list page accepts ?category=<id> and filters on the server. A posting page
-has the body in article.pg-body and a schema.org JobPosting block.
+A list page accepts ?category=<id> and filters on the server.
+A posting page has the body in article.pg-body and a schema.org JobPosting block.
 
 Target options (targets.toml):
     slug        company path segment on hrmos.co
@@ -15,15 +15,20 @@ import json
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin, urlsplit
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Tag
 
 from ..core.models import Posting, PostingRef, Target
 from ..core.ports import Fetcher, SourceError
-
-JAPAN = timezone(timedelta(hours=9))
+from .common import (
+    check_title_filter,
+    inline_text,
+    japan_date,
+    title_filter_patterns,
+    title_matches,
+    to_text,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -31,30 +36,7 @@ NAME = "hrmos"
 MAX_LIST_PAGES = 20
 BASE_URL = "https://hrmos.co/pages"
 
-# Title filters: a posting is kept when its title matches the first pattern
-# and not the second. 開発 alone is too broad (事業開発 is a business role),
-# and short acronyms must stand alone ("Director" contains "cto").
-TITLE_FILTERS = {
-    "engineering": (
-        re.compile(
-            r"エンジニア|プログラマ|アーキテクト|テックリード"
-            r"|(?<![事営]業)(?<!商品)(?<!組織)(?<!人材)(?<!店舗)開発"
-            r"|サーバ|インフラ|フロントエンド|バックエンド|セキュリティ|機械学習|データサイエンティスト"
-            r"|情報システム|情シス|社内SE"
-            r"|プロダクトマネージャ|プロジェクトマネージャ"
-            r"|(?<![A-Za-z])(?:SRE|CRE|DBRE|QA|CTO|VPoE|iOS|Android|PdM|PjM|PMO)(?![A-Za-z])"
-            r"|(?i:engineer|developer|programmer|architect|product manager|project manager)"
-        ),
-        # Events, new-graduate hiring and non-regular work.
-        re.compile(
-            r"説明会|選考会|インターン|オープンカンパニー|アルバイト|フリーランス|新卒|\d{2}卒"
-        ),
-    ),
-}
-
 _SAFE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
-_BLOCK_TAGS = {"p", "div", "section", "table", "tr", "blockquote", "pre"}
-_HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
 @dataclass(frozen=True)
@@ -73,7 +55,7 @@ class HrmosSource:
 
     def scope(self, target: Target) -> str:
         title_filter = target.options.get("title_filter")
-        patterns = [pattern.pattern for pattern in TITLE_FILTERS.get(title_filter, ())]
+        patterns = title_filter_patterns(title_filter)
         return json.dumps(
             [target.options["slug"], sorted(target.options.get("categories") or []), patterns],
             ensure_ascii=False,
@@ -83,8 +65,7 @@ class HrmosSource:
         """Every posting in the target's categories, following pagination."""
         slug = target.options["slug"]
         title_filter = target.options.get("title_filter")
-        if title_filter is not None and title_filter not in TITLE_FILTERS:
-            raise SourceError(f"{slug}: unknown title_filter {title_filter!r}")
+        check_title_filter(title_filter, slug)
         urls: list[str] = []
         titles: dict[str, str] = {}
         for category in target.options.get("categories") or [None]:
@@ -114,11 +95,6 @@ class HrmosSource:
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
         return parse_posting(self._fetcher.get(ref.url))
-
-
-def title_matches(title_filter: str, title: str) -> bool:
-    wanted, unwanted = TITLE_FILTERS[title_filter]
-    return bool(wanted.search(title)) and not unwanted.search(title)
 
 
 def list_url(slug: str, category: str | None = None) -> str:
@@ -170,15 +146,15 @@ def parse_posting(html: str) -> Posting:
     bodies = soup.select("article.pg-body section.pg-markdown")
     if title_tag is None or not bodies:
         raise SourceError("not an HRMOS posting page")
-    title = _inline_text(title_tag)
+    title = inline_text(title_tag)
 
-    parts = [f"# {title}", *(_to_text(body) for body in bodies)]
+    parts = [f"# {title}", *(to_text(body) for body in bodies)]
     conditions = soup.select_one("article.pg-body section.pg-descriptions")
     if conditions is not None:
         for row in conditions.select("tr"):
             header, cell = row.find("th"), row.find("td")
             if header and cell:
-                parts.append(f"## {_inline_text(header)}\n\n{_to_text(cell, keep_newlines=True)}")
+                parts.append(f"## {inline_text(header)}\n\n{to_text(cell, keep_newlines=True)}")
 
     text = "\n\n".join(part for part in parts if part).strip() + "\n"
     return Posting(
@@ -220,60 +196,5 @@ def _posted_at(soup: BeautifulSoup) -> str | None:
         if isinstance(data, dict) and data.get("@type") == "JobPosting":
             posted = data.get("datePosted")
             if isinstance(posted, str) and re.match(r"\d{4}-\d{2}-\d{2}", posted):
-                return _japan_date(posted)
+                return japan_date(posted)
     return None
-
-
-def _japan_date(posted: str) -> str:
-    """The day in Japan: HRMOS gives the time in UTC, and a morning posting is still yesterday there."""
-    try:
-        at = datetime.fromisoformat(posted.replace("Z", "+00:00"))
-    except ValueError:
-        return posted[:10]
-    if at.tzinfo is None:
-        return posted[:10]
-    return at.astimezone(JAPAN).date().isoformat()
-
-
-def _inline_text(tag: Tag) -> str:
-    return re.sub(r"\s+", " ", tag.get_text(" ")).strip()
-
-
-def _to_text(root: Tag, keep_newlines: bool = False) -> str:
-    """Flatten HTML to plain text, keeping headings, list items and line breaks.
-
-    keep_newlines is for table cells, which HRMOS renders with literal newlines.
-    """
-    text = "".join(_render(child, keep_newlines) for child in root.children)
-    lines = [re.sub(r"[ \t\u3000]+$", "", line.lstrip(" \t")) for line in text.split("\n")]
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
-
-
-def _render(node, keep_newlines: bool) -> str:
-    if isinstance(node, NavigableString):
-        if keep_newlines:
-            return re.sub(r"[ \t]+", " ", str(node))
-        return re.sub(r"\s+", " ", str(node))
-    if not isinstance(node, Tag) or node.name in {"script", "style"}:
-        return ""
-
-    name = node.name
-    if name == "br":
-        return "\n"
-    if name in {"ul", "ol"}:
-        items = [_list_item(item, keep_newlines) for item in node.find_all("li", recursive=False)]
-        return "\n\n" + "\n".join(item for item in items if item) + "\n\n"
-
-    inner = "".join(_render(child, keep_newlines) for child in node.children)
-    if name in _HEADING_TAGS:
-        return f"\n\n{'#' * max(2, int(name[1]))} {inner.strip()}\n\n"
-    if name in _BLOCK_TAGS:
-        return f"\n\n{inner}\n\n"
-    return inner
-
-
-def _list_item(item: Tag, keep_newlines: bool) -> str:
-    lines = [line for line in _to_text(item, keep_newlines).split("\n") if line.strip()]
-    if not lines:
-        return ""
-    return "\n".join([f"- {lines[0]}", *(f"  {line}" for line in lines[1:])])

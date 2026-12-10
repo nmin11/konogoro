@@ -135,3 +135,46 @@ title_filter = "engineering"
 company = "Nexon"
 slug = "nexon"
 title_filter = "engineering"
+
+[[hrmos]]
+company = "CyberAgent"
+slug = "cyberagent-group"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "LINE WORKS"
+slug = "line-works"
+title_filter = "engineering"
+
+# Greenhouse boards. locations narrows a worldwide board to Japan.
+
+[[greenhouse]]
+company = "PayPay"
+board = "paypay"
+title_filter = "engineering"
+
+[[greenhouse]]
+company = "Datadog Japan"
+board = "datadog"
+title_filter = "engineering"
+locations = ["Japan", "Tokyo"]
+
+[[greenhouse]]
+company = "Stripe Japan"
+board = "stripe"
+title_filter = "engineering"
+locations = ["Japan", "Tokyo"]
+
+[[greenhouse]]
+company = "Coupang Japan"
+board = "coupang"
+title_filter = "engineering"
+locations = ["Japan", "Tokyo"]
+
+# Lever sites. locations narrows a worldwide site to Japan.
+
+[[lever]]
+company = "Woven by Toyota"
+site = "woven-by-toyota"
+title_filter = "engineering"
+locations = ["Tokyo", "東京", "Shizuoka", "静岡"]
