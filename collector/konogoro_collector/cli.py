@@ -54,6 +54,7 @@ def read_raws(args: argparse.Namespace) -> list:
 def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.http import PoliteClient
     from .core.collect import collect
+    from .sources.green import GreenSource
     from .sources.greenhouse import GreenhouseSource
     from .sources.hrmos import HrmosSource
     from .sources.lever import LeverSource
@@ -67,7 +68,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     client = PoliteClient()
     try:
         sources = {
-            source.name: source(client) for source in (GreenhouseSource, HrmosSource, LeverSource)
+            source.name: source(client) for source in (GreenSource, GreenhouseSource, HrmosSource, LeverSource)
         }
         if unknown := sorted({target.source for target in targets} - sources.keys()):
             parser.error(f"targets.toml names sources without a collector: {unknown}")
@@ -144,7 +145,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .adapters.duplicates import read_duplicates
     from .adapters.files import JST, FilePublishedStore
     from .core.publish import publish_jobs
-    from .sources.disclosure import FACTS_ONLY
+    from .sources.disclosure import BOARDS, FACTS_ONLY
 
     return publish_jobs(
         read_raws(args),
@@ -155,6 +156,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         duplicates=read_duplicates(args.data_dir),
         changes=FileChangeLog(args.data_dir).read(),
         facts_only=FACTS_ONLY,
+        boards=BOARDS,
     )
 
 

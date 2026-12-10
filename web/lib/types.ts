@@ -125,7 +125,7 @@ export interface Company {
   name: string;
   category: string;
   major: boolean;
-  careers_url: string;
+  careers_url: string | null;
   remote: Exclude<Remote, Unknown> | null;
   remote_source: string | null;
 }
@@ -171,11 +171,11 @@ type JapaneseFields = Pick<JobFacts, "japanese_level" | "jlpt_min">;
 export type ChangeEvent =
   | { date: string; kind: "salary"; before: SalaryFields; after: SalaryFields }
   | {
-      date: string;
-      kind: "japanese";
-      before: JapaneseFields;
-      after: JapaneseFields;
-    };
+    date: string;
+    kind: "japanese";
+    before: JapaneseFields;
+    after: JapaneseFields;
+  };
 
 /** published/jobs/<job_id>.json */
 export interface JobDetail {

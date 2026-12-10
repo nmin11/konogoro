@@ -38,12 +38,22 @@ class FakeStore:
         self.flushed = False
         self.opened = []
         self.settled = []
+        self.skipped = set()
 
     def open_scope(self, source, company, scope):
         self.opened.append((source, company, scope))
 
     def settle_scope(self, source, company):
         self.settled.append(company)
+
+    def is_recent(self, source, ref, days):
+        return False
+
+    def leave_out(self, source, ref):
+        self.skipped.add(ref.source_id)
+
+    def left_out(self, source):
+        return self.skipped
 
     def save(self, source, ref, company, posting):
         self.saved.append((source, ref.source_id, company, posting.title))

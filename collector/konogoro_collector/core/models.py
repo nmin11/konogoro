@@ -7,7 +7,7 @@ SaveStatus = Literal["new", "changed", "unchanged", "reopened"]
 
 @dataclass(frozen=True)
 class Target:
-    """One company on one source. options are the source's own settings."""
+    """One company on one source, or one job board. options are the source's own settings."""
 
     company: str
     source: str
@@ -28,6 +28,7 @@ class Posting:
     text: str
     posted_at: str | None
     coverage: float | None = None
+    company: str | None = None
 
 
 @dataclass(frozen=True)

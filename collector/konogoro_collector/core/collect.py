@@ -4,7 +4,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 
 from .models import Target
-from .ports import RawStore, Source, SourceError
+from .ports import NotWanted, RawStore, Source, SourceError
 
 MIN_COVERAGE = 0.9
 
@@ -30,6 +30,13 @@ def collect(
     A company's scope is what the collector looks at: its categories and filters.
     Postings first seen under a new scope were mostly open already,
     so the store marks them as baseline until one run reads the scope completely.
+
+    A job board lists postings it cannot filter without opening each one.
+    Those found to be outside the scope are remembered and not opened again.
+
+    A target with refresh_every_days has each collected posting fetched again only that often,
+    for a board too large to read every day. Its list is still read daily,
+    so closures are noticed the same.
     """
     targets = list(targets)
     scopes: dict[tuple[str, str], list[str]] = {}
@@ -60,9 +67,19 @@ def collect(
             )
 
             counts: Counter[str] = Counter()
-            for ref in refs[:limit]:
+            left_out = store.left_out(source.name)
+            wanted = [ref for ref in refs if ref.source_id not in left_out]
+            refresh = target.options.get("refresh_every_days")
+            for ref in wanted[:limit]:
+                if refresh and store.is_recent(source.name, ref, refresh):
+                    counts["not due"] += 1
+                    continue
                 try:
                     posting = source.fetch_posting(ref)
+                except NotWanted:
+                    store.leave_out(source.name, ref)
+                    counts["left out"] += 1
+                    continue
                 except SourceError as error:
                     report(f"  failed: {ref.url}: {error}")
                     counts["failed"] += 1
@@ -73,7 +90,7 @@ def collect(
                     thin[target.company] += 1
 
             failures += counts["failed"]
-            if counts["failed"] or len(refs[:limit]) < len(refs):
+            if counts["failed"] or len(wanted[:limit]) < len(wanted):
                 incomplete.add((source.name, target.company))
             summary = ", ".join(f"{name} {count}" for name, count in sorted(counts.items()))
             report(f"{target.company}: listed {len(refs)}; {summary or 'nothing fetched'}")

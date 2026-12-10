@@ -178,3 +178,12 @@ company = "Woven by Toyota"
 site = "woven-by-toyota"
 title_filter = "engineering"
 locations = ["Tokyo", "東京", "Shizuoka", "静岡"]
+
+# Job boards. One entry covers every company on the board.
+
+[[green]]
+company = "Green"
+job_type_categories = [190] # エンジニア・技術職（システム/ネットワーク）
+since = "2026-07-01"
+min_id = 322500 # ids below this were first put up before July 2026
+refresh_every_days = 7 # about 2,700 postings; the sitemap is still read daily

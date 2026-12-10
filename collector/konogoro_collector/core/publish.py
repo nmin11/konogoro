@@ -151,6 +151,7 @@ def publish_jobs(
     duplicates: Mapping[str, str] | None = None,
     changes: Mapping[str, Sequence[Change]] | None = None,
     facts_only: Collection[str] = (),
+    boards: Collection[str] = (),
 ) -> int:
     """Returns the number of postings whose company is unknown;
     nothing is written when there are any.
@@ -159,6 +160,8 @@ def publish_jobs(
     duplicates maps a posting to the one it repeats (same posting, another language).
     changes are the recorded field changes by job id.
     facts_only names the sources whose postings are published without translation.
+    boards names the job boards: their postings carry employers outside the company list,
+    which are published by name alone.
     today is the day in Japan; weekly reports are written for the weeks that ended before it."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
@@ -168,7 +171,7 @@ def publish_jobs(
         if job is None:
             report(f"{job_id}: not extracted yet")
             waiting += 1
-        elif raw.company not in companies:
+        elif raw.company not in companies and raw.source not in boards:
             report(f"{job_id}: company {raw.company!r} is not in the company list")
             failures += 1
         elif job["extracted"]["role"] == EXCLUDED_ROLE:
@@ -177,7 +180,7 @@ def publish_jobs(
             details[job_id] = build_detail(
                 raw,
                 job,
-                companies[raw.company],
+                companies.get(raw.company) or Company(raw.company, "", False, None, None, None),
                 (changes or {}).get(job_id, ()),
                 facts_only=raw.source in facts_only,
             )

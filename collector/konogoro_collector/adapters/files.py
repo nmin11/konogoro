@@ -18,10 +18,12 @@ An index entry also tracks whether the posting is still listed:
                  says nothing about when it was posted
 
 raw/<source>/scopes.json       per company, a hash of the scope last read completely
+raw/<source>/left_out.json     listed postings found to be outside the scope, and the day
 """
 
 import hashlib
 import json
+import zlib
 from collections.abc import Collection
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +41,7 @@ class FileRawStore:
         self._clock = clock
         self._indexes: dict[str, dict[str, dict]] = {}
         self._scopes: dict[str, dict[str, str]] = {}
+        self._left_out: dict[str, dict[str, str]] = {}
         self._opened: dict[tuple[str, str], str] = {}
 
     def save(self, source: str, ref: PostingRef, company: str, posting: Posting) -> SaveStatus:
@@ -72,6 +75,8 @@ class FileRawStore:
             "fetched_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "raw_sha256": digest,
         }
+        if posting.company:
+            index[ref.source_id]["employer"] = posting.company
         baseline = previous.get("baseline") if previous else self._is_new_scope(source, company)
         if baseline:
             index[ref.source_id]["baseline"] = True
@@ -85,6 +90,23 @@ class FileRawStore:
         elif previous and "changed_at" in previous:
             index[ref.source_id]["changed_at"] = previous["changed_at"]
         return status
+
+    def leave_out(self, source: str, ref: PostingRef) -> None:
+        today = self._clock().astimezone(JST).date().isoformat()
+        self._load(self._left_out, source, "left_out.json")[ref.source_id] = today
+
+    def left_out(self, source: str) -> Collection[str]:
+        return self._load(self._left_out, source, "left_out.json").keys()
+
+    def is_recent(self, source: str, ref: PostingRef, days: int) -> bool:
+        entry = self._index(source).get(ref.source_id)
+        if entry is None or "closed_at" in entry:
+            return False
+        fetched = datetime.strptime(entry["fetched_at"], "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc
+        )
+        age = (self._clock().date() - fetched.date()).days
+        return age + zlib.crc32(ref.source_id.encode()) % days < days
 
     def open_scope(self, source: str, company: str, scope: str) -> None:
         self._opened[source, company] = hashlib.sha256(scope.encode("utf-8")).hexdigest()
@@ -121,7 +143,11 @@ class FileRawStore:
         return closed
 
     def flush(self) -> None:
-        for name, by_source in (("index.json", self._indexes), ("scopes.json", self._scopes)):
+        for name, by_source in (
+            ("index.json", self._indexes),
+            ("scopes.json", self._scopes),
+            ("left_out.json", self._left_out),
+        ):
             for source, content in by_source.items():
                 if not content:
                     continue
@@ -146,7 +172,7 @@ class FileRawStore:
             RawPosting(
                 source=source,
                 source_id=source_id,
-                company=entry["company"],
+                company=entry.get("employer") or entry["company"],
                 url=entry["url"],
                 title=entry["title"],
                 posted_at=entry["posted_at"],

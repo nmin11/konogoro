@@ -15,6 +15,11 @@ class SourceError(Exception):
     """A page could not be fetched, was disallowed, or was not understood."""
 
 
+class NotWanted(Exception):
+    """A posting on the list turned out to be outside what is collected,
+    which only its own page could tell. It is remembered and not fetched again."""
+
+
 class Fetcher(Protocol):
     def get(self, url: str) -> str:
         """Return the page text, following the collection rules.
@@ -32,11 +37,24 @@ class Source(Protocol):
 
     def list_postings(self, target: Target) -> list[PostingRef]: ...
 
-    def fetch_posting(self, ref: PostingRef) -> Posting: ...
+    def fetch_posting(self, ref: PostingRef) -> Posting:
+        """Raises NotWanted for a posting that is listed but not collected."""
 
 
 class RawStore(Protocol):
-    def save(self, source: str, ref: PostingRef, company: str, posting: Posting) -> SaveStatus: ...
+    def save(self, source: str, ref: PostingRef, company: str, posting: Posting) -> SaveStatus:
+        """company is the target the posting was listed under;
+        a job board's posting names its own employer."""
+
+    def leave_out(self, source: str, ref: PostingRef) -> None:
+        """Remember a listed posting that is not collected."""
+
+    def left_out(self, source: str) -> Collection[str]:
+        """The ids of the postings remembered as not collected."""
+
+    def is_recent(self, source: str, ref: PostingRef, days: int) -> bool:
+        """Whether the posting is open on record and was fetched within the last days.
+        Postings fetched on one day come due on different days."""
 
     def open_scope(self, source: str, company: str, scope: str) -> None:
         """Announce the scope of this run.

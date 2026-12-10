@@ -78,7 +78,7 @@ class FakeJobs:
 
 
 def publish(
-    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None, facts_only=()
+    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None, facts_only=(), boards=()
 ) -> tuple[int, list[str]]:
     lines = []
     failures = publish_jobs(
@@ -91,6 +91,7 @@ def publish(
         duplicates=duplicates,
         changes=changes,
         facts_only=facts_only,
+        boards=boards,
     )
     return failures, lines
 
@@ -171,6 +172,13 @@ def test_a_facts_only_source_is_published_without_translation_or_quotes(tmp_path
     assert "요약이다" not in published and "日本語ビジネスレベル必須" not in published
     summary = read(tmp_path, "jobs.json")[0]
     assert (summary["disclosure"], summary["title_ko"]) == ("facts", "バックエンドエンジニア")
+
+
+def test_a_job_board_posting_is_published_under_an_employer_outside_the_company_list(tmp_path):
+    failures, _ = publish(tmp_path, [raw(company="株式会社ベータ")], [job()], boards={"hrmos"})
+    assert failures == 0
+    summary = read(tmp_path, "jobs.json")[0]
+    assert (summary["company"], summary["company_category"]) == ("株式会社ベータ", "")
 
 
 def test_leaves_out_postings_that_are_not_engineering(tmp_path):
