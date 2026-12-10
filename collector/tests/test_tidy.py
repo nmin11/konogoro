@@ -95,3 +95,13 @@ def test_title_marks_are_unified_and_leftover_kana_is_reported():
     assert jobs.jobs["e"]["translation"]["title_ko"] == "[시니어] 데이터 그룹 (【シニア】データG)"
     assert jobs.jobs["f"]["translation"]["title_ko"] == "QA 리드 (품질 보증) (QAリード)"
     assert lines == ["kana left in b: title_ko", "tidied 3 jobs"]
+
+
+def test_a_job_without_translation_has_its_names_unified():
+    jobs = Jobs({"a": {**job("株式会社Acme", ["React.js"]), "translation": None}})
+    lines = []
+    assert tidy_jobs(jobs, ALIASES, report=lines.append) == 1
+    assert jobs.jobs["a"]["extracted"]["stack_required"] == ["React"]
+    assert jobs.jobs["a"]["extracted"]["hiring_entity"] == "Acme"
+    assert jobs.jobs["a"]["translation"] is None
+    assert lines == ["tidied 1 jobs"]

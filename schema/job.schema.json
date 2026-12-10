@@ -52,7 +52,10 @@
       "minLength": 1
     },
     "extracted": { "$ref": "#/$defs/extracted" },
-    "translation": { "$ref": "#/$defs/translation" }
+    "translation": {
+      "description": "null for a posting of a facts-only source, which is published without translation.",
+      "anyOf": [{ "$ref": "#/$defs/translation" }, { "type": "null" }]
+    }
   },
   "$defs": {
     "identifier": {

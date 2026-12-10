@@ -43,3 +43,11 @@ def test_only_a_quote_missing_from_the_raw_text_is_flagged():
 
     assert "원문에 없는 문장" in missing
     assert "원문에 없는 문장" not in verbatim
+
+
+def test_a_job_without_translation_shows_its_original_title_and_values():
+    page = render_review([(RAW, {**job(), "translation": None})])
+
+    assert "<h2>1. エンジニア</h2>" in page
+    assert "backend" in page
+    assert "번역" not in page

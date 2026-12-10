@@ -100,15 +100,18 @@ def has_bare_kana(text: str) -> bool:
     return False
 
 
-def kana_left(translation: dict[str, Any]) -> list[str]:
+def kana_left(translation: dict[str, Any] | None) -> list[str]:
     """Translated fields that still hold kana outside the bracketed originals."""
     return [
-        key for key, value in translation.items() if any(has_bare_kana(text) for text in texts(value))
+        key
+        for key, value in (translation or {}).items()
+        if any(has_bare_kana(text) for text in texts(value))
     ]
 
 
 def tidy_job(job: dict[str, Any], aliases: Aliases) -> bool:
-    """Rewrites the job in place and says whether anything changed."""
+    """Rewrites the job in place and says whether anything changed.
+    A job stored without translation has only its names unified."""
     extracted, translation = job["extracted"], job["translation"]
     entity = extracted["hiring_entity"]
     after: dict[str, Any] = {
@@ -118,6 +121,10 @@ def tidy_job(job: dict[str, Any], aliases: Aliases) -> bool:
         # An empty name in the table means a division or a team, not a company.
         "hiring_entity": aliases.entity.get(entity, entity) or None,
     }
+    changed = any(extracted[key] != value for key, value in after.items())
+    extracted.update(after)
+    if translation is None:
+        return changed
     lines = {
         key: [strip_source_label(line) for line in translation[key]]
         for key in LABELLED_LINES
@@ -125,11 +132,10 @@ def tidy_job(job: dict[str, Any], aliases: Aliases) -> bool:
     }
     title = tidy_title(translation["title_ko"], extracted["title_ja"])
     changed = (
-        any(extracted[key] != value for key, value in after.items())
+        changed
         or any(translation[key] != value for key, value in lines.items())
         or translation["title_ko"] != title
     )
-    extracted.update(after)
     translation.update(lines, title_ko=title)
     return changed
 

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from konogoro_collector.core.extract import (
     build_job,
     extract_jobs,
@@ -34,14 +36,15 @@ def output(posted_at="unknown", salary_max=800):
 
 class FakeExtractor:
     def __init__(self, broken=()):
-        self.calls = []
+        self.calls, self.translated = [], []
         self._broken = set(broken)
 
-    def extract(self, text):
+    def extract(self, text, translate=True):
         self.calls.append(text)
+        self.translated.append(translate)
         if len(self.calls) in self._broken:
             raise ExtractionError("refused")
-        return output()
+        return output() if translate else {**output(), "translation": None}
 
 
 class FakeJobs:
@@ -179,3 +182,24 @@ def test_quotes_must_each_be_found_whole_in_the_raw_text():
     assert missing_quotes(job, "- 日本語ビジネスレベル\n- 英語力\n- TOEIC700点以上") == [
         "english_source_text"
     ]
+
+
+def test_a_facts_only_source_is_extracted_without_translation():
+    board = replace(raw("9"), source="green")
+    _, extractor, jobs, _ = run([raw(), board], facts_only={"green"})
+    assert extractor.translated == [True, False]
+    assert jobs.saved["hrmos-acme-1"]["translation"] == {"title_ko": "제목"}
+    assert jobs.saved["green-9"]["translation"] is None
+    assert jobs.saved["green-9"]["extracted"]["role"] == "backend"
+
+
+def test_a_limit_counts_only_postings_not_yet_extracted():
+    done = build_job(raw("acme-1"), output(), "earlier")
+    raws = [raw("acme-1"), raw("acme-2"), raw("acme-3"), raw("acme-4")]
+    _, extractor, jobs, _ = run(raws, jobs=FakeJobs({"hrmos-acme-1": done}), limit=2)
+    assert len(extractor.calls) == 2
+    assert set(jobs.saved) == {"hrmos-acme-1", "hrmos-acme-2", "hrmos-acme-3"}
+
+    _, extractor, jobs, _ = run(raws, jobs=jobs, limit=2)
+    assert len(extractor.calls) == 1
+    assert "hrmos-acme-4" in jobs.saved

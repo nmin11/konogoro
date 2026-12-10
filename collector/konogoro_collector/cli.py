@@ -85,6 +85,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .adapters.stack_dictionary import read_stack_dictionary
     from .core.extract import extract_jobs
     from .core.prompt import build_system_prompt
+    from .sources.disclosure import FACTS_ONLY
 
     raws = read_raws(args)
     if args.ids_file:
@@ -94,7 +95,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         if unknown := [source_id for source_id in wanted if source_id not in known]:
             parser.error(f"not collected: {unknown}")
         raws = [raw for raw in raws if raw.source_id in wanted]
-    raws = raws[: args.limit]
+    raws = sorted(raws, key=lambda raw: raw.posted_at or raw.first_seen_at, reverse=True)
 
     job_schema = load_job_schema(JOB_SCHEMA_PATH)
     system_prompt = build_system_prompt(
@@ -103,12 +104,19 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     output_schema = model_output_schema(job_schema)
     failures = extract_jobs(
         raws,
-        ClaudeCodeExtractor(system_prompt, output_schema, model=args.model),
+        ClaudeCodeExtractor(
+            system_prompt,
+            output_schema,
+            model_output_schema(job_schema, translate=False),
+            model=args.model,
+        ),
         FileJobStore(args.data_dir),
         JobSchemaValidator(job_schema),
         now=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         force=args.force,
         changes=FileChangeLog(args.data_dir),
+        facts_only=FACTS_ONLY,
+        limit=args.limit,
     )
     run_tidy(args, parser)
     return failures
@@ -181,7 +189,7 @@ def main() -> int:
     )
     extract.add_argument("--source", help="read only this source (default: every source)")
     extract.add_argument("--ids-file", type=Path, help="file listing the source ids to extract")
-    extract.add_argument("--limit", type=int, help="extract at most this many postings")
+    extract.add_argument("--limit", type=int, help="extract at most this many postings, not counting those already done")
     extract.add_argument("--model", default="opus", help="Claude Code model to use (default: opus)")
     extract.add_argument("--force", action="store_true", help="redo postings already extracted")
     extract.set_defaults(run=run_extract)

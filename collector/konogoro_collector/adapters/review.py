@@ -59,7 +59,7 @@ def render_review(pairs: list[tuple[RawPosting, dict[str, Any]]]) -> str:
     """pairs: each raw posting with the job record extracted from it."""
     index = "".join(
         f'<li><a href="#{escape(job["job_id"])}">{escape(job["company"])} · '
-        f'{escape(job["translation"]["title_ko"])}</a></li>'
+        f"{escape(_title(job))}</a></li>"
         for _, job in pairs
     )
     legend = " ".join(f'<mark class="{css}">{name}</mark>' for name, css in QUOTES.items())
@@ -82,18 +82,10 @@ def _posting(number: int, raw: RawPosting, job: dict[str, Any]) -> str:
         + "</table>"
         for title, fields in GROUPS
     )
-    summary = translation["summary_ko"]
-    korean = (
-        f"<h3>번역</h3><table>"
-        f"<tr><th>summary_ko</th><td>{escape(summary['text'])}{_list(summary['points'])}</td></tr>"
-        f"<tr><th>required_ko</th><td>{_list(translation['required_ko'])}</td></tr>"
-        f"<tr><th>preferred_ko</th><td>{_list(translation['preferred_ko'])}</td></tr>"
-        f"<tr><th>persona_ko</th><td>{_list(translation.get('persona_ko') or [])}</td></tr>"
-        f"<tr><th>process_ko</th><td>{_value(translation['process_ko'])}</td></tr></table>"
-    )
+    korean = _translation(translation) if translation else ""
     return (
         f'<article id="{escape(job["job_id"])}">'
-        f"<h2>{number}. {escape(translation['title_ko'])}</h2>"
+        f"<h2>{number}. {escape(_title(job))}</h2>"
         f"<div>{escape(extracted['title_ja'])}</div>"
         f'<div class="muted">{escape(job["company"])} · <a href="{escape(raw.url)}">원문 페이지</a>'
         f" · {escape(job['job_id'])} · {escape(job['extraction_model'])}</div>"
@@ -115,6 +107,24 @@ def _row(field: str, value: Any, raw_text: str) -> str:
     else:
         cell = _value(value)
     return f"<tr><th>{field}</th><td>{cell}</td></tr>"
+
+
+def _title(job: dict[str, Any]) -> str:
+    """The translated title, or the original when the job is stored without translation."""
+    translation = job["translation"]
+    return translation["title_ko"] if translation else job["extracted"]["title_ja"]
+
+
+def _translation(translation: dict[str, Any]) -> str:
+    summary = translation["summary_ko"]
+    return (
+        f"<h3>번역</h3><table>"
+        f"<tr><th>summary_ko</th><td>{escape(summary['text'])}{_list(summary['points'])}</td></tr>"
+        f"<tr><th>required_ko</th><td>{_list(translation['required_ko'])}</td></tr>"
+        f"<tr><th>preferred_ko</th><td>{_list(translation['preferred_ko'])}</td></tr>"
+        f"<tr><th>persona_ko</th><td>{_list(translation.get('persona_ko') or [])}</td></tr>"
+        f"<tr><th>process_ko</th><td>{_value(translation['process_ko'])}</td></tr></table>"
+    )
 
 
 def _value(value: Any) -> str:

@@ -5,7 +5,8 @@
 
 ## 다음 할 일
 
-- [ ] Green 첫 수집을 로컬에서 실행 (8,185쪽, 약 3시간 반. 일일 작업의 60분 제한을 넘음)
+- [ ] Green 추출 3,957건 (`extract --source green`, 건당 약 15초라 약 16시간)
+  - `--limit`으로 나눠 실행. 이미 뽑은 공고는 세지 않아, 같은 명령을 반복하면 최근 게시 공고부터 다음 묶음이 처리됨
 - [ ] 출처 확대 3: Wantedly (`facts`), Forkwell·TokyoDev·Japan Dev (`full`)
 - [ ] 출처 확대 4: Talentio(13곳), HERP(10곳), Workable(3곳) 수집기
 - [ ] 출처 확대 5: 대기업 본체의 채용 페이지 (jposting, e2R, axol 등)와 채용 시스템 미확인 10곳
@@ -36,6 +37,7 @@
 | 출처 확대 1 | 12-10 | Greenhouse와 Lever 수집기. `extract`, `review`, `publish`가 모든 출처를 읽음. 대상 21곳 → 28곳 (CyberAgent, LINE WORKS, PayPay, Datadog, Stripe, Coupang, Woven by Toyota). 새 기업의 공고 약 250건은 아직 수집·추출 전 |
 | 출처 조사와 공개 수준 | 12-10 | 수집하지 않는 71곳의 채용 시스템 조사(`docs/companies.csv`), 구인 사이트 13곳의 약관 확인. `publish`에 번역 없이 값만 공개하는 `facts` 수준 추가, 상세 화면에 번역 미제공 고지 |
 | 출처 확대 2 | 12-10 | Green 수집기 (`facts`). 2026-07-01 이후에 올라온 엔지니어 공고, 약 2,700건으로 추정. 공고가 회사 이름을 직접 갖고, 범위 밖 공고는 기억해 두고 다시 열지 않으며, 수집한 공고는 7일에 한 번만 다시 받음. 시험 40쪽만 확인했고 전체 수집은 아직 |
+| Green 첫 수집 | 12-10 ~ 12-11 | 목록 8,216건 중 3,960건 수집, 4,256건 제외, 실패 없음. 회사 1,053곳. `facts` 출처는 번역 없이 값만 추출하고 `translation`을 null로 저장. `extract`는 최근 게시 공고부터 처리 |
 
 ## 열린 질문
 

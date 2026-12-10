@@ -29,7 +29,7 @@ def extractor(outcome):
             raise outcome
         return outcome
 
-    return ClaudeCodeExtractor("SYSTEM", {"type": "object"}, run=run), calls
+    return ClaudeCodeExtractor("SYSTEM", {"type": "object"}, {"title": "values"}, run=run), calls
 
 
 def option(command, name):
@@ -89,3 +89,18 @@ def test_reports_the_full_id_of_the_model_that_answered():
     subject, _ = extractor(completed(result))
 
     assert subject.extract("本文")["model"] == "big-model"
+
+
+def test_a_posting_not_translated_is_asked_for_its_values_only():
+    answer = {"is_error": False, "subtype": "success", "structured_output": {"extracted": {}}}
+    subject, calls = extractor(completed(answer))
+    assert subject.extract("本文", translate=False) == {
+        "extracted": {},
+        "translation": None,
+        "model": "opus",
+    }
+
+    command, kwargs = calls[0]
+    assert json.loads(option(command, "--json-schema")) == {"title": "values"}
+    assert kwargs["input"].startswith("<posting>\n本文\n</posting>\n")
+    assert "without translation" in kwargs["input"]

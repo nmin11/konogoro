@@ -1,6 +1,6 @@
 """Turn collected raw text into job records (schema/job.schema.json)."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from typing import Any
 
 from .changes import field_changes
@@ -87,21 +87,31 @@ def extract_jobs(
     force: bool = False,
     report: Callable[[str], None] = print,
     changes: ChangeLog | None = None,
+    facts_only: Collection[str] = (),
+    limit: int | None = None,
 ) -> int:
     """Returns the number of failures.
     Jobs already extracted from the same raw text are skipped unless force is set.
+    facts_only names the sources whose postings are published without translation:
+    theirs is not asked for, and the job is stored with none.
+    limit stops the run after that many postings were tried; skipped ones do not count,
+    so running again with the same limit takes the next ones.
     When the text of a posting changed, the followed fields that changed with it go to changes;
     extracting the same text again records nothing."""
-    failures = 0
+    failures = tried = 0
     for raw in raws:
         job_id = job_id_for(raw)
         previous = jobs.load(job_id)
         if not force and is_current(previous, raw):
             report(f"{job_id}: up to date")
             continue
+        if limit is not None and tried >= limit:
+            break
+        tried += 1
         extracted_at = now()
         try:
-            job = build_job(raw, extractor.extract(raw.text), extracted_at)
+            output = extractor.extract(raw.text, translate=raw.source not in facts_only)
+            job = build_job(raw, output, extracted_at)
         except ExtractionError as error:
             report(f"{job_id}: failed: {error}")
             failures += 1

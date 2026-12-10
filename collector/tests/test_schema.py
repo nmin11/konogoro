@@ -68,3 +68,12 @@ def test_definition_sections_are_read_verbatim():
         assert f"## {title}" in text
     assert "### 일본어 수준" in text and "ビジネスレベル" in text
     assert "## 중복 제거" not in text
+
+
+def test_a_job_without_translation_is_valid_and_asks_the_model_for_values_only():
+    schema = model_output_schema(JOB_SCHEMA, translate=False)
+    assert set(schema["properties"]) == set(schema["required"]) == {"extracted"}
+
+    validator = JobSchemaValidator(JOB_SCHEMA)
+    assert not any("translation" in error for error in validator.errors({"translation": None}))
+    assert any("translation" in error for error in validator.errors({"translation": {}}))

@@ -15,35 +15,46 @@ from ..core.ports import ExtractionError
 MODEL = "opus"
 TIMEOUT_SECONDS = 300
 
+VALUES_ONLY = (
+    "This posting is published without translation: "
+    "give the extracted values only, by the same criteria.\n"
+)
+
 
 class ClaudeCodeExtractor:
     def __init__(
         self,
         system_prompt: str,
         output_schema: dict[str, Any],
+        values_schema: dict[str, Any],
         model: str = MODEL,
         run=subprocess.run,
     ):
+        """values_schema is the output schema without the translation,
+        for postings that are not translated."""
         self._run = run
         self._model = model
-        self._command = [
-            "claude",
-            "--print",
-            "--model", model,
-            "--system-prompt", system_prompt,
-            "--json-schema", json.dumps(output_schema, ensure_ascii=False),
-            "--output-format", "json",
-            "--tools", "",
-            "--strict-mcp-config",
-            "--setting-sources", "",
-            "--no-session-persistence",
-        ]
+        self._commands = {
+            translate: [
+                "claude",
+                "--print",
+                "--model", model,
+                "--system-prompt", system_prompt,
+                "--json-schema", json.dumps(schema, ensure_ascii=False),
+                "--output-format", "json",
+                "--tools", "",
+                "--strict-mcp-config",
+                "--setting-sources", "",
+                "--no-session-persistence",
+            ]
+            for translate, schema in ((True, output_schema), (False, values_schema))
+        }
 
-    def extract(self, text: str) -> dict[str, Any]:
+    def extract(self, text: str, translate: bool = True) -> dict[str, Any]:
         try:
             completed = self._run(
-                self._command,
-                input=f"<posting>\n{text}\n</posting>\n",
+                self._commands[translate],
+                input=f"<posting>\n{text}\n</posting>\n" + ("" if translate else VALUES_ONLY),
                 capture_output=True,
                 text=True,
                 timeout=TIMEOUT_SECONDS,
@@ -66,7 +77,7 @@ class ClaudeCodeExtractor:
         output = result.get("structured_output")
         if not isinstance(output, dict):
             raise ExtractionError("no structured output in the answer")
-        return {**output, "model": _model_used(result) or self._model}
+        return {"translation": None, **output, "model": _model_used(result) or self._model}
 
 
 def _model_used(result: dict[str, Any]) -> str | None:

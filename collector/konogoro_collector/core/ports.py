@@ -82,8 +82,9 @@ class ExtractionError(Exception):
 
 
 class Extractor(Protocol):
-    def extract(self, text: str) -> dict[str, Any]:
+    def extract(self, text: str, translate: bool = True) -> dict[str, Any]:
         """Return {"extracted": ..., "translation": ..., "model": ...} for one raw text.
+        Without translate the translation is None and the model is not asked for one.
         Raises ExtractionError."""
 
 
