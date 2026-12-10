@@ -42,9 +42,11 @@ export function JobHeader({
       <h1 className="text-[28px] leading-[1.3] font-bold tracking-[-0.03em] sm:text-[36px]">
         {title.ko}
       </h1>
-      <p className="text-[15px] text-muted">
-        원제: <span lang="ja">{title.ja}</span>
-      </p>
+      {title.ko !== title.ja && (
+        <p className="text-[15px] text-muted">
+          원제: <span lang="ja">{title.ja}</span>
+        </p>
+      )}
       {extracted.hiring_entity && (
         <p className="text-[15px] text-muted">
           모집 법인: <span lang="ja">{extracted.hiring_entity}</span>

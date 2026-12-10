@@ -95,6 +95,13 @@ export interface JobFacts {
   aptitude_test: Screening;
 }
 
+/**
+ * How much of a posting is shown.
+ * "facts": the source forbids copying or translating its postings,
+ * so there is no translated body and no quoted sentence, and title_ko is the title as written.
+ */
+export type Disclosure = "full" | "facts";
+
 /** One entry of published/jobs.json. */
 export interface JobSummary extends JobFacts {
   job_id: string;
@@ -105,6 +112,7 @@ export interface JobSummary extends JobFacts {
   first_seen_at: string;
   baseline: boolean;
   language: PostingLanguage;
+  disclosure: Disclosure;
   title_ko: string;
   /** The last day the posting came back after closing, if it ever did. */
   reopened_at: string | null;
@@ -140,7 +148,7 @@ export interface Extracted extends JobFacts {
   new_requirements: string[];
 }
 
-/** Closed postings keep the title only; the translated body is dropped. */
+/** Closed and facts-only postings keep the title only; the translated body is dropped. */
 export interface Translation {
   title_ko: string;
   summary_ko?: { text: string; points: string[] } | null;
@@ -179,6 +187,7 @@ export interface JobDetail {
   first_seen_at: string;
   baseline: boolean;
   language: PostingLanguage;
+  disclosure: Disclosure;
   /** More than one when the same posting is up in two languages. */
   sources: JobSource[];
   extracted_at: string;

@@ -78,7 +78,7 @@ class FakeJobs:
 
 
 def publish(
-    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None
+    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None, facts_only=()
 ) -> tuple[int, list[str]]:
     lines = []
     failures = publish_jobs(
@@ -90,6 +90,7 @@ def publish(
         report=lines.append,
         duplicates=duplicates,
         changes=changes,
+        facts_only=facts_only,
     )
     return failures, lines
 
@@ -152,6 +153,24 @@ def test_a_closed_posting_loses_its_translated_body(tmp_path):
     assert detail["translation"] == {"title_ko": "백엔드 엔지니어"}
     assert detail["extracted"]["role"] == "backend"
     assert read(tmp_path, "jobs.json")[0]["status"] == "closed"
+
+
+def test_a_facts_only_source_is_published_without_translation_or_quotes(tmp_path):
+    """A board that forbids copying gets its title, the values read from it and its link."""
+    publish(tmp_path, [raw()], [job()], facts_only={"hrmos"})
+    detail = read(tmp_path, "jobs/hrmos-acme-1.json")
+    assert detail["disclosure"] == "facts"
+    assert detail["translation"] == {"title_ko": "バックエンドエンジニア"}
+    assert detail["extracted"]["japanese_source_text"] == []
+    assert (detail["extracted"]["japanese_level"], detail["extracted"]["salary_max"]) == (
+        "business",
+        900,
+    )
+    assert detail["sources"][0]["url"] == "https://example.com/acme-1"
+    published = json.dumps(detail, ensure_ascii=False)
+    assert "요약이다" not in published and "日本語ビジネスレベル必須" not in published
+    summary = read(tmp_path, "jobs.json")[0]
+    assert (summary["disclosure"], summary["title_ko"]) == ("facts", "バックエンドエンジニア")
 
 
 def test_leaves_out_postings_that_are_not_engineering(tmp_path):

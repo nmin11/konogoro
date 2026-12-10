@@ -3,9 +3,13 @@
 Published records are built field by field,
 so nothing reaches the site that is not named here:
 no raw text, and no hash of it.
+
+A source whose terms forbid copying or translating its postings is published as facts only:
+the values read from the posting and the link to it,
+without the translated body and without sentences quoted from the original.
 """
 
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import asdict
 from datetime import date
 from typing import Any
@@ -37,13 +41,25 @@ def text_language(text: str) -> str:
 
 
 def build_detail(
-    raw: RawPosting, job: Mapping[str, Any], company: Company, changes: Sequence[Change] = ()
+    raw: RawPosting,
+    job: Mapping[str, Any],
+    company: Company,
+    changes: Sequence[Change] = (),
+    facts_only: bool = False,
 ) -> dict[str, Any]:
     """Everything the site shows for one posting.
-    A closed posting keeps its facts and loses its translated body."""
+    A closed posting keeps its facts and loses its translated body.
+    A facts-only posting never has one: its title stays as written,
+    and the sentences quoted from the original are left out."""
     closed = raw.closed_at is not None
     translation = job["translation"]
     language = text_language(raw.text)
+    extracted = dict(job["extracted"])
+    if facts_only:
+        extracted.update({field: [] for field in QUOTE_FIELDS})
+        translation = {"title_ko": extracted["title_ja"]}
+    elif closed:
+        translation = {"title_ko": translation["title_ko"]}
     return {
         "schema_version": job["schema_version"],
         "job_id": job["job_id"],
@@ -53,6 +69,7 @@ def build_detail(
         "first_seen_at": job["first_seen_at"],
         "baseline": raw.baseline,
         "language": language,
+        "disclosure": "facts" if facts_only else "full",
         "sources": [
             {
                 "source": source["source"],
@@ -64,8 +81,8 @@ def build_detail(
         ],
         "extracted_at": job["extracted_at"],
         "extraction_model": job["extraction_model"],
-        "extracted": dict(job["extracted"]),
-        "translation": {"title_ko": translation["title_ko"]} if closed else dict(translation),
+        "extracted": extracted,
+        "translation": dict(translation),
         "reopenings": [asdict(reopening) for reopening in raw.reopenings],
         "changes": change_events(job["extracted"], changes),
     }
@@ -87,6 +104,7 @@ def build_summary(detail: Mapping[str, Any]) -> dict[str, Any]:
         "first_seen_at": detail["first_seen_at"],
         "baseline": detail["baseline"],
         "language": detail["language"],
+        "disclosure": detail["disclosure"],
         "title_ko": detail["translation"]["title_ko"],
         "reopened_at": last_date(past["reopened_at"] for past in detail["reopenings"]),
         **{
@@ -132,6 +150,7 @@ def publish_jobs(
     report: Callable[[str], None] = print,
     duplicates: Mapping[str, str] | None = None,
     changes: Mapping[str, Sequence[Change]] | None = None,
+    facts_only: Collection[str] = (),
 ) -> int:
     """Returns the number of postings whose company is unknown;
     nothing is written when there are any.
@@ -139,6 +158,7 @@ def publish_jobs(
     so new ones waiting for extraction do not hold back the rest.
     duplicates maps a posting to the one it repeats (same posting, another language).
     changes are the recorded field changes by job id.
+    facts_only names the sources whose postings are published without translation.
     today is the day in Japan; weekly reports are written for the weeks that ended before it."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
@@ -155,7 +175,11 @@ def publish_jobs(
             excluded += 1
         else:
             details[job_id] = build_detail(
-                raw, job, companies[raw.company], (changes or {}).get(job_id, ())
+                raw,
+                job,
+                companies[raw.company],
+                (changes or {}).get(job_id, ()),
+                facts_only=raw.source in facts_only,
             )
     if failures:
         report(f"nothing published: {failures} postings could not be")

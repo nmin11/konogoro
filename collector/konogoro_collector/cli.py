@@ -144,6 +144,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .adapters.duplicates import read_duplicates
     from .adapters.files import JST, FilePublishedStore
     from .core.publish import publish_jobs
+    from .sources.disclosure import FACTS_ONLY
 
     return publish_jobs(
         read_raws(args),
@@ -153,6 +154,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         today=datetime.now(JST).date(),
         duplicates=read_duplicates(args.data_dir),
         changes=FileChangeLog(args.data_dir).read(),
+        facts_only=FACTS_ONLY,
     )
 
 

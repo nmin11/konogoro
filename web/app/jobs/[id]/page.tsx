@@ -38,6 +38,7 @@ export default async function JobDetailPage({ params }: Props) {
   const job = await getJob((await params).id);
   const { extracted, translation } = job;
   const sourceUrl = job.sources[0].url;
+  const factsOnly = job.disclosure === "facts";
   const required = translation.required_ko ?? [];
   const preferred = translation.preferred_ko ?? [];
   const persona = translation.persona_ko ?? [];
@@ -63,7 +64,7 @@ export default async function JobDetailPage({ params }: Props) {
   return (
     <div className="text-base leading-[1.7]">
       <JobHeader job={job} isNew={isNew} recent={recent} />
-      <TranslationNotice sourceUrl={sourceUrl} />
+      <TranslationNotice sourceUrl={sourceUrl} disclosure={job.disclosure} />
 
       <div className="mx-auto flex max-w-280 flex-wrap items-start gap-12 px-6 pt-10 pb-16">
         <article className="flex min-w-0 flex-[999_1_560px] flex-col gap-9">
@@ -72,7 +73,9 @@ export default async function JobDetailPage({ params }: Props) {
           ) : (
             <DetailSection title="업무 내용">
               <p className="text-muted">
-                마감된 공고라 번역 본문을 제공하지 않습니다.
+                {factsOnly
+                  ? "번역을 제공하지 않는 공고입니다. 업무 내용은 원문에서 확인해 주세요."
+                  : "마감된 공고라 번역 본문을 제공하지 않습니다."}
               </p>
             </DetailSection>
           )}
@@ -116,7 +119,7 @@ export default async function JobDetailPage({ params }: Props) {
           )}
 
           <div className="border-t border-line pt-5 font-mono text-xs text-muted">
-            수집 {formatDate(job.first_seen_at)} · 번역{" "}
+            수집 {formatDate(job.first_seen_at)} · {factsOnly ? "정리" : "번역"}{" "}
             {formatDate(job.extracted_at)}
           </div>
         </article>
