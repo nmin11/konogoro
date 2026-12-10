@@ -35,9 +35,15 @@
 - 스키마 7로 전체 재추출이 필요 (12-10 예정, 품질 세션)
   - 그 전까지 공개 데이터에는 직급이 없고, `level`의 값별 판정 기준도 품질 세션이 정함
 - HRMOS 밖의 기업 수집 (12-09 결정: 진행)
-  - 후보 92곳 중 HRMOS에 엔지니어 공고를 올리는 곳은 지금 수집하는 21곳이 전부 (12-09 확인)
+  - 수집하지 않는 71곳의 채용 시스템 조사 (12-10), 결과는 `docs/companies.csv`의 채용 페이지와 비고
+    - Talentio 13곳, HERP 10곳, HRMOS 10곳, Greenhouse 4곳, Workable 3곳, 그 밖의 시스템 14곳, 자체 사이트 8곳
+    - 미확인 10곳: Akatsuki, NHN Techorus, Indeed, Bloomberg, Salesforce, NTT Data, NTT Communications, SoftBank, Sony, NEC
+    - 공고 수는 직군을 가리지 않은 전체 수만 일부 확인
+  - HRMOS에서 지금 수집하는 21곳 밖에 CyberAgent(`cyberagent-group`)와 LINE WORKS(`line-works`)가 있음
+    - 회사 이름과 슬러그가 달라 12-09 확인에서 빠짐
     - kubell, GREE, Nikkei는 엔지니어 경력 공고가 0~1건이고, Panasonic은 520건 대부분이 하드웨어·영업
-  - 다른 채용 시스템의 수집기를 새로 만들어야 하므로 단계로 잡아야 함
+    - DMM은 목록에 1건만 보이고, NTT docomo와 Gunosy는 0건, Classi는 목록 페이지가 404
+  - HRMOS 밖은 채용 시스템마다 수집기를 새로 만들어야 하므로 단계로 잡아야 함
   - 남은 결정: 어느 채용 시스템부터 할지, W7 앞에 둘지 뒤에 둘지
 - `companies.csv`의 원격 근무 열은 비워 둠 (12-09 결정)
   - 화면이 "회사 기준"으로 쓰는 값이라 열은 유지

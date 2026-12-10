@@ -1,53 +1,53 @@
 기업,분류,주요 기업,기술 블로그 피드,채용 페이지,원격 근무,원격 근무 출처,블로그 확인 상태,비고
-Mercari,대형 인터넷,제안,https://engineering.mercari.com/blog/feed.xml,,,,재확인 필요,"피드 목록에서 제외됨: CI에서만 수집 실패(IP 차단 추정), 피드는 정상"
-LINE Yahoo,대형 인터넷,제안,https://techblog.lycorp.co.jp/ja/feed/index.xml,,,,피드 목록에서 확인,
-Rakuten,대형 인터넷,제안,https://commerce-engineer.rakuten.careers/feed/category/%E3%83%86%E3%83%83%E3%82%AF,,,,피드 목록에서 확인,커머스 부문 블로그. 사업부별 블로그가 따로 있음
-CyberAgent,대형 인터넷,제안,https://developers.cyberagent.co.jp/blog/feed/,,,,피드 목록에서 확인,
-DeNA,대형 인터넷,제안,https://engineering.dena.com/blog/index.xml,,,,피드 목록에서 확인,
-Recruit,대형 인터넷,제안,https://techblog.recruit.co.jp/rss.xml,,,,재확인 필요,피드 목록의 제외 구간에 있음. 동작 확인 필요
-MIXI,대형 인터넷,제안,https://mixi-developers.mixi.co.jp/feed,,,,피드 목록에서 확인,Zenn 피드도 있음
-DMM,대형 인터넷,제안,https://developersblog.dmm.com/feed,,,,피드 목록에서 확인,
+Mercari,대형 인터넷,제안,https://engineering.mercari.com/blog/feed.xml,https://apply.workable.com/mercari/,,,재확인 필요,"피드 목록에서 제외됨: CI에서만 수집 실패(IP 차단 추정), 피드는 정상"
+LINE Yahoo,대형 인터넷,제안,https://techblog.lycorp.co.jp/ja/feed/index.xml,https://www.lycorp.co.jp/ja/recruit/career/job-categories/,,,피드 목록에서 확인,채용: 자체 사이트
+Rakuten,대형 인터넷,제안,https://commerce-engineer.rakuten.careers/feed/category/%E3%83%86%E3%83%83%E3%82%AF,https://corp.rakuten.co.jp/careers/,,,피드 목록에서 확인,커머스 부문 블로그. 사업부별 블로그가 따로 있음. 채용: Workday (rakuten.wd1.myworkdayjobs.com)
+CyberAgent,대형 인터넷,제안,https://developers.cyberagent.co.jp/blog/feed/,https://hrmos.co/pages/cyberagent-group/jobs,,,피드 목록에서 확인,채용: 광고 부문은 ca-adv-group에 따로 있음
+DeNA,대형 인터넷,제안,https://engineering.dena.com/blog/index.xml,https://herp.careers/v1/denacareer,,,피드 목록에서 확인,
+Recruit,대형 인터넷,제안,https://techblog.recruit.co.jp/rss.xml,https://www.recruit.co.jp/employment/mid-career/position/,,,재확인 필요,피드 목록의 제외 구간에 있음. 동작 확인 필요. 채용: 자체 사이트 (Salesforce Sites)
+MIXI,대형 인터넷,제안,https://mixi-developers.mixi.co.jp/feed,https://herp.careers/v1/mixigroup,,,피드 목록에서 확인,Zenn 피드도 있음
+DMM,대형 인터넷,제안,https://developersblog.dmm.com/feed,https://hrmos.co/pages/dmm-recruit/jobs,,,피드 목록에서 확인,채용: HRMOS 목록에는 1건만 보이고 dmm-corp.com/recruit에서 개별 공고로 링크
 ZOZO,대형 인터넷,제안,https://techblog.zozo.com/feed,https://hrmos.co/pages/zozo/jobs,,,피드 목록에서 확인,
-PayPay,핀테크·결제,제안,,,,,미확인,
+PayPay,핀테크·결제,제안,,https://job-boards.greenhouse.io/paypay,,,미확인,
 Money Forward,핀테크·결제,제안,https://moneyforward-dev.jp/feed,https://hrmos.co/pages/moneyforward/jobs,,,피드 목록에서 확인,Zenn 피드도 있음
-freee,핀테크·결제,,https://developers.freee.co.jp/feed,,,,피드 목록에서 확인,
-LayerX,핀테크·결제,,https://tech.layerx.co.jp/feed,,,,피드 목록에서 확인,
-UPSIDER,핀테크·결제,,,,,,미확인,
-enechain,핀테크·결제,,,,,,미확인,
-Nstock,핀테크·결제,,,,,,미확인,
-SmartHR,업무용 SaaS,제안,https://tech.smarthr.jp/feed,,,,피드 목록에서 확인,
-Sansan,업무용 SaaS,,https://buildersbox.corp-sansan.com/feed,,,,피드 목록에서 확인,
-Cybozu,업무용 SaaS,,https://blog.cybozu.io/feed,,,,피드 목록에서 확인,팀별 Zenn 피드가 여러 개 있음
+freee,핀테크·결제,,https://developers.freee.co.jp/feed,https://jobs.freee.co.jp/entry/career/,,,피드 목록에서 확인,채용: 자체 사이트
+LayerX,핀테크·결제,,https://tech.layerx.co.jp/feed,https://jobs.layerx.co.jp/position/,,,피드 목록에서 확인,채용: Talentio (layerx)
+UPSIDER,핀테크·결제,,,https://herp.careers/v1/upsider,,,미확인,
+enechain,핀테크·결제,,,https://herp.careers/v1/enechain,,,미확인,
+Nstock,핀테크·결제,,,https://herp.careers/v1/nstock,,,미확인,
+SmartHR,업무용 SaaS,제안,https://tech.smarthr.jp/feed,https://recruit.smarthr.co.jp/,,,피드 목록에서 확인,채용: Talentio (smarthr)
+Sansan,업무용 SaaS,,https://buildersbox.corp-sansan.com/feed,https://jp.corp-sansan.com/recruit/midcareer/jobs/,,,피드 목록에서 확인,채용: Talentio (sansan)
+Cybozu,업무용 SaaS,,https://blog.cybozu.io/feed,https://cybozu.co.jp/recruit/job/,,,피드 목록에서 확인,팀별 Zenn 피드가 여러 개 있음. 채용: 자체 사이트 (kintone 폼)
 kubell (Chatwork),업무용 SaaS,,https://creators-note.chatwork.com/feed,https://hrmos.co/pages/chatwork/jobs,,,피드 목록에서 확인,
 Kaonavi,업무용 SaaS,,,https://hrmos.co/pages/kaonavi/jobs,,,미확인,
 ANDPAD,업무용 SaaS,,https://tech.andpad.co.jp/feed,https://hrmos.co/pages/andpad/jobs,,,피드 목록에서 확인,
 Loglass,업무용 SaaS,,https://prd-blog.loglass.co.jp/feed,https://hrmos.co/pages/loglass/jobs,partial,https://loglass.co.jp/recruit,피드 목록에서 확인,
-LegalOn Technologies,업무용 SaaS,,https://tech.legalforce.co.jp/feed,,,,피드 목록에서 확인,옛 사명 LegalForce의 블로그 주소. 이전 여부 확인 필요
+LegalOn Technologies,업무용 SaaS,,https://tech.legalforce.co.jp/feed,https://herp.careers/v1/legalforce,,,피드 목록에서 확인,옛 사명 LegalForce의 블로그 주소. 이전 여부 확인 필요
 estie,업무용 SaaS,,https://www.estie.jp/blog/feed,https://hrmos.co/pages/estie/jobs,,,피드 목록에서 확인,
-CADDi,업무용 SaaS,,https://caddi.tech/feed,,,,피드 목록에서 확인,
-BASE,커머스·콘텐츠,,https://devblog.thebase.in/feed,,,,피드 목록에서 확인,
+CADDi,업무용 SaaS,,https://caddi.tech/feed,https://apply.workable.com/caddi/,,,피드 목록에서 확인,
+BASE,커머스·콘텐츠,,https://devblog.thebase.in/feed,https://open.talentio.com/r/1/c/binc/homes/4380,,,피드 목록에서 확인,
 STORES,커머스·콘텐츠,,https://product.st.inc/feed,https://hrmos.co/pages/storesinc/jobs,,,피드 목록에서 확인,
 pixiv,커머스·콘텐츠,,https://inside.pixiv.blog/feed,https://hrmos.co/pages/pixiv/jobs,,,피드 목록에서 확인,
-note,커머스·콘텐츠,,https://engineerteam.note.jp/m/m70da42dac8cf/rss,,,,피드 목록에서 확인,
-Hatena,커머스·콘텐츠,,https://developer.hatenastaff.com/feed,,,,피드 목록에서 확인,
-GMO Pepabo,커머스·콘텐츠,,https://tech.pepabo.com/feed.xml,,,,피드 목록에서 확인,
-Cookpad,커머스·콘텐츠,,https://techlife.cookpad.com/feed,,,,피드 목록에서 확인,
+note,커머스·콘텐츠,,https://engineerteam.note.jp/m/m70da42dac8cf/rss,https://note.jp/n/nc0fe1a230633,,,피드 목록에서 확인,채용: note 기사로 모집 직종 공지
+Hatena,커머스·콘텐츠,,https://developer.hatenastaff.com/feed,https://hatena.co.jp/recruit/career,,,피드 목록에서 확인,채용: Talentio (hatena)
+GMO Pepabo,커머스·콘텐츠,,https://tech.pepabo.com/feed.xml,https://recruit.pepabo.com/,,,피드 목록에서 확인,채용: Talentio (pepabo)
+Cookpad,커머스·콘텐츠,,https://techlife.cookpad.com/feed,https://cookpad.careers/careers/engineer/,,,피드 목록에서 확인,채용: Talentio (cookpad)
 U-NEXT,커머스·콘텐츠,,,https://hrmos.co/pages/unext/jobs,,,미확인,
-SmartNews,커머스·콘텐츠,,https://developer.smartnews.com/blog/feed,,,,피드 목록에서 확인,
-Gunosy,커머스·콘텐츠,,https://tech.gunosy.io/feed,,,,피드 목록에서 확인,
-M3,의료·교육·생활,,https://www.m3tech.blog/feed,,,,피드 목록에서 확인,
+SmartNews,커머스·콘텐츠,,https://developer.smartnews.com/blog/feed,https://apply.workable.com/smartnews/,,,피드 목록에서 확인,
+Gunosy,커머스·콘텐츠,,https://tech.gunosy.io/feed,https://gunosy.co.jp/recruit/requirements/engineer/,,,피드 목록에서 확인,채용: 자체 사이트. HRMOS(gunosy) 목록은 0건
+M3,의료·교육·생활,,https://www.m3tech.blog/feed,https://open.talentio.com/r/1/c/m3-inc/homes/3730,,,피드 목록에서 확인,
 Medley,의료·교육·생활,,https://developer.medley.jp/rss.xml,https://hrmos.co/pages/medley/jobs,,,피드 목록에서 확인,
-Ubie,의료·교육·생활,,https://zenn.dev/p/ubie_dev/feed,,,,피드 목록에서 확인,
-Classi,의료·교육·생활,,https://tech.classi.jp/feed,,,,피드 목록에서 확인,
-atama plus,의료·교육·생활,,https://zenn.dev/p/atamaplus/feed,,,,피드 목록에서 확인,
+Ubie,의료·교육·생활,,https://zenn.dev/p/ubie_dev/feed,https://herp.careers/v1/ubiehr,,,피드 목록에서 확인,
+Classi,의료·교육·생활,,https://tech.classi.jp/feed,,,,피드 목록에서 확인,채용: HRMOS(classi)에 개별 공고는 있으나 목록 페이지가 404
+atama plus,의료·교육·생활,,https://zenn.dev/p/atamaplus/feed,https://herp.careers/v1/atamaplus,,,피드 목록에서 확인,
 Timee,의료·교육·생활,,https://tech.timee.co.jp/feed,https://hrmos.co/pages/timee/jobs,,,피드 목록에서 확인,
-10X,의료·교육·생활,,https://product.10x.co.jp/feed,,,,피드 목록에서 확인,
-Luup,의료·교육·생활,,https://zenn.dev/p/luup_developers/feed,,,,피드 목록에서 확인,
-Preferred Networks,기술 중심,,https://tech.preferred.jp/ja/blog/llm-plamo/feed/,,,,피드 목록에서 확인,목록의 주소가 특정 카테고리 피드임. 전체 피드 확인 필요
-Woven by Toyota,기술 중심,,,,,,미확인,
-Sakura Internet,기술 중심,,https://knowledge.sakura.ad.jp/feed/,,,,피드 목록에서 확인,
-Kakao Piccoma,한국계,,,,,,미확인,
-LINE WORKS,한국계,,,,,,미확인,
+10X,의료·교육·생활,,https://product.10x.co.jp/feed,https://herp.careers/v1/tenxinc,,,피드 목록에서 확인,
+Luup,의료·교육·생활,,https://zenn.dev/p/luup_developers/feed,https://herp.careers/v1/luup,,,피드 목록에서 확인,
+Preferred Networks,기술 중심,,https://tech.preferred.jp/ja/blog/llm-plamo/feed/,https://open.talentio.com/r/1/c/preferred/homes/4618,,,피드 목록에서 확인,목록의 주소가 특정 카테고리 피드임. 전체 피드 확인 필요
+Woven by Toyota,기술 중심,,,https://jobs.lever.co/woven-by-toyota,,,미확인,
+Sakura Internet,기술 중심,,https://knowledge.sakura.ad.jp/feed/,https://www.sakura.ad.jp/recruit/midcareer/,,,피드 목록에서 확인,채용: Talentio (sakura)
+Kakao Piccoma,한국계,,,https://open.talentio.com/r/1/c/kakaopiccoma/homes/2676,,,미확인,
+LINE WORKS,한국계,,,https://hrmos.co/pages/line-works/jobs,,,미확인,
 NHN Techorus,한국계,,https://techblog.nhn-techorus.com/feed,,,,피드 목록에서 확인,
 Nexon,한국계,,,https://hrmos.co/pages/nexon/jobs,,,미확인,게임 회사
 Cygames,게임,,https://tech.cygames.co.jp/feed/,https://hrmos.co/pages/cygames/jobs,,,재확인 필요,피드 목록의 제외 구간에 있음. 동작 확인 필요
@@ -56,38 +56,38 @@ Colopl,게임,,https://blog.colopl.dev/feed,https://hrmos.co/pages/colopl/jobs,,
 Akatsuki,게임,,https://hackerslab.aktsk.jp/feed,,,,피드 목록에서 확인,
 GREE,게임,,https://labs.gree.jp/blog/feed/,https://hrmos.co/pages/gree/jobs,,,피드 목록에서 확인,
 SEGA,게임,,https://techblog.sega.jp/feed,https://hrmos.co/pages/sega/jobs,,,피드 목록에서 확인,
-Drecom,게임,,https://tech.drecom.co.jp/feed/,,,,피드 목록에서 확인,
+Drecom,게임,,https://tech.drecom.co.jp/feed/,https://open.talentio.com/r/1/c/drecom/homes/3387,,,피드 목록에서 확인,
 Aiming,게임,,https://developer.aiming-inc.com/feed/,https://hrmos.co/pages/aiming/jobs,,,피드 목록에서 확인,
 Square Enix,게임,,,https://hrmos.co/pages/square-enix/jobs,,,미확인,
 Bandai Namco Studios,게임,,,https://hrmos.co/pages/bandainamcostudios/jobs,,,미확인,
 Capcom,게임,,,https://hrmos.co/pages/capcom/jobs,,,미확인,본사 오사카
-Koei Tecmo,게임,,,,,,미확인,
-Nintendo,게임,,,,,,미확인,본사 교토
-Google Japan,외국계 일본 법인,,https://developers-jp.googleblog.com/atom.xml,,,,피드 목록에서 확인,개발자 블로그 일본어판. 채용과 직접 연결되지는 않음
-Amazon Japan / AWS Japan,외국계 일본 법인,,,,,,미확인,
-Microsoft Japan,외국계 일본 법인,,,,,,미확인,
+Koei Tecmo,게임,,,https://www.koeitecmo.co.jp/recruit/career/,,,미확인,채용: SONAR (koeitecmo.snar.jp)
+Nintendo,게임,,,https://www.nintendo.co.jp/jobs/career/index.html,,,미확인,본사 교토. 채용: e2R
+Google Japan,외국계 일본 법인,,https://developers-jp.googleblog.com/atom.xml,https://www.google.com/about/careers/applications/jobs/results/?location=Japan,,,피드 목록에서 확인,개발자 블로그 일본어판. 채용과 직접 연결되지는 않음. 채용: 자체 사이트
+Amazon Japan / AWS Japan,외국계 일본 법인,,,https://www.amazon.jobs/,,,미확인,채용: 자체 사이트 (search.json 제공)
+Microsoft Japan,외국계 일본 법인,,,https://apply.careers.microsoft.com/careers?lc=Japan,,,미확인,채용: Eightfold
 Indeed Japan,외국계 일본 법인,,,,,,미확인,
-Stripe Japan,외국계 일본 법인,,,,,,미확인,
-Datadog Japan,외국계 일본 법인,,,,,,미확인,
+Stripe Japan,외국계 일본 법인,,,https://job-boards.greenhouse.io/stripe,,,미확인,
+Datadog Japan,외국계 일본 법인,,,https://job-boards.greenhouse.io/datadog,,,미확인,
 Salesforce Japan,외국계 일본 법인,,https://developer.salesforce.com/jpblogs/feed/,,,,재확인 필요,피드 목록의 제외 구간에 있음. 동작 확인 필요
-Treasure Data,외국계 일본 법인,,,,,,미확인,
+Treasure Data,외국계 일본 법인,,,https://jobs.treasure.ai/jobs,,,미확인,채용: Teamtailor
 Bloomberg Tokyo,외국계 일본 법인,,,,,,미확인,
-TikTok Japan (ByteDance),외국계 일본 법인,,,,,,미확인,
-Coupang Japan,외국계 일본 법인,,,,,,미확인,
+TikTok Japan (ByteDance),외국계 일본 법인,,,https://lifeattiktok.com/search,,,미확인,채용: 자체 사이트
+Coupang Japan,외국계 일본 법인,,,https://job-boards.greenhouse.io/coupang,,,미확인,
 NTT Data,대기업·계열 IT,,https://zenn.dev/p/nttdata_tech/feed,,,,피드 목록에서 확인,
-NTT docomo,대기업·계열 IT,,https://nttdocomo-developers.jp/feed,,,,피드 목록에서 확인,
+NTT docomo,대기업·계열 IT,,https://nttdocomo-developers.jp/feed,https://information.nttdocomo-fresh.jp/career/,,,피드 목록에서 확인,채용: SONAR. HRMOS(docomo) 목록은 0건
 NTT Communications,대기업·계열 IT,,https://engineers.ntt.com/feed,,,,피드 목록에서 확인,사명 변경 여부 확인 필요
-KDDI,대기업·계열 IT,,,,,,미확인,
+KDDI,대기업·계열 IT,,,https://career.kddi.com/career/recruit/,,,미확인,채용: axol (job.axol.jp/hy/c/kddi/job/)
 SoftBank,대기업·계열 IT,,https://zenn.dev/p/softbank/feed,,,,피드 목록에서 확인,
 Sony,대기업·계열 IT,,,,,,미확인,
 KINTO Technologies,대기업·계열 IT,,https://blog.kinto-technologies.com/feed.xml,https://hrmos.co/pages/kinto-technologies/jobs,,,재확인 필요,도요타 계열; 피드 목록의 제외 구간에 있음. 동작 확인 필요
-Hitachi,대기업·계열 IT,,,,,,미확인,
-Fujitsu,대기업·계열 IT,,https://blog.fltech.dev/feed,,,,피드 목록에서 확인,연구소 블로그
+Hitachi,대기업·계열 IT,,,https://www.hitachi.com/ja-jp/recruit/,,,미확인,채용: e2R
+Fujitsu,대기업·계열 IT,,https://blog.fltech.dev/feed,https://fujitsu.recruiting.jp.fujitsu.com/career/,,,피드 목록에서 확인,연구소 블로그. 채용: blm (career-user.blm.co.jp)
 NEC,대기업·계열 IT,,,,,,미확인,
 Panasonic,대기업·계열 IT,,,https://hrmos.co/pages/panasonic/jobs,,,미확인,
-Fast Retailing,대기업·계열 IT,,,,,,미확인,
+Fast Retailing,대기업·계열 IT,,,https://www.fastretailing.com/careers/ja/mid-career/dx/,,,미확인,채용: jposting
 Nikkei,대기업·계열 IT,,,https://hrmos.co/pages/nikkei/jobs,,,미확인,
-NRI,대기업·계열 IT,,https://tech.nri-net.com/feed,,,,피드 목록에서 확인,계열사 NRI 넷콤의 블로그
-Denso,대기업·계열 IT,,,,,,미확인,
-IIJ,대기업·계열 IT,,https://eng-blog.iij.ad.jp/feed,,,,피드 목록에서 확인,
-Future,대기업·계열 IT,,https://future-architect.github.io/atom.xml,,,,피드 목록에서 확인,
+NRI,대기업·계열 IT,,https://tech.nri-net.com/feed,https://career.nri.co.jp/,,,피드 목록에서 확인,계열사 NRI 넷콤의 블로그. 채용: jposting
+Denso,대기업·계열 IT,,,https://careers.denso.com/,,,미확인,채용: SONAR와 axol
+IIJ,대기업·계열 IT,,https://eng-blog.iij.ad.jp/feed,https://js01.jposting.net/iij/u/002/job.phtml,,,피드 목록에서 확인,
+Future,대기업·계열 IT,,https://future-architect.github.io/atom.xml,https://open.talentio.com/r/1/c/future/homes/3520,,,피드 목록에서 확인,
