@@ -203,3 +203,13 @@ def test_a_limit_counts_only_postings_not_yet_extracted():
     _, extractor, jobs, _ = run(raws, jobs=jobs, limit=2)
     assert len(extractor.calls) == 1
     assert "hrmos-acme-4" in jobs.saved
+
+
+def test_an_either_or_group_left_with_one_tech_becomes_required():
+    answer = output()
+    answer["extracted"].update(
+        stack_required=["React"], stack_any_of=[["TypeScript"], ["AWS", "GCP"], ["React"]]
+    )
+    job = build_job(raw(), answer, "2026-11-29T08:00:00Z")
+    assert job["extracted"]["stack_required"] == ["React", "TypeScript"]
+    assert job["extracted"]["stack_any_of"] == [["AWS", "GCP"]]

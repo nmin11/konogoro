@@ -35,14 +35,52 @@ language,Pug,
 language,Sass,
 language,Shell,Shell Script
 language,VBA,
+language,Visual Basic,
+language,VB,Visual Basic
+language,VB.NET,Visual Basic
 language,x86-64 Assembly,
 language,YAML,
+language,COBOL,
+language,Perl,
+language,Dart,
+language,ABAP,
+language,PL/SQL,
+language,T-SQL,
+language,MATLAB,
+language,Assembly,
+language,アセンブラ,Assembly
+language,アセンブリ言語,Assembly
+language,アセンブリ,Assembly
+language,Elixir,
+language,Erlang,
+language,Haskell,
+language,Clojure,
+language,F#,
+language,Groovy,
+language,Delphi,
+language,Fortran,
+language,RPG,
+language,JCL,
+language,Solidity,
+language,Julia,
+language,Google Apps Script,
+language,GAS,Google Apps Script
+language,Verilog,
+language,VHDL,
+language,XML,
+language,JSON,
+language,Golang,Go
+language,Go言語,Go
+language,Python3,Python
+language,C#.NET,C#
+language,SCSS,Sass
 framework,React,
 framework,Ruby on Rails,
 framework,Next.js,
 framework,Vue.js,
 framework,Node.js,
 framework,Laravel,
+framework,Symfony,
 framework,Spring Boot,
 framework,WPF,
 framework,Nuxt.js,
@@ -68,6 +106,71 @@ framework,Sidekiq,
 framework,Spring,
 framework,Spring Cloud,
 framework,Webpack,
+framework,Django,
+framework,Flask,
+framework,CakePHP,
+framework,CodeIgniter,
+framework,FuelPHP,
+framework,Zend Framework,
+framework,Struts,
+framework,Play Framework,
+framework,PlayFramework,Play Framework
+framework,ASP.NET,
+framework,ASP.NET Core,ASP.NET
+framework,ASP.NET MVC,ASP.NET
+framework,.NET Framework,.NET
+framework,.NET Core,.NET
+framework,Blazor,
+framework,Entity Framework,
+framework,Windows Forms,
+framework,WinForms,Windows Forms
+framework,MyBatis,
+framework,Seasar2,
+framework,Thymeleaf,
+framework,JSP,
+framework,Servlet,
+framework,Quarkus,
+framework,Micronaut,
+framework,Ktor,
+framework,Gin,
+framework,Echo,
+framework,GORM,
+framework,Sinatra,
+framework,Hotwire,
+framework,Redux,
+framework,Vuex,
+framework,Pinia,
+framework,RxJS,
+framework,Tailwind CSS,
+framework,TailwindCSS,Tailwind CSS
+framework,Tailwind,Tailwind CSS
+framework,Bootstrap,
+framework,MUI,
+framework,Storybook,
+framework,Vite,
+framework,Remix,
+framework,Gatsby,
+framework,Electron,
+framework,Tauri,
+framework,Deno,
+framework,Bun,
+framework,Fastify,
+framework,Koa,
+framework,Apollo,
+framework,tRPC,
+framework,Prisma,
+framework,Drizzle ORM,
+framework,TypeORM,
+framework,SQLAlchemy,
+framework,Celery,
+framework,Streamlit,
+framework,SpringBoot,Spring Boot
+framework,Spring Framework,Spring
+framework,Rails,Ruby on Rails
+framework,RoR,Ruby on Rails
+framework,Vue,Vue.js
+framework,React.js,React
+framework,AngularJS,Angular
 mobile,iOS,
 mobile,Android,
 mobile,Jetpack Compose,
@@ -94,11 +197,26 @@ mobile,Realm,
 mobile,StoreKit,
 mobile,Swift Structured Concurrency,
 mobile,Xcode Instruments,
+mobile,Flutter,
+mobile,Xamarin,
+mobile,.NET MAUI,
+mobile,Ionic,
+mobile,Cordova,
+mobile,Expo,
+mobile,Xcode,
+mobile,RxSwift,
+mobile,RxJava,
+mobile,Retrofit,
+mobile,Room,
+mobile,Fastlane,
+mobile,ARKit,
+mobile,ReactNative,React Native
 cloud,AWS,
 cloud,GCP,
 cloud,Azure,
 cloud,Amazon ECS,
 cloud,AWS Lambda,
+cloud,Azure Functions,
 cloud,Amazon CloudWatch,
 cloud,Amazon EKS,
 cloud,Amazon S3,
@@ -128,6 +246,103 @@ cloud,Google Cloud Workflows,
 cloud,Security Command Center,
 cloud,Storage Transfer Service,
 cloud,Workload Identity,
+cloud,Amazon CloudFront,
+cloud,CloudFront,Amazon CloudFront
+cloud,Amazon Route 53,
+cloud,Route 53,Amazon Route 53
+cloud,Route53,Amazon Route 53
+cloud,AWS Step Functions,
+cloud,Step Functions,AWS Step Functions
+cloud,AWS CodePipeline,
+cloud,CodePipeline,AWS CodePipeline
+cloud,AWS CodeBuild,
+cloud,CodeBuild,AWS CodeBuild
+cloud,AWS CodeDeploy,
+cloud,CodeDeploy,AWS CodeDeploy
+cloud,Amazon ECR,
+cloud,ECR,Amazon ECR
+cloud,AWS WAF,
+cloud,Amazon GuardDuty,
+cloud,GuardDuty,Amazon GuardDuty
+cloud,AWS Security Hub,
+cloud,Security Hub,AWS Security Hub
+cloud,AWS Control Tower,
+cloud,Control Tower,AWS Control Tower
+cloud,AWS Transit Gateway,
+cloud,Transit Gateway,AWS Transit Gateway
+cloud,AWS Secrets Manager,
+cloud,Secrets Manager,AWS Secrets Manager
+cloud,AWS Systems Manager,
+cloud,Amazon Kinesis,
+cloud,Kinesis,Amazon Kinesis
+cloud,Amazon EventBridge,
+cloud,EventBridge,Amazon EventBridge
+cloud,AWS AppSync,
+cloud,AppSync,AWS AppSync
+cloud,AWS Amplify,
+cloud,Amplify,AWS Amplify
+cloud,Amazon Connect,
+cloud,AWS Direct Connect,
+cloud,Direct Connect,AWS Direct Connect
+cloud,Elastic Load Balancing,
+cloud,ELB,Elastic Load Balancing
+cloud,ALB,Elastic Load Balancing
+cloud,NLB,Elastic Load Balancing
+cloud,AWS Batch,
+cloud,AWS Elastic Beanstalk,
+cloud,Elastic Beanstalk,AWS Elastic Beanstalk
+cloud,AWS Config,
+cloud,AWS CloudTrail,
+cloud,CloudTrail,AWS CloudTrail
+cloud,AWS KMS,
+cloud,Amazon WorkSpaces,
+cloud,GKE,
+cloud,Google Kubernetes Engine,GKE
+cloud,Cloud Storage,
+cloud,GCS,Cloud Storage
+cloud,Google Cloud Storage,Cloud Storage
+cloud,Pub/Sub,
+cloud,Cloud Pub/Sub,Pub/Sub
+cloud,Compute Engine,
+cloud,GCE,Compute Engine
+cloud,App Engine,
+cloud,GAE,App Engine
+cloud,Cloud Build,
+cloud,Apigee,
+cloud,Firebase,
+cloud,Firebase Authentication,
+cloud,Azure Virtual Machines,
+cloud,Azure App Service,
+cloud,App Service,Azure App Service
+cloud,AKS,
+cloud,Azure Kubernetes Service,AKS
+cloud,Azure Virtual Desktop,
+cloud,AVD,Azure Virtual Desktop
+cloud,Azure Blob Storage,
+cloud,Azure Logic Apps,
+cloud,Logic Apps,Azure Logic Apps
+cloud,OCI,
+cloud,Oracle Cloud,OCI
+cloud,Oracle Cloud Infrastructure,OCI
+cloud,IBM Cloud,
+cloud,Alibaba Cloud,
+cloud,さくらのクラウド,
+cloud,Heroku,
+cloud,Vercel,
+cloud,Netlify,
+cloud,Supabase,
+cloud,Akamai,
+cloud,Fastly,
+cloud,Lambda,AWS Lambda
+cloud,Fargate,AWS Fargate
+cloud,ECS,Amazon ECS
+cloud,EKS,Amazon EKS
+cloud,EC2,Amazon EC2
+cloud,S3,Amazon S3
+cloud,CloudWatch,Amazon CloudWatch
+cloud,SQS,Amazon SQS
+cloud,API Gateway,Amazon API Gateway
+cloud,CDK,AWS CDK
 infra,Kubernetes,
 infra,Docker,
 infra,Terraform,
@@ -167,6 +382,72 @@ infra,Ubuntu,
 infra,Unix,UNIX
 infra,VMware,
 infra,WSUS,
+infra,Juniper,
+infra,YAMAHA,
+infra,F5 BIG-IP,
+infra,BIG-IP,F5 BIG-IP
+infra,F5,F5 BIG-IP
+infra,A10,
+infra,Aruba,
+infra,Arista,
+infra,Check Point,
+infra,Hyper-V,
+infra,Nutanix,
+infra,KVM,
+infra,OpenStack,
+infra,OpenShift,
+infra,Podman,
+infra,Kustomize,
+infra,Backstage,
+infra,CentOS,
+infra,Debian,
+infra,AlmaLinux,
+infra,Rocky Linux,
+infra,Amazon Linux,
+infra,AIX,
+infra,Solaris,
+infra,HP-UX,
+infra,z/OS,
+infra,IBM i,
+infra,AS/400,IBM i
+infra,Tomcat,
+infra,Apache Tomcat,Tomcat
+infra,IIS,
+infra,WebLogic,
+infra,WebSphere,
+infra,JBoss,
+infra,HAProxy,
+infra,Envoy,
+infra,Kong,
+infra,Consul,
+infra,Postfix,
+infra,Puppet,
+infra,Chef,
+infra,Vagrant,
+infra,Packer,
+infra,GitLab CI,
+infra,GitLab CI/CD,GitLab CI
+infra,Bitrise,
+infra,Travis CI,
+infra,TeamCity,
+infra,Citrix,
+infra,NetApp,
+infra,Veeam,
+infra,Arcserve,
+infra,NetBackup,
+infra,JP1,
+infra,HULFT,
+infra,Systemwalker,
+infra,Senju,
+infra,FortiGate,Fortinet
+infra,vSphere,VMware
+infra,VMware vSphere,VMware
+infra,VMware ESXi,VMware
+infra,ESXi,VMware
+infra,vCenter,VMware
+infra,Docker Compose,Docker
+infra,RHEL,Red Hat Enterprise Linux
+infra,k8s,Kubernetes
 observability,Datadog,
 observability,Grafana,
 observability,New Relic,
@@ -177,6 +458,22 @@ observability,Sentry,
 observability,Prometheus,
 observability,Splunk,
 observability,Sysdig,
+observability,Zabbix,
+observability,Nagios,
+observability,Hinemos,
+observability,Mackerel,
+observability,Kibana,
+observability,Fluentd,
+observability,Fluent Bit,
+observability,Logstash,
+observability,Loki,
+observability,Jaeger,
+observability,Dynatrace,
+observability,AppDynamics,
+observability,Elastic Stack,
+observability,ELK,Elastic Stack
+observability,Azure Monitor,
+observability,NewRelic,New Relic
 database,MySQL,
 database,PostgreSQL,
 database,Elasticsearch,
@@ -198,6 +495,33 @@ database,Memcached,
 database,MongoDB,
 database,OpenSearch,
 database,TiDB,
+database,Db2,
+database,SQLite,
+database,Cassandra,
+database,HBase,
+database,Neo4j,
+database,Teradata,
+database,SAP HANA,
+database,HANA,SAP HANA
+database,Cloud SQL,
+database,Azure SQL Database,
+database,AlloyDB,
+database,CockroachDB,
+database,Vitess,
+database,Bigtable,
+database,Cloud Bigtable,Bigtable
+database,SQLServer,SQL Server
+database,Microsoft SQL Server,SQL Server
+database,MSSQL,SQL Server
+database,OracleDB,Oracle
+database,Oracle DB,Oracle
+database,Aurora,Amazon Aurora
+database,RDS,Amazon RDS
+database,DynamoDB,Amazon DynamoDB
+database,ElastiCache,Amazon ElastiCache
+database,Cosmos DB,Azure Cosmos DB
+database,Spanner,Cloud Spanner
+database,Postgres,PostgreSQL
 data,BigQuery,
 data,dbt,
 data,Kafka,
@@ -237,6 +561,59 @@ data,Power Query,
 data,Spark,
 data,Trocco,
 data,trocco,Trocco
+data,Hadoop,
+data,Hive,
+data,Presto,
+data,Trino,
+data,Amazon EMR,
+data,EMR,Amazon EMR
+data,Amazon QuickSight,
+data,QuickSight,Amazon QuickSight
+data,AWS Glue,
+data,Glue,AWS Glue
+data,Azure Data Factory,
+data,Data Factory,Azure Data Factory
+data,Azure Synapse Analytics,
+data,Synapse,Azure Synapse Analytics
+data,Microsoft Fabric,
+data,Dataproc,
+data,Apache Beam,
+data,Informatica,
+data,Talend,
+data,DataSpider,
+data,ASTERIA Warp,
+data,Embulk,
+data,Digdag,
+data,Prefect,
+data,Treasure Data,
+data,Alteryx,
+data,Dataiku,
+data,Qlik,
+data,Qlik Sense,Qlik
+data,QlikView,Qlik
+data,Domo,
+data,Metabase,
+data,Superset,
+data,Sigma,
+data,MotionBoard,
+data,Dr.Sum,
+data,Pentaho,
+data,SSIS,
+data,SAS,
+data,SPSS,
+data,pandas,
+data,NumPy,
+data,Polars,
+data,Jupyter,
+data,Jupyter Notebook,Jupyter
+data,Adobe Analytics,
+data,KARTE,
+data,Amplitude,
+data,Mixpanel,
+data,PowerBI,Power BI
+data,GA4,Google Analytics
+data,Athena,Amazon Athena
+data,Apache Spark,Spark
 ai,Claude Code,
 ai,GitHub Copilot,
 ai,Cursor,
@@ -280,6 +657,63 @@ ai,OpenLLMetry,
 ai,scikit-learn,
 ai,Strands Agents,
 ai,torchtune,
+ai,OpenCV,
+ai,Hugging Face,
+ai,Transformers,
+ai,Keras,
+ai,XGBoost,
+ai,LightGBM,
+ai,CatBoost,
+ai,Optuna,
+ai,MLflow,
+ai,Kubeflow,
+ai,Weights & Biases,
+ai,LangSmith,
+ai,MeCab,
+ai,YOLO,
+ai,ONNX,
+ai,TensorRT,
+ai,Stable Diffusion,
+ai,Midjourney,
+ai,Whisper,
+ai,Ollama,
+ai,vLLM,
+ai,Microsoft Copilot,
+ai,Microsoft 365 Copilot,Microsoft Copilot
+ai,Copilot Studio,
+ai,Amazon Q,
+ai,Gemini CLI,
+ai,NotebookLM,
+ai,Kiro,
+ai,Windsurf,
+ai,Cline,
+ai,CodeRabbit,
+ai,v0,
+ai,Azure AI Search,
+ai,Azure AI Foundry,
+ai,Document AI,
+ai,Pinecone,
+ai,pgvector,
+ai,Qdrant,
+ai,Weaviate,
+ai,Chroma,
+ai,AutoGen,
+ai,CrewAI,
+ai,Semantic Kernel,
+ai,DSPy,
+ai,OpenAI Agents SDK,
+ai,Agent Development Kit,
+ai,ADK,Agent Development Kit
+ai,A2A,
+ai,DataRobot,
+ai,SageMaker,Amazon SageMaker
+ai,Bedrock,Amazon Bedrock
+ai,AWS Bedrock,Amazon Bedrock
+ai,Azure OpenAI,Azure OpenAI Service
+ai,Claude API,Claude
+ai,Gemini API,Gemini
+ai,OpenAI Codex,Codex
+ai,ClaudeCode,Claude Code
 game,Unreal Engine,
 game,Unity,
 game,Maya,
@@ -339,6 +773,9 @@ game,VRM,
 game,WebGPU,
 game,Wrap,
 game,Xloc,
+game,Godot,
+game,UE5,Unreal Engine
+game,UE4,Unreal Engine
 security,OAuth,
 security,OIDC,
 security,Entra ID,
@@ -359,12 +796,87 @@ security,Jamf,
 security,Keycloak,
 security,LDAP,
 security,Microsoft Intune,
+security,Kandji,
 security,OWASP,
 security,PacketProxy,
 security,RADIUS,
 security,SAST,
 security,SCA,
 security,SonarQube,
+security,CrowdStrike,
+security,SentinelOne,
+security,Cybereason,
+security,Tanium,
+security,Microsoft Defender,
+security,Defender for Endpoint,Microsoft Defender
+security,Microsoft Sentinel,
+security,QRadar,
+security,Trend Micro,
+security,Deep Security,Trend Micro
+security,Apex One,Trend Micro
+security,Symantec,
+security,Trellix,
+security,McAfee,Trellix
+security,Zscaler,
+security,Netskope,
+security,Prisma Access,
+security,Prisma Cloud,
+security,Cato,
+security,Cato Cloud,Cato
+security,Cato Networks,Cato
+security,Proofpoint,
+security,LANSCOPE,
+security,SKYSEA Client View,
+security,SKYSEA,SKYSEA Client View
+security,Nessus,
+security,Tenable,Nessus
+security,Qualys,
+security,Metasploit,
+security,Nmap,
+security,Wireshark,
+security,Kali Linux,
+security,Snyk,
+security,Trivy,
+security,Vuls,
+security,Fortify,
+security,Checkmarx,
+security,HashiCorp Vault,
+security,Vault,HashiCorp Vault
+security,OneLogin,
+security,HENNGE One,
+security,HENNGE,HENNGE One
+security,Ping Identity,
+security,CyberArk,
+security,FIDO2,
+security,WebAuthn,FIDO2
+security,Passkey,FIDO2
+security,PKI,
+security,EDR,
+security,XDR,
+security,SIEM,
+security,SOAR,
+security,SASE,
+security,ZTNA,
+security,CASB,
+security,IDS/IPS,
+security,IDS,IDS/IPS
+security,IPS,IDS/IPS
+security,WAF,
+security,SSO,
+security,MFA,
+security,MDM,
+security,IDaaS,
+security,ISMS,
+security,ISO 27001,ISMS
+security,ISO27001,ISMS
+security,ISO/IEC 27001,ISMS
+security,NIST CSF,
+security,PCI DSS,
+security,CIS Controls,
+security,Intune,Microsoft Intune
+security,Azure AD,Entra ID
+security,Microsoft Entra ID,Entra ID
+security,AD,Active Directory
 protocol,GraphQL,
 protocol,REST API,
 protocol,TCP/IP,
@@ -391,6 +903,33 @@ protocol,OSPF,
 protocol,SSL,TLS
 protocol,TLS,
 protocol,VXLAN,
+protocol,WebSocket,
+protocol,WebRTC,
+protocol,MQTT,
+protocol,SSH,
+protocol,SMTP,
+protocol,FTP,
+protocol,SFTP,
+protocol,SNMP,
+protocol,SIP,
+protocol,SOAP,
+protocol,Protocol Buffers,
+protocol,protobuf,Protocol Buffers
+protocol,VPN,
+protocol,VLAN,
+protocol,MPLS,
+protocol,SD-WAN,
+protocol,IPv6,
+protocol,Bluetooth,
+protocol,BLE,Bluetooth
+protocol,Wi-Fi,
+protocol,5G,
+protocol,EDI,
+protocol,FHIR,
+protocol,DICOM,
+protocol,Swagger,OpenAPI
+protocol,RESTful API,REST API
+protocol,REST,REST API
 test,Playwright,
 test,Jest,
 test,JMeter,
@@ -408,6 +947,35 @@ test,Selenium,
 test,Testing Library,
 test,VSTest,
 test,xUnit,
+test,Vitest,
+test,Mocha,
+test,Jasmine,
+test,Puppeteer,
+test,WebdriverIO,
+test,Appium,
+test,Espresso,
+test,XCUITest,
+test,Robot Framework,
+test,Selenide,
+test,Cucumber,
+test,Capybara,
+test,Katalon,
+test,mabl,
+test,Ranorex,
+test,UFT,
+test,QTP,UFT
+test,TestComplete,
+test,LoadRunner,
+test,k6,
+test,Gatling,
+test,Locust,
+test,PHPUnit,
+test,Minitest,
+test,Mockito,
+test,NUnit,
+test,MSTest,
+test,Postman,
+test,TestRail,
 tool,Git,
 tool,GitHub,
 tool,Perforce,
@@ -424,8 +992,51 @@ tool,FFmpeg,
 tool,GitHub Enterprise Server,
 tool,Gradle,
 tool,Redmine,
+tool,Confluence,
+tool,Bitbucket,
+tool,VS Code,
+tool,Visual Studio Code,VS Code
+tool,VSCode,VS Code
+tool,IntelliJ IDEA,
+tool,IntelliJ,IntelliJ IDEA
+tool,Eclipse,
+tool,Maven,
+tool,npm,
+tool,Yarn,
+tool,pnpm,
+tool,ESLint,
+tool,Prettier,
+tool,Miro,
+tool,Asana,
+tool,Trello,
+tool,Linear,
+tool,Wrike,
+tool,Microsoft Project,
+tool,MS Project,Microsoft Project
+tool,Microsoft Teams,
+tool,Teams,Microsoft Teams
+tool,Zoom,
+tool,Google Meet,
+tool,Chatwork,
+tool,Discord,
+tool,LINE WORKS,
+tool,Adobe XD,
+tool,Sketch,
+tool,Illustrator,
+tool,Lucidchart,
+tool,draw.io,
+tool,PlantUML,
+tool,Mermaid,
+tool,esa,
+tool,Kibela,
+tool,Sourcetree,
+tool,A5:SQL Mk-2,
+tool,Tera Term,
+tool,TeraTerm,Tera Term
+tool,SVN,Subversion
 business,Excel,
 business,Salesforce,
+business,ServiceNow,
 business,PowerPoint,
 business,Word,
 business,Google Workspace,
@@ -437,6 +1048,87 @@ business,Marketo,
 business,microCMS,
 business,Microsoft 365,
 business,Visualforce,
+business,SAP,
+business,SAP ERP,SAP
+business,SAP ECC,SAP
+business,SAP S/4HANA,
+business,S/4HANA,SAP S/4HANA
+business,Oracle EBS,
+business,Oracle E-Business Suite,Oracle EBS
+business,Dynamics 365,
+business,Microsoft Dynamics 365,Dynamics 365
+business,Microsoft Dynamics,Dynamics 365
+business,Dynamics,Dynamics 365
+business,NetSuite,
+business,Workday,
+business,Anaplan,
+business,SAP Concur,
+business,Concur,SAP Concur
+business,Power Platform,
+business,Power Automate,
+business,Power Apps,
+business,PowerApps,Power Apps
+business,SharePoint,
+business,Microsoft Exchange,
+business,Exchange Online,Microsoft Exchange
+business,Exchange,Microsoft Exchange
+business,Microsoft Access,
+business,Outlook,
+business,UiPath,
+business,WinActor,
+business,BizRobo!,
+business,Automation Anywhere,
+business,Blue Prism,
+business,OutSystems,
+business,Mendix,
+business,intra-mart,
+business,mcframe,
+business,GRANDIT,
+business,OBIC7,
+business,SuperStream,
+business,freee,
+business,SmartHR,
+business,HubSpot,
+business,Zendesk,
+business,Account Engagement,
+business,Pardot,Account Engagement
+business,Sales Cloud,
+business,Service Cloud,
+business,Lightning Web Components,
+business,LWC,Lightning Web Components
+business,MuleSoft,
+business,Garoon,
+business,Shopify,
+business,EC-CUBE,
+business,Adobe Commerce,
+business,Magento,Adobe Commerce
+business,Movable Type,
+business,Drupal,
+business,Adobe Experience Manager,
+business,AEM,Adobe Experience Manager
+business,Contentful,
+business,Sitecore,
+business,AppSheet,
+business,Bubble,
+business,FileMaker,
+business,Notes/Domino,
+business,Lotus Notes,Notes/Domino
+business,Notes,Notes/Domino
+business,Domino,Notes/Domino
+business,Zoho,
+business,Genesys Cloud,
+business,Twilio,
+business,SendGrid,
+business,Stripe,
+business,LINE Messaging API,
+business,LIFF,
+business,Braze,
+business,Zapier,
+business,Microsoft365,Microsoft 365
+business,M365,Microsoft 365
+business,Office 365,Microsoft 365
+business,Microsoft Office,Microsoft 365
+business,MS Office,Microsoft 365
 concept,CI/CD,
 concept,LLM,
 concept,RAG,
@@ -451,3 +1143,111 @@ concept,MVC,
 concept,MVVM,
 concept,RPA,
 concept,UML,
+concept,DevOps,
+concept,DevSecOps,
+concept,SRE,
+concept,GitOps,
+concept,FinOps,
+concept,Platform Engineering,
+concept,DDD,
+concept,ドメイン駆動設計,DDD
+concept,TDD,
+concept,テスト駆動開発,TDD
+concept,Agile,
+concept,アジャイル,Agile
+concept,アジャイル開発,Agile
+concept,Waterfall,
+concept,ウォーターフォール,Waterfall
+concept,ウォーターフォール開発,Waterfall
+concept,Microservices,
+concept,マイクロサービス,Microservices
+concept,マイクロサービスアーキテクチャ,Microservices
+concept,Clean Architecture,
+concept,クリーンアーキテクチャ,Clean Architecture
+concept,Serverless,
+concept,サーバーレス,Serverless
+concept,サーバレス,Serverless
+concept,OOP,
+concept,オブジェクト指向,OOP
+concept,SPA,
+concept,PWA,
+concept,IoT,
+concept,ETL,
+concept,ELT,ETL
+concept,ETL/ELT,ETL
+concept,DWH,
+concept,データウェアハウス,DWH
+concept,RDBMS,
+concept,RDB,RDBMS
+concept,NoSQL,
+concept,Zero Trust,
+concept,ゼロトラスト,Zero Trust
+concept,ITIL,
+concept,PMBOK,
+concept,BPMN,
+concept,ERP,
+concept,CRM,
+concept,SFA,
+concept,CMS,
+concept,BI,
+concept,AI Agent,
+concept,AIエージェント,AI Agent
+concept,Prompt Engineering,
+concept,プロンプトエンジニアリング,Prompt Engineering
+concept,Fine-tuning,
+concept,ファインチューニング,Fine-tuning
+concept,Machine Learning,
+concept,機械学習,Machine Learning
+concept,Deep Learning,
+concept,深層学習,Deep Learning
+concept,ディープラーニング,Deep Learning
+concept,NLP,
+concept,自然言語処理,NLP
+concept,Computer Vision,
+concept,画像認識,Computer Vision
+concept,画像処理,Computer Vision
+concept,OCR,
+concept,Blockchain,
+concept,ブロックチェーン,Blockchain
+concept,AR,
+concept,VR,
+concept,XR,
+embedded,RTOS,
+embedded,FreeRTOS,
+embedded,ITRON,
+embedded,μITRON,ITRON
+embedded,TRON,ITRON
+embedded,VxWorks,
+embedded,QNX,
+embedded,Zephyr,
+embedded,Embedded Linux,
+embedded,組み込みLinux,Embedded Linux
+embedded,組込みLinux,Embedded Linux
+embedded,Yocto,
+embedded,AUTOSAR,
+embedded,CAN,
+embedded,Modbus,
+embedded,EtherCAT,
+embedded,OPC UA,
+embedded,PLC,
+embedded,シーケンサ,PLC
+embedded,SCADA,
+embedded,FPGA,
+embedded,ARM,
+embedded,STM32,
+embedded,Arduino,
+embedded,Raspberry Pi,
+embedded,ROS,
+embedded,ROS2,ROS
+embedded,ROS 2,ROS
+embedded,Autoware,
+embedded,Simulink,
+embedded,CANoe,
+embedded,LabVIEW,
+embedded,GStreamer,
+embedded,MBD,
+embedded,モデルベース開発,MBD
+embedded,MISRA C,
+embedded,ISO 26262,
+embedded,Automotive SPICE,
+embedded,A-SPICE,Automotive SPICE

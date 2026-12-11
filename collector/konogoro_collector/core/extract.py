@@ -25,8 +25,21 @@ def job_id_for(raw: RawPosting) -> str:
     return f"{raw.source}-{raw.source_id}"
 
 
+def settle_lone_groups(extracted: dict[str, Any]) -> None:
+    """An either-or group left with one technology is no choice: the technology is required.
+    It happens when the other names of the group are not technologies of the dictionary."""
+    groups = extracted.get("stack_any_of") or []
+    lone = [name for group in groups if len(group) == 1 for name in group]
+    if not lone:
+        return
+    required = list(extracted.get("stack_required") or [])
+    extracted["stack_required"] = required + [name for name in dict.fromkeys(lone) if name not in required]
+    extracted["stack_any_of"] = [group for group in groups if len(group) > 1]
+
+
 def build_job(raw: RawPosting, output: dict[str, Any], extracted_at: str) -> dict[str, Any]:
     extracted = dict(output["extracted"])
+    settle_lone_groups(extracted)
     if raw.posted_at:
         extracted["posted_at"] = raw.posted_at
     return {
