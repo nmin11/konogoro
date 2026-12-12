@@ -43,6 +43,7 @@
 | Green 첫 수집 | 12-10 ~ 12-11 | 목록 8,216건 중 3,960건 수집, 4,256건 제외, 실패 없음. 회사 1,053곳. `facts` 출처는 번역 없이 값만 추출하고 `translation`을 null로 저장. `extract`는 최근 게시 공고부터 처리 |
 | 기술 사전 보강 | 12-11 | `docs/stack.csv`에 이름과 다른 표기 800행 추가 (452행 → 1,252행), `embedded` 계열 신설. 사전의 기술이 하나만 남은 택일 묶음은 `extract`가 `stack_required`로 옮김 |
 | 직군 추가와 모델 비교 | 12-11 ~ 12-12 | 직군 `embedded`, `erp` 추가 (22종). Green 50건으로 Opus와 대조해 Sonnet은 직군 46건 일치, Haiku는 43건 일치. 로컬 qwen은 이 장비에서 실행 불가. 추출은 Sonnet 이상만 사용. 수치는 `konogoro-data/QUALITY.md` |
+| Green 공개와 파일 수 줄이기 | 12-12 | Green 추출 결과를 공개. `pnpm build`가 공고 상세의 쓰이지 않는 prefetch 파일 2개를 지워 건당 4개 → 2개 (Cloudflare Pages 한도 20,000개, 약 9,900건까지) |
 
 ## 열린 질문
 
@@ -50,6 +51,5 @@
   - `changes.csv`에 실제 기록이 쌓인 뒤 오탐 비율을 보고 결정
 - 리포트에 출처별 구성을 밝힐지
   - Green이 들어오면 공고 수가 많은 출처가 집계를 좌우함
-  - 정하기 전에는 Green 추출 결과(`konogoro-data/jobs/green-*`)를 push하지 않음 (12-11 결정)
 - SES 기업을 넣을지
   - 한국에서 졸업한 신입 독자를 위한 해외 신입 창구 수집과 함께 판단
