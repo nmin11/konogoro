@@ -5,12 +5,11 @@
 
 ## 다음 할 일
 
-- [ ] Green 추출 남은 1,526건 (`extract --source green --model sonnet`, 건당 약 12초)
-  - 10~12월 게시분은 끝났고, 9월 379건과 7~8월 1,147건이 남음
-  - `--limit`으로 나눠 실행. 이미 뽑은 공고는 세지 않아, 같은 명령을 반복하면 최근 게시 공고부터 다음 묶음이 처리됨
+- [ ] 이미 수집한 공고 추출: HRMOS 새 기업 140건, Greenhouse 54건, Lever 65건 (번역 포함)
 - [ ] `other`로 뽑힌 HRMOS 3건을 새 직군으로 다시 추출 (Green 139건은 12-12에 끝남)
 - [ ] 파견·수탁 공고를 어떻게 표시할지 결정 (직군이 아니라 별도 항목으로 두는 안)
 - [ ] 출처 확대 3: Wantedly (`facts`), Forkwell·TokyoDev·Japan Dev (`full`)
+  - 새 출처는 2026-09 게시분부터 수집. Wantedly는 목록 건수를 먼저 세고 시작 월을 결정
 - [ ] 출처 확대 4: Talentio(13곳), HERP(10곳), Workable(3곳) 수집기
 - [ ] 출처 확대 5: 대기업 본체의 채용 페이지 (jposting, e2R, axol 등)와 채용 시스템 미확인 10곳
 - [ ] W7 월간 리포트
@@ -44,6 +43,7 @@
 | 기술 사전 보강 | 12-11 | `docs/stack.csv`에 이름과 다른 표기 800행 추가 (452행 → 1,252행), `embedded` 계열 신설. 사전의 기술이 하나만 남은 택일 묶음은 `extract`가 `stack_required`로 옮김 |
 | 직군 추가와 모델 비교 | 12-11 ~ 12-12 | 직군 `embedded`, `erp` 추가 (22종). Green 50건으로 Opus와 대조해 Sonnet은 직군 46건 일치, Haiku는 43건 일치. 로컬 qwen은 이 장비에서 실행 불가. 추출은 Sonnet 이상만 사용. 수치는 `konogoro-data/QUALITY.md` |
 | Green 공개와 파일 수 줄이기 | 12-12 | Green 추출 결과를 공개. `pnpm build`가 공고 상세의 쓰이지 않는 prefetch 파일 2개를 지워 건당 4개 → 2개 (Cloudflare Pages 한도 20,000개, 약 9,900건까지) |
+| Green 추출 | 12-10 ~ 12-12 | 4,014건 전부 추출 (Opus 1,488건, Sonnet 2,526건). 검증 오류 없음. 스택이 빈 공고 24%, `not_engineering` 361건. `extract --limit`으로 나눠 실행 |
 
 ## 열린 질문
 
