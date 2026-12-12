@@ -5,10 +5,10 @@
 
 ## 다음 할 일
 
-- [ ] Green 추출 남은 2,461건 (`extract --source green --model sonnet`, 건당 약 12초)
-  - 12월·11월 게시분은 끝났고, 10월 693건과 7~9월 1,768건이 남음
+- [ ] Green 추출 남은 1,961건 (`extract --source green --model sonnet`, 건당 약 12초)
+  - 12월·11월 게시분은 끝났고, 10월 193건과 7~9월 1,768건이 남음
   - `--limit`으로 나눠 실행. 이미 뽑은 공고는 세지 않아, 같은 명령을 반복하면 최근 게시 공고부터 다음 묶음이 처리됨
-- [ ] `other`로 뽑힌 공고를 새 직군으로 다시 추출 (Green 139건은 `--force --ids-file ../../konogoro-data/scripts/green_other_ids.txt`, HRMOS 3건)
+- [ ] `other`로 뽑힌 HRMOS 3건을 새 직군으로 다시 추출 (Green 139건은 12-12에 끝남)
 - [ ] 파견·수탁 공고를 어떻게 표시할지 결정 (직군이 아니라 별도 항목으로 두는 안)
 - [ ] 출처 확대 3: Wantedly (`facts`), Forkwell·TokyoDev·Japan Dev (`full`)
 - [ ] 출처 확대 4: Talentio(13곳), HERP(10곳), Workable(3곳) 수집기
