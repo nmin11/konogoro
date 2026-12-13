@@ -5,8 +5,6 @@
 
 ## 다음 할 일
 
-- [ ] 사업 형태(`engagement`) 채우기: `backfill`로 스키마 7인 공고 전부를 8로 올림
-  - 끝나기 전에 `extract`를 돌리면 스키마 7인 공고를 통째로 다시 뽑으므로 `backfill` 먼저
 - [ ] 사업 형태를 화면에 표시: 목록과 상세의 표시, "자사 서비스만" 필터, 리포트의 구분 집계
 - [ ] 출처 확대 3a: Wantedly (`facts`)
   - 목록 건수를 먼저 세고 시작 월을 결정
@@ -45,7 +43,7 @@
 | Green 공개와 파일 수 줄이기 | 12-12 | Green 추출 결과를 공개. `pnpm build`가 공고 상세의 쓰이지 않는 prefetch 파일 2개를 지워 건당 4개 → 2개 (Cloudflare Pages 한도 20,000개, 약 9,900건까지) |
 | Green 추출 | 12-10 ~ 12-12 | 4,014건 전부 추출 (Opus 1,488건, Sonnet 2,526건). 검증 오류 없음. 스택이 빈 공고 24%, `not_engineering` 361건. `extract --limit`으로 나눠 실행 |
 | 새 기업 추출 | 12-13 | 이미 수집한 HRMOS 140건, Greenhouse 54건, Lever 65건을 번역까지 추출. Sonnet으로 뽑고, 번역에 한자가 남은 41건만 Opus로 다시 추출. HRMOS의 `other` 3건은 다시 뽑아도 `other`. 수치는 `konogoro-data/QUALITY.md` |
-| 스키마 8 | 12-13 | 사업 형태(`engagement`) 항목: 자사 서비스, 수탁, 고객사 상주(SES·파견), 미상. 새 항목만 묻는 `backfill` 명령 추가 (전체 추출의 약 1/8 비용). Green 50건 시험의 수치는 `konogoro-data/QUALITY.md` |
+| 스키마 8 | 12-13 | 사업 형태(`engagement`) 항목: 자사 서비스, 수탁, 고객사 상주(SES·파견), 미상. 새 항목만 묻는 `backfill` 명령 추가 (전체 추출의 약 1/8 비용). 4,708건을 Sonnet으로 채움. 수치는 `konogoro-data/QUALITY.md` |
 
 ## 열린 질문
 
