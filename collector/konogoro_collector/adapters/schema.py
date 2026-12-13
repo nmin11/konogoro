@@ -19,9 +19,12 @@ def load_job_schema(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def model_output_schema(job_schema: dict[str, Any], translate: bool = True) -> dict[str, Any]:
+def model_output_schema(
+    job_schema: dict[str, Any], translate: bool = True, fields: tuple[str, ...] | None = None
+) -> dict[str, Any]:
     """The extracted and translation parts, with $refs inlined.
-    Without translate, the extracted part alone."""
+    Without translate, the extracted part alone.
+    With fields, the extracted part reduced to those fields, and no translation."""
     defs = job_schema["$defs"]
 
     def simplify(node: Any) -> Any:
@@ -41,12 +44,20 @@ def model_output_schema(job_schema: dict[str, Any], translate: bool = True) -> d
                 result["description"] = description
         return result
 
-    parts = ["extracted", "translation"] if translate else ["extracted"]
+    parts = ["extracted", "translation"] if translate and fields is None else ["extracted"]
+    properties = {part: simplify(defs[part]) for part in parts}
+    if fields is not None:
+        extracted = properties["extracted"]
+        properties["extracted"] = {
+            **extracted,
+            "required": list(fields),
+            "properties": {field: extracted["properties"][field] for field in fields},
+        }
     return {
         "type": "object",
         "additionalProperties": False,
         "required": parts,
-        "properties": {part: simplify(defs[part]) for part in parts},
+        "properties": properties,
     }
 
 

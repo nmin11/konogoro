@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from konogoro_collector.adapters.definition import PROMPT_SECTIONS, read_sections
+from konogoro_collector.adapters.definition import PROMPT_SECTIONS, read_sections, read_subsections
 from konogoro_collector.adapters.stack_dictionary import read_stack_dictionary
 from konogoro_collector.adapters.schema import (
     JobSchemaValidator,
@@ -48,7 +48,7 @@ def test_model_schema_covers_extraction_and_translation_only():
 
 def test_validator_reports_where_a_job_is_wrong():
     validator = JobSchemaValidator(JOB_SCHEMA)
-    errors = validator.errors({"schema_version": 7})
+    errors = validator.errors({"schema_version": 8})
     assert any("job_id" in error for error in errors)
 
 
@@ -77,3 +77,17 @@ def test_a_job_without_translation_is_valid_and_asks_the_model_for_values_only()
     validator = JobSchemaValidator(JOB_SCHEMA)
     assert not any("translation" in error for error in validator.errors({"translation": None}))
     assert any("translation" in error for error in validator.errors({"translation": {}}))
+
+
+def test_the_fields_a_backfill_asks_for_come_with_their_criteria_only():
+    from konogoro_collector.core.backfill import ADDED_FIELDS, ADDED_SECTIONS
+
+    schema = model_output_schema(JOB_SCHEMA, fields=ADDED_FIELDS)
+    extracted = schema["properties"]["extracted"]
+    assert set(schema["properties"]) == {"extracted"}
+    assert set(extracted["properties"]) == set(extracted["required"]) == set(ADDED_FIELDS)
+    assert "onsite" in extracted["properties"]["engagement"]["enum"]
+
+    criteria = read_subsections(REPO / "docs" / "schema.md", ADDED_SECTIONS)
+    assert "### 사업 형태" in criteria and "客先常駐" in criteria
+    assert "### 직군" not in criteria and "## 번역 규칙" not in criteria

@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 7
+      "const": 8
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -150,6 +150,8 @@
         "location",
         "remote",
         "employment_type",
+        "engagement",
+        "engagement_source_text",
         "benefits",
         "new_benefits",
         "posted_at",
@@ -313,6 +315,14 @@
         "employment_type": {
           "description": "Only fulltime is counted in reports.",
           "enum": ["fulltime", "contract", "outsourcing", "other"]
+        },
+        "engagement": {
+          "description": "Whose work the position does: in_house is the company's own service or product, contracted is building a client's system at the company itself, onsite is working at a client's site (SES, dispatch). The employee's own contract goes in employment_type.",
+          "enum": ["in_house", "contracted", "onsite", "unknown"]
+        },
+        "engagement_source_text": {
+          "description": "Sentences the engagement judgment is based on.",
+          "$ref": "#/$defs/sourceText"
         },
         "benefits": {
           "description": "Tags from the benefits dictionary. Near-universal items such as social insurance are not tagged.",

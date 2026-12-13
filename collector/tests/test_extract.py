@@ -149,7 +149,7 @@ def test_records_what_changed_with_the_text_and_only_then():
 
     same_text = build_job(raw(sha="b" * 64), output(salary_max=700), "earlier")
     assert rerun(same_text, force=True)[0] == []
-    assert rerun(earlier | {"schema_version": 6})[0] == []
+    assert rerun(earlier | {"schema_version": 7})[0] == []
 
 
 def test_a_failed_extraction_does_not_stop_the_rest():

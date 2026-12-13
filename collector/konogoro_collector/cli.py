@@ -2,11 +2,12 @@
 
     uv run python -m konogoro_collector.cli collect --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli backfill --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli tidy --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli review --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli publish --data-dir ../../konogoro-data
 
-collect needs no credentials. extract runs through the local Claude Code CLI.
+collect needs no credentials. extract and backfill run through the local Claude Code CLI.
 """
 
 import argparse
@@ -122,6 +123,34 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     return failures
 
 
+def run_backfill(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from .adapters.claude_code import ClaudeCodeExtractor
+    from .adapters.definition import read_subsections
+    from .adapters.schema import JobSchemaValidator, load_job_schema, model_output_schema
+    from .core.backfill import ADDED_FIELDS, ADDED_SECTIONS, backfill_jobs
+    from .core.prompt import build_fields_prompt
+
+    raws = sorted(read_raws(args), key=lambda raw: raw.posted_at or raw.first_seen_at, reverse=True)
+    job_schema = load_job_schema(JOB_SCHEMA_PATH)
+    fields_schema = model_output_schema(job_schema, fields=ADDED_FIELDS)
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        return backfill_jobs(
+            raws,
+            ClaudeCodeExtractor(
+                build_fields_prompt(read_subsections(DEFINITION_PATH, ADDED_SECTIONS)),
+                fields_schema,
+                fields_schema,
+                model=args.model,
+            ),
+            FileJobStore(args.data_dir),
+            JobSchemaValidator(job_schema),
+            limit=args.limit,
+            ask_all=pool.map,
+        )
+
+
 def run_tidy(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.aliases import read_aliases
     from .core.tidy import tidy_jobs
@@ -193,6 +222,17 @@ def main() -> int:
     extract.add_argument("--model", default="opus", help="Claude Code model to use (default: opus)")
     extract.add_argument("--force", action="store_true", help="redo postings already extracted")
     extract.set_defaults(run=run_extract)
+
+    backfill = commands.add_parser(
+        "backfill",
+        parents=[common],
+        help="fill in the fields the current schema added, in jobs of the previous one",
+    )
+    backfill.add_argument("--source", help="read only this source (default: every source)")
+    backfill.add_argument("--limit", type=int, help="fill in at most this many jobs")
+    backfill.add_argument("--model", default="sonnet", help="Claude Code model to use (default: sonnet)")
+    backfill.add_argument("--workers", type=int, default=4, help="postings asked about at a time (default: 4)")
+    backfill.set_defaults(run=run_backfill)
 
     review = commands.add_parser(
         "review", parents=[common], help="write a page comparing raw text and extraction"

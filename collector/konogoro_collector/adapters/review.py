@@ -21,7 +21,7 @@ GROUPS = [
     ("지원 조건", ["overseas_application", "overseas_source_text", "visa_support", "visa_source_text"]),
     ("기술 전형", ["coding_test", "tech_assignment", "tech_screening_source_text", "aptitude_test", "aptitude_source_text"]),
     ("급여", ["salary_min", "salary_max", "salary_monthly_min", "salary_monthly_max"]),
-    ("근무", ["hiring_entity", "location", "remote", "employment_type", "benefits", "new_benefits"]),
+    ("근무", ["hiring_entity", "location", "remote", "employment_type", "engagement", "engagement_source_text", "benefits", "new_benefits"]),
     ("날짜", ["posted_at", "closes_at"]),
 ]
 
