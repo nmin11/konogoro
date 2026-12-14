@@ -43,6 +43,7 @@ const LIST_ITEM_FIELDS = [
   "location",
   "remote",
   "employment_type",
+  "engagement",
   "posted_at",
   "closes_at",
   "reopened_at",

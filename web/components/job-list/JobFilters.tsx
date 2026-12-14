@@ -100,6 +100,11 @@ export function JobFilters({
           checked={query.remote}
           onChange={(remote) => onChange({ ...query, remote })}
         />
+        <Check
+          label="자사 서비스만"
+          checked={query.inHouse}
+          onChange={(inHouse) => onChange({ ...query, inHouse })}
+        />
       </Group>
 
       <Group legend="필수 언어 (공고 수 · 전체 중 비율)">
@@ -121,7 +126,13 @@ export function JobFilters({
         <button
           type="button"
           onClick={() =>
-            onChange({ ...query, roles: [], languages: [], remote: false })
+            onChange({
+              ...query,
+              roles: [],
+              languages: [],
+              remote: false,
+              inHouse: false,
+            })
           }
           className="self-start rounded-full border border-control px-4 py-2.5 text-sm font-medium"
         >

@@ -1,5 +1,5 @@
 import type { JobSummary, WeeklyReport } from "@/lib/types";
-import { pickJobs, roleBreakdown } from "@/lib/report";
+import { engagementBreakdown, pickJobs, roleBreakdown } from "@/lib/report";
 import { NewJobsTable } from "./NewJobsTable";
 import { NotableChanges } from "./NotableChanges";
 import { PastIssues } from "./PastIssues";
@@ -24,6 +24,7 @@ export function WeeklyReportView({
         <WeeklyNumbers
           newCount={newJobs.length}
           newByRole={roleBreakdown(newJobs)}
+          newByEngagement={engagementBreakdown(newJobs)}
           closedCount={report.closed_job_ids.length}
           notable={<NotableChanges changes={report.notable} />}
         />

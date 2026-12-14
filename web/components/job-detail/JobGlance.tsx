@@ -12,6 +12,7 @@ import {
 } from "@/lib/labels";
 import {
   formatAmountRange,
+  formatEngagement,
   formatDate,
   formatLocation,
   formatRemote,
@@ -96,6 +97,7 @@ function factsOf({ extracted: x, company, language }: JobDetail): Fact[] {
     },
     { label: "근무", value: work.length > 0 ? work.join(" · ") : null },
     { label: "고용 형태", value: EMPLOYMENT_LABEL[x.employment_type] },
+    { label: "사업 형태", value: formatEngagement(x) },
     {
       label: "코딩 테스트",
       value: known(x.coding_test) && SCREENING_LABEL[x.coding_test],

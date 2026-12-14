@@ -3,6 +3,7 @@ import type { JobSummary } from "@/lib/types";
 import { EmploymentPill } from "@/components/shared/EmploymentPill";
 import { Pill } from "@/components/shared/Pill";
 import {
+  formatEngagement,
   formatLocation,
   formatMonthDay,
   formatPay,
@@ -20,9 +21,12 @@ const MONO_CLASS = "font-mono text-[13px]";
 
 function Row({ job }: { job: JobSummary }) {
   const japanese = japaneseLevelText(job);
-  const meta = [job.company, job.company_category, formatLocation(job)].filter(
-    Boolean,
-  );
+  const meta = [
+    job.company,
+    job.company_category,
+    formatEngagement(job),
+    formatLocation(job),
+  ].filter(Boolean);
   const since = newSince(job);
   return (
     <tr>

@@ -1,5 +1,5 @@
-import { ROLE_LABEL } from "./labels";
-import type { JobSummary, NotableChange, Role, WeeklyReport } from "./types";
+import { ENGAGEMENT_LABEL, ROLE_LABEL } from "./labels";
+import type { Engagement, JobSummary, NotableChange, Role, WeeklyReport } from "./types";
 
 export const SITE_URL = "https://konogoro.com";
 
@@ -30,6 +30,20 @@ export function roleBreakdown(
     }))
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count);
+}
+
+/** Postings by whose work they do, in a fixed order; "미상" gathers the ones that do not say. */
+export function engagementBreakdown(
+  jobs: Pick<JobSummary, "engagement">[],
+): { label: string; count: number }[] {
+  const order: Engagement[] = ["in_house", "contracted", "onsite", "unknown"];
+  return order
+    .map((engagement) => ({
+      label: engagement === "unknown" ? "미상" : ENGAGEMENT_LABEL[engagement],
+      count: jobs.filter((job) => (job.engagement ?? "unknown") === engagement)
+        .length,
+    }))
+    .filter(({ count }) => count > 0);
 }
 
 export function notableText(change: NotableChange): string {

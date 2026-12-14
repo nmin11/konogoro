@@ -1,4 +1,4 @@
-// Shapes of the published JSON (konogoro-data/published), schema version 6.
+// Shapes of the published JSON (konogoro-data/published), schema version 8.
 // Field meanings and allowed values: docs/schema.md.
 
 export type Unknown = "unknown";
@@ -37,6 +37,7 @@ export type YesNo = "yes" | "no";
 export type YesNoUnknown = YesNo | Unknown;
 export type VisaSupport = "yes" | "conditional" | "no" | Unknown;
 export type Remote = "none" | "partial" | "full" | Unknown;
+export type Engagement = "in_house" | "contracted" | "onsite" | Unknown;
 export type EmploymentType = "fulltime" | "contract" | "outsourcing" | "other";
 export type Screening = "yes" | "conditional" | "not_listed" | "no" | Unknown;
 export type Benefit =
@@ -89,6 +90,7 @@ export interface JobFacts {
   location: string[];
   remote: Remote;
   employment_type: EmploymentType;
+  engagement?: Engagement;
   benefits: Benefit[];
   posted_at: string;
   closes_at: string;
@@ -146,6 +148,7 @@ export interface Extracted extends JobFacts {
   visa_source_text: string[];
   tech_screening_source_text: string[];
   aptitude_source_text: string[];
+  engagement_source_text?: string[];
   new_benefits: string[];
   new_requirements: string[];
 }

@@ -1,5 +1,10 @@
 import type { Company, JobFacts, PostingLanguage, Unknown } from "./types";
-import { JAPANESE_LABEL, REMOTE_LABEL, locationLabel } from "./labels";
+import {
+  ENGAGEMENT_LABEL,
+  JAPANESE_LABEL,
+  REMOTE_LABEL,
+  locationLabel,
+} from "./labels";
 
 export function formatDate(isoDate: string): string {
   return isoDate.slice(0, 10).replaceAll("-", ".");
@@ -81,6 +86,12 @@ export function formatRemote(
 ): string | null {
   if (job.remote !== "unknown") return REMOTE_LABEL[job.remote];
   return company?.remote ? `${REMOTE_LABEL[company.remote]} (회사 기준)` : null;
+}
+
+/** Whose work the position does, or null when the posting does not say. */
+export function formatEngagement(job: Pick<JobFacts, "engagement">): string | null {
+  const engagement = job.engagement ?? "unknown";
+  return engagement === "unknown" ? null : ENGAGEMENT_LABEL[engagement];
 }
 
 /**

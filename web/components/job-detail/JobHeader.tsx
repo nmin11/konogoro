@@ -2,7 +2,12 @@ import Link from "next/link";
 import type { JobDetail } from "@/lib/types";
 import type { RecentChange } from "@/lib/listing";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
-import { formatLocation, formatRemote, splitTitle } from "@/lib/format";
+import {
+  formatEngagement,
+  formatLocation,
+  formatRemote,
+  splitTitle,
+} from "@/lib/format";
 
 export function JobHeader({
   job,
@@ -21,6 +26,7 @@ export function JobHeader({
   const meta = [
     company.name,
     company.category,
+    formatEngagement(extracted),
     formatLocation(extracted),
     formatRemote(extracted, company),
   ].filter(Boolean);

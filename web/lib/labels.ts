@@ -1,6 +1,7 @@
 import type {
   Benefit,
   EmploymentType,
+  Engagement,
   EnglishLevel,
   JapaneseLevel,
   Level,
@@ -85,6 +86,13 @@ export const EMPLOYMENT_LABEL: Record<EmploymentType, string> = {
   contract: "계약직",
   outsourcing: "업무 위탁",
   other: "기타",
+};
+
+export const ENGAGEMENT_LABEL: Record<Engagement, string> = {
+  in_house: "자사 서비스",
+  contracted: "수탁 개발",
+  onsite: "고객사 상주",
+  unknown: NOT_STATED,
 };
 
 export const OVERSEAS_LABEL: Record<YesNoUnknown, string> = {

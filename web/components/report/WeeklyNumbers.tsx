@@ -17,6 +17,20 @@ function Cell({
   );
 }
 
+type Breakdown = { label: string; count: number }[];
+
+function BreakdownList({ items }: { items: Breakdown }) {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
+      {items.map(({ label, count }) => (
+        <li key={label} className="whitespace-nowrap">
+          {label} <span className="font-mono text-[13px]">{count}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Figure({ count }: { count: number }) {
   return (
     <div className="text-4xl leading-[1.2] font-bold tracking-[-0.02em]">
@@ -29,11 +43,13 @@ function Figure({ count }: { count: number }) {
 export function WeeklyNumbers({
   newCount,
   newByRole,
+  newByEngagement,
   closedCount,
   notable,
 }: {
   newCount: number;
-  newByRole: { label: string; count: number }[];
+  newByRole: Breakdown;
+  newByEngagement: Breakdown;
   closedCount: number;
   notable: ReactNode;
 }) {
@@ -41,13 +57,13 @@ export function WeeklyNumbers({
     <div className="flex flex-wrap border-t-2 border-ink">
       <Cell label="새로 올라온 공고" className="py-6 pr-6">
         <Figure count={newCount} />
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
-          {newByRole.map(({ label, count }) => (
-            <li key={label} className="whitespace-nowrap">
-              {label} <span className="font-mono text-[13px]">{count}</span>
-            </li>
-          ))}
-        </ul>
+        <BreakdownList items={newByRole} />
+        {newByEngagement.length > 0 && (
+          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-4">
+            <div className="font-mono text-xs text-muted">사업 형태</div>
+            <BreakdownList items={newByEngagement} />
+          </div>
+        )}
       </Cell>
       <Cell label="마감된 공고" className="border-l border-line p-6">
         <Figure count={closedCount} />

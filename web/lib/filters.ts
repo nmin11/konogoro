@@ -54,6 +54,7 @@ export interface ListQuery {
   roles: RoleFilter[];
   languages: string[];
   remote: boolean;
+  inHouse: boolean;
   sort: SortKey;
   page: number;
 }
@@ -62,12 +63,18 @@ export const DEFAULT_QUERY: ListQuery = {
   roles: [],
   languages: [],
   remote: false,
+  inHouse: false,
   sort: "posted",
   page: 1,
 };
 
 export function isFiltered(query: ListQuery): boolean {
-  return query.roles.length > 0 || query.languages.length > 0 || query.remote;
+  return (
+    query.roles.length > 0 ||
+    query.languages.length > 0 ||
+    query.remote ||
+    query.inHouse
+  );
 }
 
 /** Unknown names and values in the address are dropped, not errors. */
@@ -80,6 +87,7 @@ export function parseQuery(search: string): ListQuery {
     roles: among("role", ROLE_FILTER_KEYS),
     languages: among("lang", LANGUAGES),
     remote: params.get("remote") === "1",
+    inHouse: params.get("inhouse") === "1",
     sort: among("sort", SORTS)[0] ?? "posted",
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
@@ -91,6 +99,7 @@ export function toSearch(query: ListQuery): string {
   for (const role of query.roles) params.append("role", role);
   for (const language of query.languages) params.append("lang", language);
   if (query.remote) params.set("remote", "1");
+  if (query.inHouse) params.set("inhouse", "1");
   if (query.sort !== "posted") params.set("sort", query.sort);
   if (query.page > 1) params.set("page", String(query.page));
   const search = params.toString();
@@ -118,6 +127,7 @@ export function matches(job: JobListItem, query: ListQuery): boolean {
   if (query.remote && job.remote !== "partial" && job.remote !== "full") {
     return false;
   }
+  if (query.inHouse && job.engagement !== "in_house") return false;
   if (query.languages.length > 0) {
     const stack = requiredStack(job);
     if (!query.languages.some((language) => stack.has(language))) return false;

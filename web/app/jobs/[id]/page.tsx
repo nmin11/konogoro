@@ -11,7 +11,12 @@ import { SourceQuote } from "@/components/job-detail/SourceQuote";
 import { StackChips } from "@/components/job-detail/StackChips";
 import { TranslationNotice } from "@/components/job-detail/TranslationNotice";
 import { getJob, listJobs } from "@/lib/data";
-import { formatDate, quotesFor, splitTitle } from "@/lib/format";
+import {
+  formatDate,
+  formatEngagement,
+  quotesFor,
+  splitTitle,
+} from "@/lib/format";
 import { isNewPosting, lastCollectedAt, recentChanges } from "@/lib/listing";
 
 type Props = { params: Promise<{ id: string }> };
@@ -52,6 +57,8 @@ export default async function JobDetailPage({ params }: Props) {
       sentences: extracted.english_source_text,
     },
   ];
+  const engagement = formatEngagement(extracted);
+  const engagementQuotes = engagement ? (extracted.engagement_source_text ?? []) : [];
   const jobs = await listJobs();
   const lastCollected = lastCollectedAt(jobs);
   const isNew = isNewPosting(
@@ -111,6 +118,15 @@ export default async function JobDetailPage({ params }: Props) {
                 />
               </DetailSection>
             )}
+
+          {engagementQuotes.length > 0 && (
+            <DetailSection title="사업 형태">
+              <SourceQuote
+                label={`${engagement}의 원문 표현`}
+                sentences={engagementQuotes}
+              />
+            </DetailSection>
+          )}
 
           {translation.process_ko && (
             <DetailSection title="전형 절차">

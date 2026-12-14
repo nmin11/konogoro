@@ -4,6 +4,7 @@ import { EmploymentPill } from "@/components/shared/EmploymentPill";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import {
   formatDate,
+  formatEngagement,
   formatLocation,
   formatPay,
   formatRemote,
@@ -28,6 +29,7 @@ export function JobRow({
   const meta = [
     job.company,
     job.company_category,
+    formatEngagement(job),
     formatLocation(job),
     formatRemote(job),
   ].filter(Boolean);
