@@ -11,7 +11,10 @@ from datetime import date, timedelta
 from typing import Any
 
 # This many postings from one company in one week are worth a line.
+# A company on the company list is one readers know, so fewer are enough;
+# an employer known only from a job board needs many more.
 POSTED_TOGETHER = 3
+POSTED_TOGETHER_UNLISTED = 10
 
 WEEK = timedelta(days=7)
 
@@ -40,6 +43,7 @@ def weekly_report(index: Iterable[Mapping[str, Any]], start: date) -> dict[str, 
     new = [s for s in index if first <= (new_on(s) or "") <= last]
     closed = [s for s in index if first <= (s["closed_at"] or "") <= last]
     together = Counter(s["company"] for s in new)
+    listed = {s["company"] for s in new if s["company_category"]}
     return {
         "start": first,
         "end": last,
@@ -51,7 +55,7 @@ def weekly_report(index: Iterable[Mapping[str, Any]], start: date) -> dict[str, 
         "notable": [
             {"kind": "posted_together", "company": company, "count": count}
             for company, count in sorted(together.items(), key=lambda item: (-item[1], item[0]))
-            if count >= POSTED_TOGETHER
+            if count >= (POSTED_TOGETHER if company in listed else POSTED_TOGETHER_UNLISTED)
         ],
     }
 

@@ -7,6 +7,7 @@ def summary(job_id, company="Acme", posted_at="unknown", first_seen_at="2026-11-
     return {
         "job_id": job_id,
         "company": company,
+        "company_category": "게임",
         "posted_at": posted_at,
         "first_seen_at": first_seen_at,
         "baseline": False,
@@ -62,3 +63,15 @@ def test_notes_a_company_that_posts_several_at_once():
     (report,) = weekly_reports(index, today=date(2026, 12, 9))
 
     assert report["notable"] == [{"kind": "posted_together", "company": "Acme", "count": 3}]
+
+
+def test_an_employer_off_the_company_list_needs_ten_postings_to_be_noted():
+    def board(company, count):
+        return [
+            summary(f"{company}-{n}", company=company, company_category="", posted_at="2026-12-02")
+            for n in range(count)
+        ]
+
+    (report,) = weekly_reports([*board("Nine", 9), *board("Ten", 10)], today=date(2026, 12, 9))
+
+    assert report["notable"] == [{"kind": "posted_together", "company": "Ten", "count": 10}]
