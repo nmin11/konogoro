@@ -14,10 +14,9 @@ import {
 } from "@/lib/format";
 import { newSince } from "@/lib/listing";
 
-const STACK_LIMIT = 3;
-
-const HEAD_CLASS = "border-b border-line px-3 py-2.5 font-normal";
-const CELL_CLASS = "border-b border-line px-3 py-3.5";
+const HEAD_CLASS = "border-b border-line px-2 py-2.5 font-normal";
+const CELL_CLASS = "border-b border-line px-2 py-3.5";
+const SHORT_CLASS = "whitespace-nowrap";
 const MONO_CLASS = "font-mono text-[13px]";
 
 function Row({ job }: { job: JobSummary }) {
@@ -45,16 +44,13 @@ function Row({ job }: { job: JobSummary }) {
         </div>
         <div className="text-[13px] text-muted">{meta.join(" · ")}</div>
       </td>
-      <td className={`${CELL_CLASS} ${MONO_CLASS}`}>
-        {job.stack_required.slice(0, STACK_LIMIT).join(" · ") || "—"}
-      </td>
-      <td className={CELL_CLASS}>
+      <td className={`${CELL_CLASS} ${SHORT_CLASS}`}>
         {japanese ?? unstatedJapaneseText(job.language)}
       </td>
-      <td className={`${CELL_CLASS} ${MONO_CLASS}`}>
+      <td className={`${CELL_CLASS} ${MONO_CLASS} ${SHORT_CLASS}`}>
         {formatPay(job) ?? "비공개"}
       </td>
-      <td className={`${CELL_CLASS} ${MONO_CLASS} pr-0 text-muted`}>
+      <td className={`${CELL_CLASS} ${MONO_CLASS} ${SHORT_CLASS} pr-0 text-muted`}>
         {since ? formatMonthDay(since) : "—"}
       </td>
     </tr>
@@ -83,22 +79,19 @@ export function NewJobsTable({ jobs }: { jobs: JobSummary[] }) {
         </p>
       ) : (
         <div className="overflow-x-auto border-t border-rule">
-          <table className="w-full min-w-190 border-collapse">
+          <table className="w-full min-w-150 border-collapse">
             <thead>
               <tr className="text-left font-mono text-xs text-muted">
                 <th scope="col" className={`${HEAD_CLASS} pl-0`}>
                   기업 · 포지션
                 </th>
-                <th scope="col" className={HEAD_CLASS}>
-                  필수 스택
-                </th>
-                <th scope="col" className={HEAD_CLASS}>
+                <th scope="col" className={`${HEAD_CLASS} ${SHORT_CLASS}`}>
                   일본어
                 </th>
-                <th scope="col" className={HEAD_CLASS}>
+                <th scope="col" className={`${HEAD_CLASS} ${SHORT_CLASS}`}>
                   연봉
                 </th>
-                <th scope="col" className={`${HEAD_CLASS} pr-0`}>
+                <th scope="col" className={`${HEAD_CLASS} ${SHORT_CLASS} pr-0`}>
                   게시
                 </th>
               </tr>

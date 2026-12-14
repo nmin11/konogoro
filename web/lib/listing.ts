@@ -51,12 +51,22 @@ const LIST_ITEM_FIELDS = [
   "japanese_changed_at",
 ] as const satisfies readonly (keyof JobSummary)[];
 
-export type JobListItem = Pick<JobSummary, (typeof LIST_ITEM_FIELDS)[number]>;
+export type JobListItem = Pick<JobSummary, (typeof LIST_ITEM_FIELDS)[number]> & {
+  headline_stack: string[];
+};
 
-export function toListItem(job: JobSummary): JobListItem {
-  return Object.fromEntries(
-    LIST_ITEM_FIELDS.map((field) => [field, job[field]]),
-  ) as JobListItem;
+const HEADLINE_LIMIT = 5;
+
+/** headline holds the technologies worth naming on a row. */
+export function toListItem(job: JobSummary, headline: Set<string>): JobListItem {
+  return {
+    ...(Object.fromEntries(
+      LIST_ITEM_FIELDS.map((field) => [field, job[field]]),
+    ) as Pick<JobSummary, (typeof LIST_ITEM_FIELDS)[number]>),
+    headline_stack: job.stack_required
+      .filter((name) => headline.has(name))
+      .slice(0, HEADLINE_LIMIT),
+  };
 }
 
 /** The day of the latest collection run that found a posting. */

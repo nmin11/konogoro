@@ -10,6 +10,27 @@ const DATA_DIR =
   process.env.KONOGORO_DATA_DIR ??
   path.resolve(process.cwd(), "../../konogoro-data");
 
+// The stack dictionary lives in this repository, next to web/.
+const STACK_DICTIONARY = path.resolve(process.cwd(), "../docs/stack.csv");
+
+/** The families worth a place on a list row: they say what the work is written in. */
+const HEADLINE_FAMILIES = ["language", "framework"];
+
+/**
+ * The technologies a list row names, as the extraction spells them.
+ * The rest (Scrum, SQL, AWS) fill the row without telling postings apart.
+ */
+export const listHeadlineStack = cache(async (): Promise<Set<string>> => {
+  const rows = (await readFile(STACK_DICTIONARY, "utf8")).trim().split("\n").slice(1);
+  const names = new Set<string>();
+  for (const row of rows) {
+    // family,name,same_as: no field holds a comma or a quote.
+    const [family, name, sameAs] = row.trim().split(",");
+    if (HEADLINE_FAMILIES.includes(family)) names.add(sameAs || name);
+  }
+  return names;
+});
+
 async function readPublished<T>(relativePath: string): Promise<T> {
   const file = path.join(DATA_DIR, "published", relativePath);
   try {

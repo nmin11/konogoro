@@ -65,7 +65,7 @@ export function japaneseLevelText(
  */
 export function unstatedJapaneseText(language: PostingLanguage): string {
   return language === "ja"
-    ? "일본어 공고 · 수준 미기재"
+    ? "일본어 수준 미기재"
     : "영어 공고 · 일본어 요건 미기재";
 }
 

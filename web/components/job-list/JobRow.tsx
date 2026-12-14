@@ -14,8 +14,6 @@ import {
   unstatedJapaneseText,
 } from "@/lib/format";
 
-const STACK_LIMIT = 5;
-
 /** One posting in the list. The whole row opens the posting. */
 export function JobRow({
   job,
@@ -53,9 +51,9 @@ export function JobRow({
           <EmploymentPill type={job.employment_type} />
         </div>
         <div className="text-[13px] text-muted">{meta.join(" · ")}</div>
-        {job.stack_required.length > 0 && (
+        {job.headline_stack.length > 0 && (
           <div className="font-mono text-[13px]">
-            {job.stack_required.slice(0, STACK_LIMIT).join(" · ")}
+            {job.headline_stack.join(" · ")}
           </div>
         )}
       </div>
