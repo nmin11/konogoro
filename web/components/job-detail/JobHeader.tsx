@@ -3,6 +3,7 @@ import type { JobDetail } from "@/lib/types";
 import type { RecentChange } from "@/lib/listing";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import {
+  companyName,
   formatEngagement,
   formatLocation,
   formatRemote,
@@ -24,7 +25,7 @@ export function JobHeader({
     title_ja: extracted.title_ja,
   });
   const meta = [
-    company.name,
+    companyName(company.name),
     company.category,
     formatEngagement(extracted),
     formatLocation(extracted),

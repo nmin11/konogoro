@@ -1,3 +1,4 @@
+import { companyName } from "./format";
 import { ENGAGEMENT_LABEL, ROLE_LABEL } from "./labels";
 import type { Engagement, JobSummary, NotableChange, Role, WeeklyReport } from "./types";
 
@@ -47,7 +48,7 @@ export function engagementBreakdown(
 }
 
 export function notableText(change: NotableChange): string {
-  return `${change.company} 공고 ${change.count}건 동시 게시`;
+  return `${companyName(change.company)} 공고 ${change.count}건 동시 게시`;
 }
 
 /** One line for the feed and the page description. */

@@ -3,6 +3,7 @@ import type { JobSummary } from "@/lib/types";
 import { EmploymentPill } from "@/components/shared/EmploymentPill";
 import { Pill } from "@/components/shared/Pill";
 import {
+  companyName,
   formatEngagement,
   formatLocation,
   formatMonthDay,
@@ -22,7 +23,7 @@ const MONO_CLASS = "font-mono text-[13px]";
 function Row({ job }: { job: JobSummary }) {
   const japanese = japaneseLevelText(job);
   const meta = [
-    job.company,
+    companyName(job.company),
     job.company_category,
     formatEngagement(job),
     formatLocation(job),

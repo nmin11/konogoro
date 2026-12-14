@@ -12,6 +12,7 @@ import { StackChips } from "@/components/job-detail/StackChips";
 import { TranslationNotice } from "@/components/job-detail/TranslationNotice";
 import { getJob, listJobs } from "@/lib/data";
 import {
+  companyName,
   formatDate,
   formatEngagement,
   quotesFor,
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title_ja: job.extracted.title_ja,
   });
   return {
-    title: `${title.ko} (${job.company.name})`,
+    title: `${title.ko} (${companyName(job.company.name)})`,
     description: job.translation.summary_ko?.text,
   };
 }

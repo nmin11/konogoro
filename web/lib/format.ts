@@ -69,6 +69,11 @@ export function unstatedJapaneseText(language: PostingLanguage): string {
     : "영어 공고 · 일본어 요건 미기재";
 }
 
+/** A company's name without 株式会社, which most carry and none is told apart by. */
+export function companyName(name: string): string {
+  return name.replace(/\s*(株式会社|\(株\)|（株）|㈱)\s*/g, " ").trim() || name;
+}
+
 export function formatLocation(job: Pick<JobFacts, "location">): string | null {
   return job.location.length > 0
     ? job.location.map(locationLabel).join(", ")

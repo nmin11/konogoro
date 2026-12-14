@@ -3,6 +3,7 @@ import type { JobListItem, RecentChange } from "@/lib/listing";
 import { EmploymentPill } from "@/components/shared/EmploymentPill";
 import { JobStatusPills } from "@/components/shared/JobStatusPills";
 import {
+  companyName,
   formatDate,
   formatEngagement,
   formatLocation,
@@ -27,7 +28,7 @@ export function JobRow({
 }) {
   const japanese = japaneseLevelText(job);
   const meta = [
-    job.company,
+    companyName(job.company),
     job.company_category,
     formatEngagement(job),
     formatLocation(job),
