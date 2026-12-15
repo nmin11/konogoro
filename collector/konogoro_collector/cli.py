@@ -58,6 +58,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .sources.green import GreenSource
     from .sources.greenhouse import GreenhouseSource
     from .sources.hrmos import HrmosSource
+    from .sources.japandev import JapanDevSource
     from .sources.lever import LeverSource
 
     targets = load_targets(TARGETS_PATH)
@@ -69,7 +70,8 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     client = PoliteClient()
     try:
         sources = {
-            source.name: source(client) for source in (GreenSource, GreenhouseSource, HrmosSource, LeverSource)
+            source.name: source(client)
+            for source in (GreenSource, GreenhouseSource, HrmosSource, JapanDevSource, LeverSource)
         }
         if unknown := sorted({target.source for target in targets} - sources.keys()):
             parser.error(f"targets.toml names sources without a collector: {unknown}")

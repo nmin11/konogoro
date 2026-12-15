@@ -33,6 +33,9 @@ def collect(
 
     A job board lists postings it cannot filter without opening each one.
     Those found to be outside the scope are remembered and not opened again.
+    They do not count as listed either:
+    a board that keeps a closed posting on its list says so only on the posting's page,
+    and that is how a collected posting is found closed.
 
     A target with refresh_every_days has each collected posting fetched again only that often,
     for a board too large to read every day. Its list is still read daily,
@@ -105,7 +108,7 @@ def collect(
                 report(f"{company}: empty list while postings are open; not counted as missing")
                 failures += 1
                 continue
-            if closed := store.record_listing(source_name, company, ids):
+            if closed := store.record_listing(source_name, company, ids.difference(store.left_out(source_name))):
                 report(f"{company}: closed {len(closed)}: {', '.join(sorted(closed))}")
 
         if thin:
