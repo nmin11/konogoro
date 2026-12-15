@@ -66,3 +66,15 @@ def test_retries_then_reports_a_server_error():
     with pytest.raises(FetchError):
         client.get("https://example.com/a")
     assert 5 in sleeps and 15 in sleeps
+
+
+def test_unpacks_a_sitemap_served_as_a_gzip_file():
+    import gzip
+
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(403)
+        return httpx.Response(200, content=gzip.compress("<urlset>求人</urlset>".encode()))
+
+    client, _ = make_client(handler)
+    assert client.get("https://example.com/sitemap.xml.gz") == "<urlset>求人</urlset>"

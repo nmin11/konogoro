@@ -7,6 +7,6 @@ The reasons for each board are in docs/sources.md.
 """
 
 # Job boards: their postings name the employer, which need not be in docs/companies.csv.
-BOARDS: frozenset[str] = frozenset({"green", "japandev"})
+BOARDS: frozenset[str] = frozenset({"forkwell", "green", "japandev"})
 
 FACTS_ONLY: frozenset[str] = frozenset({"green"})

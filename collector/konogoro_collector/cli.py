@@ -55,6 +55,7 @@ def read_raws(args: argparse.Namespace) -> list:
 def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.http import PoliteClient
     from .core.collect import collect
+    from .sources.forkwell import ForkwellSource
     from .sources.green import GreenSource
     from .sources.greenhouse import GreenhouseSource
     from .sources.hrmos import HrmosSource
@@ -71,7 +72,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     try:
         sources = {
             source.name: source(client)
-            for source in (GreenSource, GreenhouseSource, HrmosSource, JapanDevSource, LeverSource)
+            for source in (ForkwellSource, GreenSource, GreenhouseSource, HrmosSource, JapanDevSource, LeverSource)
         }
         if unknown := sorted({target.source for target in targets} - sources.keys()):
             parser.error(f"targets.toml names sources without a collector: {unknown}")

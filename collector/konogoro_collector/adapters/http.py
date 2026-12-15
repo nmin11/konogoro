@@ -5,6 +5,7 @@
 - identifies itself with the service name and a contact
 """
 
+import gzip
 import time
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
@@ -20,6 +21,7 @@ USER_AGENT = f"{ROBOTS_TOKEN}/0.1 (+https://konogoro.com)"
 MIN_INTERVAL_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (5, 15)
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+GZIP_MAGIC = b"\x1f\x8b"
 
 
 class DisallowedError(SourceError):
@@ -62,6 +64,11 @@ class PoliteClient:
             response.raise_for_status()
         except httpx.HTTPError as error:
             raise FetchError(f"{url}: {error}") from error
+        if response.content[:2] == GZIP_MAGIC:
+            try:
+                return gzip.decompress(response.content).decode("utf-8")
+            except (OSError, EOFError, UnicodeDecodeError) as error:
+                raise FetchError(f"{url}: {error}") from error
         return response.text
 
     def _robots_for(self, url: str) -> RobotFileParser:

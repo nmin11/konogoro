@@ -191,3 +191,8 @@ refresh_every_days = 7 # about 2,700 postings; the sitemap is still read daily
 [[japandev]]
 company = "Japan Dev"
 since = "2026-01-01" # about 260 open postings
+
+[[forkwell]]
+company = "Forkwell"
+since = "2026-07-01"
+min_id = 35900 # ids below this were first put up before July 2026
