@@ -91,3 +91,12 @@ def test_the_fields_a_backfill_asks_for_come_with_their_criteria_only():
     criteria = read_subsections(REPO / "docs" / "schema.md", ADDED_SECTIONS)
     assert "### 사업 형태" in criteria and "客先常駐" in criteria
     assert "### 직군" not in criteria and "## 번역 규칙" not in criteria
+
+
+def test_job_schema_accepts_every_collected_source():
+    """A source missing here fails every one of its jobs only after the model was paid for."""
+    from konogoro_collector.sources import forkwell, green, greenhouse, hrmos, japandev, lever
+
+    named = JOB_SCHEMA["$defs"]["source"]["properties"]["source"]["enum"]
+    collected = {module.NAME for module in (forkwell, green, greenhouse, hrmos, japandev, lever)}
+    assert set(named) == collected
