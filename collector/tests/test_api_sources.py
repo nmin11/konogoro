@@ -226,7 +226,7 @@ def test_workable_keeps_engineering_postings_in_japan_outside_skipped_department
     refs = source.list_postings(target)
 
     assert [(ref.source_id, ref.url) for ref in refs] == [
-        ("acme-AAA111", "https://apply.workable.com/j/AAA111")
+        ("acme-aaa111", "https://apply.workable.com/j/AAA111")
     ]
     posting = source.fetch_posting(refs[0])
     assert posting.posted_at == "2026-11-12"

@@ -100,3 +100,15 @@ def test_job_schema_accepts_every_collected_source():
     named = JOB_SCHEMA["$defs"]["source"]["properties"]["source"]["enum"]
     collected = {module.NAME for module in (forkwell, green, greenhouse, herp, hrmos, japandev, lever, talentio, workable)}
     assert set(named) == collected
+
+
+def test_ids_of_the_collectors_whose_sources_use_upper_case_fit_the_schema():
+    """An id the schema rejects fails the job only after the model was paid for."""
+    import re
+
+    from konogoro_collector.sources import herp
+
+    rule = re.compile(JOB_SCHEMA["$defs"]["identifier"]["pattern"])
+    for posting_id in ("zAh5aeHreNZ5", "-4mTWEEYrSO-", "_xPR3lDOQXNh", "019eba09-0154-727b"):
+        url = f"https://herp.careers/v1/acme/{posting_id}"
+        assert rule.fullmatch(herp.source_id("acme", posting_id, url))

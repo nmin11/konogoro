@@ -9,6 +9,7 @@ Target options (targets.toml):
     title_filter  name of a TITLE_FILTERS entry; only matching titles are collected
 """
 
+import hashlib
 import json
 import re
 
@@ -28,6 +29,8 @@ from .common import (
 
 NAME = "herp"
 BASE_URL = "https://herp.careers"
+
+_SAFE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 
 
 class HerpSource:
@@ -52,13 +55,20 @@ class HerpSource:
         for posting_id, title in parse_list(self._fetcher.get(f"{BASE_URL}/v1/{slug}"), slug):
             if title_filter and not title_matches(title_filter, title):
                 continue
-            refs[posting_id] = PostingRef(
-                source_id=f"{slug}-{posting_id}", url=f"{BASE_URL}/v1/{slug}/{posting_id}"
-            )
+            url = f"{BASE_URL}/v1/{slug}/{posting_id}"
+            refs[posting_id] = PostingRef(source_id=source_id(slug, posting_id, url), url=url)
         return list(refs.values())
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
         return parse_posting(self._fetcher.get(ref.url))
+
+
+def source_id(slug: str, posting_id: str, url: str) -> str:
+    """Stable id for a posting, safe to use as a file name.
+    HERP ids mix upper and lower case, which a file system may not tell apart."""
+    if not _SAFE_ID.fullmatch(posting_id):
+        posting_id = hashlib.sha256(url.encode()).hexdigest()[:16]
+    return f"{slug}-{posting_id}"
 
 
 def parse_list(html: str, slug: str) -> list[tuple[str, str]]:

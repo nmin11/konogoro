@@ -63,7 +63,7 @@ class WorkableSource:
                 continue
             if job.get("department") in skipped:
                 continue
-            ref = PostingRef(source_id=f"{account}-{job['shortcode']}", url=job["url"])
+            ref = PostingRef(source_id=f"{account}-{job['shortcode'].lower()}", url=job["url"])
             self._postings[ref.source_id] = to_posting(job)
             refs.append(ref)
         return refs

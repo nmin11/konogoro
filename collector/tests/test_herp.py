@@ -11,6 +11,8 @@ from konogoro_collector.sources.herp import HerpSource
 
 LIST_URL = "https://herp.careers/v1/acme"
 SRE_URL = "https://herp.careers/v1/acme/aB3-dE_fGh1"
+# HERP ids mix cases, so the id is taken from a hash of the address.
+SRE_ID = "acme-4bcf50b6c5c8ef2e"
 
 
 def card(posting_id: str, title: str) -> str:
@@ -60,7 +62,7 @@ def test_keeps_the_whole_posting_of_engineering_titles():
 
     refs = source.list_postings(target)
 
-    assert [(ref.source_id, ref.url) for ref in refs] == [("acme-aB3-dE_fGh1", SRE_URL)]
+    assert [(ref.source_id, ref.url) for ref in refs] == [(SRE_ID, SRE_URL)]
     posting = source.fetch_posting(refs[0])
     assert posting.title == "【基盤】SRE / インフラエンジニア"
     assert posting.posted_at == "2026-12-01"
@@ -80,4 +82,4 @@ def test_a_page_that_is_not_a_career_page_is_a_failure_not_an_empty_list():
     with pytest.raises(SourceError):
         source.list_postings(Target("Acme", "herp", {"slug": "acme"}))
     with pytest.raises(SourceError):
-        source.fetch_posting(PostingRef(source_id="acme-aB3-dE_fGh1", url=SRE_URL))
+        source.fetch_posting(PostingRef(source_id=SRE_ID, url=SRE_URL))
