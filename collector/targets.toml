@@ -280,6 +280,32 @@ slug = "cookpad"
 list_urls = ["https://cookpad.careers/careers/engineer/"]
 title_filter = "engineering"
 
+[[talentio]]
+company = "SmartHR"
+slug = "smarthr"
+list_urls = ["https://recruit.smarthr.co.jp/career/"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "GMO Pepabo"
+slug = "pepabo"
+list_urls = ["https://recruit.pepabo.com/info/career/"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Hatena"
+slug = "hatena"
+# One page per role; these are the engineering ones.
+list_urls = [
+    "https://hatena.co.jp/recruit/career/application-engineer", 
+    "https://hatena.co.jp/recruit/career/sp-application-engineer", 
+    "https://hatena.co.jp/recruit/career/sre", 
+    "https://hatena.co.jp/recruit/career/cre", 
+    "https://hatena.co.jp/recruit/career/engineering-manager", 
+    "https://hatena.co.jp/recruit/career/information-system",
+]
+title_filter = "engineering"
+
 [[workable]]
 company = "Mercari"
 account = "mercari"

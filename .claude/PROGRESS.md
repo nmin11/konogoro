@@ -8,10 +8,10 @@
 - [ ] 출처 확대 3a: Wantedly (`facts`)
   - 부정 접근으로 12-13부터 전 서비스 정지, 웹 복구 예정(12-20 ~ 12-22) 뒤로 미룸
   - 목록 건수를 먼저 세고 시작 월을 결정
-- [ ] Workable·HERP·Talentio 추출 (번역 포함, 약 330건)
+- [ ] SmartHR·GMO Pepabo·Hatena 추출 (약 56건)
   - 첫 일일 수집이 끝난 뒤 실행
-- [ ] 출처 확대 4의 보류분: Talentio 5곳(LayerX, SmartHR, GMO Pepabo, Hatena, Sakura Internet)과 CADDi
-  - 자사 채용 사이트의 목록 구조가 기업마다 달라 따로 확인 필요
+- [ ] 출처 확대 4의 보류분: LayerX, Sakura Internet, CADDi
+  - LayerX는 목록을 스크립트로 나눠 불러옴. Sakura Internet은 본문이 자사 사이트에만 있음. CADDi는 일본 공고의 위치 미확인
 - [ ] 출처 확대 5: 대기업 본체의 채용 페이지 (jposting, e2R, axol 등)와 채용 시스템 미확인 10곳
 - [ ] W7 월간 리포트
 
@@ -50,6 +50,8 @@
 | 출처 확대 3b | 12-15 | Forkwell(2026-07 이후 게시, 362건)과 Japan Dev(2026년 게시, 264건) 수집기 (`full`). 마감 공고가 목록에 남는 출처라, 페이지에서 수집 대상이 아니라고 판정된 공고는 목록에 없는 것으로 보고 마감 처리. TokyoDev는 Cloudflare가 403으로 막아 보류. 실제 수집은 일일 작업에서 시작 |
 | Forkwell·Japan Dev 추출 | 12-16 | Forkwell 378건, Japan Dev 264건을 로컬에서 수집하고 Sonnet으로 추출. 번역에 한자·가나가 남은 62건은 Opus로 다시 추출. 스키마의 출처 목록에 두 출처가 빠져 첫 추출이 전부 버려졌고, 수집기와 스키마의 출처가 어긋나면 실패하는 테스트를 추가 |
 | 출처 확대 4 | 12-16 | Workable(2곳), HERP(10곳), Talentio(8곳) 수집기. 기간 제한 없이 엔지니어 관련 제목만 수집, 시험 수집에서 약 330건. 제목 거르기에 マネジャー 표기와 テクニカルリード 추가. Talentio 5곳과 CADDi는 보류 |
+| Workable·HERP·Talentio 추출 | 12-16 | Workable 52건, HERP 128건, Talentio 152건을 로컬에서 수집하고 Opus로 추출. Workable과 HERP의 공고 번호에 대문자가 있어 ID를 소문자 규칙에 맞춤 |
+| Talentio 보류분 | 12-16 | SmartHR, GMO Pepabo, Hatena를 자사 채용 사이트의 목록으로 수집 대상에 추가 (시험 수집 56건). 목록이 여러 장일 때 일부가 비어도 실패로 보지 않게 수정 |
 
 ## 열린 질문
 

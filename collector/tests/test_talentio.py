@@ -104,7 +104,12 @@ def test_a_company_site_is_a_list_too_and_only_its_own_postings_count():
     ]
 
 
-def test_a_page_without_postings_is_a_failure_not_an_empty_list():
+def test_one_empty_page_of_several_is_not_a_failure():
+    source = TalentioSource(Pages({SITE_URL: SITE, HOME_URL: "<html>No openings for this role</html>"}))
+    assert [ref.source_id for ref in source.list_postings(target(HOME_URL, SITE_URL))] == ["acme-501"]
+
+
+def test_pages_without_any_posting_are_a_failure_not_an_empty_list():
     """A list page that changed its shape would otherwise close every open posting of the company."""
     source = TalentioSource(Pages({SITE_URL: "<html>Renewed site</html>", SRE_URL: "<html></html>"}))
     with pytest.raises(SourceError):

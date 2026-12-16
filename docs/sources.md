@@ -34,16 +34,19 @@
 - robots.txt (12-16): 전부 허용
 - 모든 기업이 쓰는 목록이 없음
   - Talentio의 목록 페이지(`homes/<번호>`)를 두는 기업과, 자사 채용 사이트에서 공고마다 링크하는 기업으로 나뉨
-  - 수집기는 주어진 페이지(`list_urls`)에서 그 기업의 공고 주소를 찾음. 주소가 하나도 없으면 실패로 처리
+  - 수집기는 주어진 페이지(`list_urls`)에서 그 기업의 공고 주소를 찾음
+  - 여러 장 중 일부는 비어도 되지만, 전부 비면 실패로 처리
 - 목록에서 제목을 믿을 수 없어 제목 거르기는 공고 페이지를 연 뒤에 적용
   - 걸러진 공고는 기억해 두고 다시 열지 않음. 거르는 기준을 넓혀도 이미 걸러진 공고는 돌아오지 않음
 - 게시일은 JobPosting의 `datePosted`
   - JobPosting을 싣지 않는 기업이 있어(Future, Preferred Networks의 대부분) 그 공고는 게시일 없음
-- 수집 대상 8곳, 334건 중 150건
-  - Preferred Networks 48, Sansan 25, Future 23, Drecom 18, M3 15, BASE 10, Cookpad 6, Kakao Piccoma 5
-  - 자사 사이트가 목록인 곳: Sansan(`/recruit/midcareer/jobs/`), Cookpad(`/careers/engineer/`)
-- 보류 5곳: 자사 사이트의 목록을 한 장으로 읽을 수 없음
-  - LayerX(10건씩 나눠 불러옴), SmartHR·GMO Pepabo(첫 장에 일부만), Hatena·Sakura Internet(직군별 하위 페이지)
+- 수집 대상 11곳, 약 210건
+  - Preferred Networks 48, SmartHR 42, Sansan 27, Future 23, Drecom 18, M3 15, Hatena 12, BASE 10, Cookpad 6, Kakao Piccoma 5, GMO Pepabo 2
+  - 자사 사이트가 목록인 곳: Sansan(`/recruit/midcareer/jobs/`), Cookpad(`/careers/engineer/`), SmartHR(`/career/`), GMO Pepabo(`/info/career/`), Hatena(직군별 페이지 6장)
+  - Hatena는 직군 페이지가 늘면 `list_urls`에 추가해야 함
+- 보류 2곳
+  - LayerX: 자사 사이트가 114건을 10건씩 스크립트로 불러오고, 한 장으로 된 목록이나 사이트맵이 없음
+  - Sakura Internet: 공고 본문이 자사 사이트(`/recruit/midcareer/<번호>/`)에만 있고 Talentio 페이지는 지원 양식뿐. 자사 사이트 수집기가 필요
 
 ## 구인 사이트
 

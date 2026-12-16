@@ -58,27 +58,28 @@ class TalentioSource:
 
         refs = {}
         for list_url in target.options["list_urls"]:
-            for posting_id in parse_list(self._fetcher.get(list_url), slug):
+            for posting_id in linked_postings(self._fetcher.get(list_url), slug):
                 ref = PostingRef(
                     source_id=f"{slug}-{posting_id}", url=PAGE_URL.format(slug=slug, id=posting_id)
                 )
                 refs[ref.source_id] = ref
                 self._title_filters[ref.source_id] = title_filter
+        # One page of several may be empty, such as a role nobody is hired for now.
+        # Every page empty means the pages changed their shape:
+        # read as "no postings", that would close every open posting of the company.
+        if not refs:
+            raise SourceError(f"no Talentio postings linked for {slug}")
         return list(refs.values())
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
         return parse_posting(self._fetcher.get(ref.url), self._title_filters.get(ref.source_id))
 
 
-def parse_list(page: str, slug: str) -> list[str]:
-    """The ids of the postings a page links to, in the order of the page.
-    A page that links to none is a failure:
-    a list page that changed its shape read as "no postings" would close every open posting of the company."""
+def linked_postings(page: str, slug: str) -> list[str]:
+    """The ids of the company's postings a page links to, in the order of the page."""
     found = re.findall(
         rf"open\.talentio\.com/r/1/c/{re.escape(slug)}/pages/(\d+)", html.unescape(page)
     )
-    if not found:
-        raise SourceError(f"no Talentio postings linked for {slug}")
     return list(dict.fromkeys(found))
 
 
