@@ -92,7 +92,7 @@
       "properties": {
         "source": {
           "description": "Collector that produced this entry. Extended as collectors are added.",
-          "enum": ["forkwell", "green", "greenhouse", "herp", "hrmos", "japandev", "lever", "talentio", "workable"]
+          "enum": ["forkwell", "green", "greenhouse", "herp", "hrmos", "japandev", "lever", "sakura", "talentio", "workable"]
         },
         "source_id": {
           "description": "Derived from the source and the posting URL, so the same URL always yields the same id. Names the raw file: raw/<source>/<source_id>.txt.",

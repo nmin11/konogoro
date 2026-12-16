@@ -7,6 +7,7 @@
 
 - 채용 시스템별 수집기로 읽고 전문을 번역
 - 수집기가 있는 시스템: HRMOS, Greenhouse, Lever, Workable, HERP, Talentio
+- 자사 사이트에 직접 쓰는 기업은 기업별 수집기: Sakura Internet
 - 기업별 채용 시스템은 `docs/companies.csv`의 채용 페이지와 비고
 - HRMOS는 회사 이름과 슬러그가 다른 곳이 있음 (CyberAgent는 `cyberagent-group`)
 - 기간으로 자르지 않고 열린 공고를 전부 수집
@@ -44,9 +45,17 @@
   - Preferred Networks 48, SmartHR 42, Sansan 27, Future 23, Drecom 18, M3 15, Hatena 12, BASE 10, Cookpad 6, Kakao Piccoma 5, GMO Pepabo 2
   - 자사 사이트가 목록인 곳: Sansan(`/recruit/midcareer/jobs/`), Cookpad(`/careers/engineer/`), SmartHR(`/career/`), GMO Pepabo(`/info/career/`), Hatena(직군별 페이지 6장)
   - Hatena는 직군 페이지가 늘면 `list_urls`에 추가해야 함
-- 보류 2곳
+- Talentio 수집기로 받지 못하는 2곳
   - LayerX: 자사 사이트가 114건을 10건씩 스크립트로 불러오고, 한 장으로 된 목록이나 사이트맵이 없음
-  - Sakura Internet: 공고 본문이 자사 사이트(`/recruit/midcareer/<번호>/`)에만 있고 Talentio 페이지는 지원 양식뿐. 자사 사이트 수집기가 필요
+  - Sakura Internet: 공고 본문이 자사 사이트에만 있고 Talentio 페이지는 지원 양식뿐. 아래 자사 사이트 수집기로 수집
+
+### 자사 사이트 (Sakura Internet)
+
+- robots.txt (12-16): `/search`만 금지
+- 목록은 `/recruit/midcareer/` 한 장, 공고는 `/recruit/midcareer/<번호>/`
+- 84건 중 엔지니어 관련 제목 52건
+- 게시일은 JobPosting의 `datePosted`
+  - 52건이 전부 2026년이라 처음 게시일이 아니라 수정일일 가능성이 있음
 
 ## 구인 사이트
 

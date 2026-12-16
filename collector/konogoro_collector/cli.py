@@ -62,6 +62,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .sources.hrmos import HrmosSource
     from .sources.japandev import JapanDevSource
     from .sources.lever import LeverSource
+    from .sources.sakura import SakuraSource
     from .sources.talentio import TalentioSource
     from .sources.workable import WorkableSource
 
@@ -83,6 +84,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
                 HrmosSource,
                 JapanDevSource,
                 LeverSource,
+                SakuraSource,
                 TalentioSource,
                 WorkableSource,
             )
