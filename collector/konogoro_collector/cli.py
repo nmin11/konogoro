@@ -58,9 +58,12 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .sources.forkwell import ForkwellSource
     from .sources.green import GreenSource
     from .sources.greenhouse import GreenhouseSource
+    from .sources.herp import HerpSource
     from .sources.hrmos import HrmosSource
     from .sources.japandev import JapanDevSource
     from .sources.lever import LeverSource
+    from .sources.talentio import TalentioSource
+    from .sources.workable import WorkableSource
 
     targets = load_targets(TARGETS_PATH)
     if args.company:
@@ -72,7 +75,17 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     try:
         sources = {
             source.name: source(client)
-            for source in (ForkwellSource, GreenSource, GreenhouseSource, HrmosSource, JapanDevSource, LeverSource)
+            for source in (
+                ForkwellSource,
+                GreenSource,
+                GreenhouseSource,
+                HerpSource,
+                HrmosSource,
+                JapanDevSource,
+                LeverSource,
+                TalentioSource,
+                WorkableSource,
+            )
         }
         if unknown := sorted({target.source for target in targets} - sources.keys()):
             parser.error(f"targets.toml names sources without a collector: {unknown}")

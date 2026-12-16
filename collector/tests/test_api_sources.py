@@ -1,4 +1,4 @@
-"""Greenhouse and Lever give postings as JSON.
+"""Greenhouse, Lever and Workable give postings as JSON.
 The bodies here are hand-written in the shape the APIs return;
 real postings are never committed."""
 
@@ -10,6 +10,7 @@ from konogoro_collector.core.models import Target
 from konogoro_collector.core.ports import SourceError
 from konogoro_collector.sources.greenhouse import GreenhouseSource
 from konogoro_collector.sources.lever import LeverSource
+from konogoro_collector.sources.workable import WorkableSource
 
 
 class Pages:
@@ -99,6 +100,58 @@ LEVER = [
     },
 ]
 
+WORKABLE_URL = "https://apply.workable.com/api/v1/widget/accounts/acme?details=true"
+WORKABLE = {
+    "name": "Acme, inc.",
+    "jobs": [
+        {
+            "title": "Software Engineer,  Backend - Acme",
+            "shortcode": "AAA111",
+            "url": "https://apply.workable.com/j/AAA111",
+            "employment_type": "Full-time",
+            "telecommuting": True,
+            "department": "Mid-Career",
+            "function": "Engineering",
+            "experience": "Mid-Senior level",
+            "published_on": "2026-11-12",
+            "created_at": "2026-09-18",
+            "country": "Japan",
+            "city": "Minato City",
+            "state": "Tokyo",
+            "locations": [
+                {"country": "Japan", "city": "Minato City", "region": "Tokyo", "hidden": False},
+                {"country": "Japan", "city": "Fukuoka", "region": "Fukuoka", "hidden": False},
+            ],
+            "description": "<p><img src=\"x.png\"></p><h3>業務内容</h3><p>決済基盤の開発</p>"
+            "<h3>応募資格</h3><ul><li>Goでの開発経験</li><li>日本語: ビジネスレベル</li></ul>",
+        },
+        {
+            "title": "Software Engineer Internship - Acme",
+            "shortcode": "BBB222",
+            "url": "https://apply.workable.com/j/BBB222",
+            "department": "New Graduates",
+            "country": "Japan",
+            "description": "<p>Summer internship</p>",
+        },
+        {
+            "title": "Software Engineer",
+            "shortcode": "CCC333",
+            "url": "https://apply.workable.com/j/CCC333",
+            "department": "Mid-Career",
+            "country": "Vietnam",
+            "description": "<p>Elsewhere</p>",
+        },
+        {
+            "title": "Account Executive",
+            "shortcode": "DDD444",
+            "url": "https://apply.workable.com/j/DDD444",
+            "department": "Mid-Career",
+            "country": "Japan",
+            "description": "<p>Sales</p>",
+        },
+    ],
+}
+
 
 def test_greenhouse_keeps_the_whole_body_of_engineering_postings_in_japan():
     pages = Pages({GREENHOUSE_URL: json.dumps(GREENHOUSE)})
@@ -156,9 +209,48 @@ def test_lever_joins_opening_lists_and_closing_text():
     )
 
 
+def test_workable_keeps_engineering_postings_in_japan_outside_skipped_departments():
+    pages = Pages({WORKABLE_URL: json.dumps(WORKABLE)})
+    source = WorkableSource(pages)
+    target = Target(
+        "Acme",
+        "workable",
+        {
+            "account": "acme",
+            "title_filter": "engineering",
+            "countries": ["Japan"],
+            "skip_departments": ["New Graduates"],
+        },
+    )
+
+    refs = source.list_postings(target)
+
+    assert [(ref.source_id, ref.url) for ref in refs] == [
+        ("acme-AAA111", "https://apply.workable.com/j/AAA111")
+    ]
+    posting = source.fetch_posting(refs[0])
+    assert posting.posted_at == "2026-11-12"
+    assert posting.text == (
+        "# Software Engineer, Backend - Acme\n\n"
+        "## Location\n\nMinato City, Tokyo, Japan / Fukuoka, Fukuoka, Japan\n\n"
+        "## Remote\n\nYes\n\n"
+        "## Department\n\nMid-Career\n\n"
+        "## Function\n\nEngineering\n\n"
+        "## Employment type\n\nFull-time\n\n"
+        "## Experience\n\nMid-Senior level\n\n"
+        "### 業務内容\n\n決済基盤の開発\n\n"
+        "### 応募資格\n\n- Goでの開発経験\n- 日本語: ビジネスレベル\n"
+    )
+    assert pages.requested == [WORKABLE_URL]
+
+
 @pytest.mark.parametrize(
     ("source", "url", "option"),
-    [(GreenhouseSource, GREENHOUSE_URL, "board"), (LeverSource, LEVER_URL, "site")],
+    [
+        (GreenhouseSource, GREENHOUSE_URL, "board"),
+        (LeverSource, LEVER_URL, "site"),
+        (WorkableSource, WORKABLE_URL, "account"),
+    ],
 )
 def test_an_answer_that_is_not_a_posting_list_is_a_failure_not_an_empty_list(source, url, option):
     """An error page read as "no postings" would close every open posting of the company."""

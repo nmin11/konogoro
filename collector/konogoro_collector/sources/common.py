@@ -20,7 +20,7 @@ TITLE_FILTERS = {
             r"|(?<![事営]業)(?<!商品)(?<!組織)(?<!人材)(?<!店舗)開発"
             r"|サーバ|インフラ|フロントエンド|バックエンド|セキュリティ|機械学習|データサイエンティスト"
             r"|情報システム|情シス|社内SE"
-            r"|プロダクトマネージャ|プロジェクトマネージャ"
+            r"|テクニカルリード|(?:プロダクト|プロジェクト|プログラム)マネー?ジャ"
             r"|(?<![A-Za-z])(?:SRE|CRE|DBRE|QA|CTO|VPoE|iOS|Android|PdM|PjM|PMO)(?![A-Za-z])"
             r"|(?i:engineer|developer|programmer|architect|data scientist|machine learning"
             r"|product manager|project manager)"

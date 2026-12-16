@@ -6,9 +6,44 @@
 ## 기업의 채용 페이지
 
 - 채용 시스템별 수집기로 읽고 전문을 번역
-- 수집기가 있는 시스템: HRMOS, Greenhouse, Lever
+- 수집기가 있는 시스템: HRMOS, Greenhouse, Lever, Workable, HERP, Talentio
 - 기업별 채용 시스템은 `docs/companies.csv`의 채용 페이지와 비고
 - HRMOS는 회사 이름과 슬러그가 다른 곳이 있음 (CyberAgent는 `cyberagent-group`)
+- 기간으로 자르지 않고 열린 공고를 전부 수집
+  - 오래 열어 두는 상시 채용 공고가 많아, 날짜로 자르면 그 기업의 현황이 빔
+- 엔지니어 관련 공고만 제목으로 거름 (`title_filter`)
+
+### Workable
+
+- robots.txt (12-16): 전부 허용. `Content-Signal`은 검색과 AI 입력을 허용하고 AI 학습을 금지
+- 기업 페이지가 읽는 공개 목록 한 번에 본문과 게시일(`published_on`)까지 받음
+- 수집 대상: Mercari(140건 중 45건), SmartNews(31건 중 7건)
+  - Mercari는 신입·인턴 부서(`New Graduates`)를 제외
+- CADDi는 보류: Workable의 28건이 전부 베트남·미국·태국 공고
+
+### HERP
+
+- robots.txt (12-16): `/ref/`, `?viaCareers=`, `/apply`만 금지. 목록과 공고 페이지는 허용
+- 기업 페이지 한 장에 열린 공고가 전부 있고, 공고 페이지의 JobPosting에 본문 전체와 `datePosted`
+  - `datePosted`가 처음 게시일인지 수정일인지는 미확인
+- 수집 대상 10곳, 331건 중 128건
+  - DeNA 32, MIXI 21, enechain 19, Ubie 17, Luup 11, UPSIDER 9, atama plus 9, LegalOn 4, Nstock 3, 10X 3
+
+### Talentio
+
+- robots.txt (12-16): 전부 허용
+- 모든 기업이 쓰는 목록이 없음
+  - Talentio의 목록 페이지(`homes/<번호>`)를 두는 기업과, 자사 채용 사이트에서 공고마다 링크하는 기업으로 나뉨
+  - 수집기는 주어진 페이지(`list_urls`)에서 그 기업의 공고 주소를 찾음. 주소가 하나도 없으면 실패로 처리
+- 목록에서 제목을 믿을 수 없어 제목 거르기는 공고 페이지를 연 뒤에 적용
+  - 걸러진 공고는 기억해 두고 다시 열지 않음. 거르는 기준을 넓혀도 이미 걸러진 공고는 돌아오지 않음
+- 게시일은 JobPosting의 `datePosted`
+  - JobPosting을 싣지 않는 기업이 있어(Future, Preferred Networks의 대부분) 그 공고는 게시일 없음
+- 수집 대상 8곳, 334건 중 150건
+  - Preferred Networks 48, Sansan 25, Future 23, Drecom 18, M3 15, BASE 10, Cookpad 6, Kakao Piccoma 5
+  - 자사 사이트가 목록인 곳: Sansan(`/recruit/midcareer/jobs/`), Cookpad(`/careers/engineer/`)
+- 보류 5곳: 자사 사이트의 목록을 한 장으로 읽을 수 없음
+  - LayerX(10건씩 나눠 불러옴), SmartHR·GMO Pepabo(첫 장에 일부만), Hatena·Sakura Internet(직군별 하위 페이지)
 
 ## 구인 사이트
 

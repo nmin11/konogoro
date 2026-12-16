@@ -95,8 +95,8 @@ def test_the_fields_a_backfill_asks_for_come_with_their_criteria_only():
 
 def test_job_schema_accepts_every_collected_source():
     """A source missing here fails every one of its jobs only after the model was paid for."""
-    from konogoro_collector.sources import forkwell, green, greenhouse, hrmos, japandev, lever
+    from konogoro_collector.sources import forkwell, green, greenhouse, herp, hrmos, japandev, lever, talentio, workable
 
     named = JOB_SCHEMA["$defs"]["source"]["properties"]["source"]["enum"]
-    collected = {module.NAME for module in (forkwell, green, greenhouse, hrmos, japandev, lever)}
+    collected = {module.NAME for module in (forkwell, green, greenhouse, herp, hrmos, japandev, lever, talentio, workable)}
     assert set(named) == collected

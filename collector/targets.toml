@@ -179,6 +179,120 @@ site = "woven-by-toyota"
 title_filter = "engineering"
 locations = ["Tokyo", "東京", "Shizuoka", "静岡"]
 
+[[herp]]
+company = "DeNA"
+slug = "denacareer"
+title_filter = "engineering"
+
+[[herp]]
+company = "MIXI"
+slug = "mixigroup"
+title_filter = "engineering"
+
+[[herp]]
+company = "UPSIDER"
+slug = "upsider"
+title_filter = "engineering"
+
+[[herp]]
+company = "enechain"
+slug = "enechain"
+title_filter = "engineering"
+
+[[herp]]
+company = "Nstock"
+slug = "nstock"
+title_filter = "engineering"
+
+[[herp]]
+company = "LegalOn Technologies"
+slug = "legalforce"
+title_filter = "engineering"
+
+[[herp]]
+company = "Ubie"
+slug = "ubiehr"
+title_filter = "engineering"
+
+[[herp]]
+company = "atama plus"
+slug = "atamaplus"
+title_filter = "engineering"
+
+[[herp]]
+company = "10X"
+slug = "tenxinc"
+title_filter = "engineering"
+
+[[herp]]
+company = "Luup"
+slug = "luup"
+title_filter = "engineering"
+
+# Talentio. list_urls are the pages that link to the postings:
+# a Talentio page of the company, or the company's own hiring site.
+
+[[talentio]]
+company = "M3"
+slug = "m3-inc"
+list_urls = ["https://open.talentio.com/r/1/c/m3-inc/homes/3730"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "BASE"
+slug = "binc"
+list_urls = ["https://open.talentio.com/r/1/c/binc/homes/4380"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Preferred Networks"
+slug = "preferred"
+list_urls = ["https://open.talentio.com/r/1/c/preferred/homes/4618"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Kakao Piccoma"
+slug = "kakaopiccoma"
+list_urls = ["https://open.talentio.com/r/1/c/kakaopiccoma/homes/2676"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Drecom"
+slug = "drecom"
+list_urls = ["https://open.talentio.com/r/1/c/drecom/homes/3387"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Future"
+slug = "future"
+list_urls = ["https://open.talentio.com/r/1/c/future/homes/3520"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Sansan"
+slug = "sansan"
+list_urls = ["https://jp.corp-sansan.com/recruit/midcareer/jobs/"]
+title_filter = "engineering"
+
+[[talentio]]
+company = "Cookpad"
+slug = "cookpad"
+list_urls = ["https://cookpad.careers/careers/engineer/"]
+title_filter = "engineering"
+
+[[workable]]
+company = "Mercari"
+account = "mercari"
+title_filter = "engineering"
+countries = ["Japan"]
+skip_departments = ["New Graduates"] # new-graduate hiring and internships
+
+[[workable]]
+company = "SmartNews"
+account = "smartnews"
+title_filter = "engineering"
+countries = ["Japan"]
+
 # Job boards. One entry covers every company on the board.
 
 [[green]]
