@@ -6,8 +6,8 @@
 ## 기업의 채용 페이지
 
 - 채용 시스템별 수집기로 읽고 전문을 번역
-- 수집기가 있는 시스템: HRMOS, Greenhouse, Lever, Workable, HERP, Talentio
-- 자사 사이트에 직접 쓰는 기업은 기업별 수집기: Sakura Internet
+- 수집기가 있는 시스템: HRMOS, Greenhouse, Lever, Workable, HERP, Talentio, axol
+- 자사 사이트에 직접 쓰는 기업은 기업별 수집기: Sakura Internet, LINE Yahoo, Recruit
 - 기업별 채용 시스템은 `docs/companies.csv`의 채용 페이지와 비고
 - HRMOS는 회사 이름과 슬러그가 다른 곳이 있음 (CyberAgent는 `cyberagent-group`)
 - 기간으로 자르지 않고 열린 공고를 전부 수집
@@ -56,6 +56,37 @@
 - 84건 중 엔지니어 관련 제목 52건
 - 게시일은 JobPosting의 `datePosted`
   - 52건이 전부 2026년이라 처음 게시일이 아니라 수정일일 가능성이 있음
+
+### 자사 사이트 (LINE Yahoo)
+
+- robots.txt (12-17): 요청에 403. 금지 규칙을 읽을 수 없어 제한 없음으로 처리하고, 목록과 공고 페이지는 정상 응답
+- 목록은 `/ja/recruit/career/job-categories/` 한 장에 118건, 분류와 태그가 함께 있음
+- 분류가 `エンジニアリング`인 69건만 수집
+- 페이지에 날짜가 없어 게시일 없음
+
+### 자사 사이트 (Recruit)
+
+- robots.txt (12-17): `/wp-*`만 금지
+- 목록은 직종별(`/position/job-<번호>/`)이고 20건씩 나뉨. 전체 26건
+- テクノロジー職(`job-200`) 5건만 수집
+  - 한 공고가 여러 자리를 묶은 모집
+- 페이지에 날짜가 없어 게시일 없음
+
+### axol
+
+- robots.txt (12-17): 없음(404)
+- 기업의 목록 한 장(`job.axol.jp/<경로>/job/list`)에 열린 공고가 분류별로 전부 있음
+- 공고 페이지는 항목 이름과 값의 나열. 날짜가 없어 게시일 없음
+- 수집 대상: KDDI(`hy/c/kddi`). 115건 중 기술 관련 분류 11개의 50건
+- Denso는 같은 경로 규칙으로는 없음(404). 주소 미확인
+
+### 남은 기업 (12-17 조사)
+
+- HRMOS: GREE와 Nikkei는 추가(엔지니어 공고 각 1건)
+  - kubell, DMM, Gunosy, Classi, NTT docomo는 HRMOS에 공고가 없거나 신입뿐
+  - Panasonic은 527건 중 제목 조건 통과가 179건이지만 대부분 가전 설계·제조 직무. 제조사용 제목 조건이 필요해 보류
+- Rakuten(Workday): robots.txt 요청에 429와 차단 화면. 더 요청하지 않고 보류
+- CADDi: Workable의 28건이 전부 해외 공고. 일본 공고의 위치 미확인
 
 ## 구인 사이트
 

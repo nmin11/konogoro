@@ -306,7 +306,32 @@ list_urls = [
 ]
 title_filter = "engineering"
 
+[[axol]]
+company = "KDDI"
+path = "hy/c/kddi"
+categories = [
+    "プロダクトマネージャー",
+    "プロダクト・サービス開発",
+    "社内システム企画",
+    "ITコンサルタント",
+    "システム・ITアーキテクト",
+    "SE（Web・オープン・モバイル系）",
+    "プロジェクトマネージャー・プロジェクトリーダー",
+    "AI・データサイエンティスト",
+    "セキュリティエンジニア",
+    "クラウドエンジニア",
+    "インフラエンジニア",
+]
+
 # Companies that write their postings on their own site.
+
+[[lycorp]]
+company = "LINE Yahoo"
+categories = ["エンジニアリング"]
+
+[[recruit]]
+company = "Recruit"
+job_groups = [200] # テクノロジー職
 
 [[sakura]]
 company = "Sakura Internet"
@@ -342,3 +367,13 @@ since = "2026-01-01" # about 260 open postings
 company = "Forkwell"
 since = "2026-07-01"
 min_id = 35900 # ids below this were first put up before July 2026
+
+[[hrmos]]
+company = "GREE"
+slug = "gree"
+title_filter = "engineering"
+
+[[hrmos]]
+company = "Nikkei"
+slug = "nikkei"
+title_filter = "engineering"

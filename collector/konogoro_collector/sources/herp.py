@@ -9,7 +9,6 @@ Target options (targets.toml):
     title_filter  name of a TITLE_FILTERS entry; only matching titles are collected
 """
 
-import hashlib
 import json
 import re
 
@@ -22,6 +21,7 @@ from .common import (
     html_to_text,
     inline_text,
     japan_date,
+    safe_source_id,
     sections,
     title_filter_patterns,
     title_matches,
@@ -29,8 +29,6 @@ from .common import (
 
 NAME = "herp"
 BASE_URL = "https://herp.careers"
-
-_SAFE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 
 
 class HerpSource:
@@ -64,11 +62,8 @@ class HerpSource:
 
 
 def source_id(slug: str, posting_id: str, url: str) -> str:
-    """Stable id for a posting, safe to use as a file name.
-    HERP ids mix upper and lower case, which a file system may not tell apart."""
-    if not _SAFE_ID.fullmatch(posting_id):
-        posting_id = hashlib.sha256(url.encode()).hexdigest()[:16]
-    return f"{slug}-{posting_id}"
+    """HERP ids mix upper and lower case."""
+    return safe_source_id(slug, posting_id, url)
 
 
 def parse_list(html: str, slug: str) -> list[tuple[str, str]]:

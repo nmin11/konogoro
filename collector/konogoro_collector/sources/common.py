@@ -1,10 +1,11 @@
 """What every source shares: which titles count as engineering,
 and how posting HTML becomes the plain text that is stored."""
 
+import hashlib
 import re
 from datetime import datetime, timedelta, timezone
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 from ..core.ports import SourceError
 
@@ -103,6 +104,24 @@ def _list_item(item: Tag, keep_newlines: bool) -> str:
     if not lines:
         return ""
     return "\n".join([f"- {lines[0]}", *(f"  {line}" for line in lines[1:])])
+
+
+_SAFE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
+
+
+def safe_source_id(prefix: str, own_id: str, url: str) -> str:
+    """Stable id for a posting, safe to use as a file name.
+    A source's own id is kept when it is lower-case;
+    one that mixes cases, which a file system may not tell apart, gives way to a hash of the address."""
+    if not _SAFE_ID.fullmatch(own_id):
+        own_id = hashlib.sha256(url.encode()).hexdigest()[:16]
+    return f"{prefix}-{own_id}"
+
+
+def drop_comments(root: Tag) -> None:
+    """Remove HTML comments, which to_text would otherwise keep as text."""
+    for comment in root.find_all(string=lambda text: isinstance(text, Comment)):
+        comment.extract()
 
 
 def check_title_filter(name: str | None, where: str) -> None:

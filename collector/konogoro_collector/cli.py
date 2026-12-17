@@ -55,6 +55,7 @@ def read_raws(args: argparse.Namespace) -> list:
 def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.http import PoliteClient
     from .core.collect import collect
+    from .sources.axol import AxolSource
     from .sources.forkwell import ForkwellSource
     from .sources.green import GreenSource
     from .sources.greenhouse import GreenhouseSource
@@ -62,6 +63,8 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .sources.hrmos import HrmosSource
     from .sources.japandev import JapanDevSource
     from .sources.lever import LeverSource
+    from .sources.lycorp import LycorpSource
+    from .sources.recruit import RecruitSource
     from .sources.sakura import SakuraSource
     from .sources.talentio import TalentioSource
     from .sources.workable import WorkableSource
@@ -77,6 +80,7 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         sources = {
             source.name: source(client)
             for source in (
+                AxolSource,
                 ForkwellSource,
                 GreenSource,
                 GreenhouseSource,
@@ -84,6 +88,8 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
                 HrmosSource,
                 JapanDevSource,
                 LeverSource,
+                LycorpSource,
+                RecruitSource,
                 SakuraSource,
                 TalentioSource,
                 WorkableSource,
