@@ -6,6 +6,7 @@ jobs/<job_id>.json             extraction and translation of one posting
 published/jobs.json            what the site lists and filters by, one entry per posting
 published/jobs/<job_id>.json   what the site shows for one posting
 published/reports/weekly/<monday>.json   counts of one finished week
+published/reports/monthly/<month>.json   counts of one finished month
 
 An index entry also tracks whether the posting is still listed:
     missed_on    days on which the company's list was read and the posting
@@ -225,10 +226,15 @@ class FilePublishedStore:
     def __init__(self, data_dir: Path):
         self._dir = data_dir / "published"
 
-    def replace(self, index: list[dict], details: dict[str, dict], weekly: list[dict]) -> None:
+    def replace(
+        self, index: list[dict], details: dict[str, dict], weekly: list[dict], monthly: list[dict]
+    ) -> None:
         self._replace_dir(self._dir / "jobs", details)
         self._replace_dir(
             self._dir / "reports" / "weekly", {report["start"]: report for report in weekly}
+        )
+        self._replace_dir(
+            self._dir / "reports" / "monthly", {report["month"]: report for report in monthly}
         )
         _write_json(self._dir / "jobs.json", index)
 

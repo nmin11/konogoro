@@ -108,9 +108,11 @@ class PublishedStore(Protocol):
         index: list[dict[str, Any]],
         details: dict[str, dict[str, Any]],
         weekly: list[dict[str, Any]],
+        monthly: list[dict[str, Any]],
     ) -> None:
         """Make the published set exactly this:
-        the list, one record per job id and one weekly report per starting day.
+        the list, one record per job id,
+        one weekly report per starting day and one monthly report per month.
         Records and reports published earlier and not given are removed."""
 
 

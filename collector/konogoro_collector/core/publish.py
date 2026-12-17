@@ -18,6 +18,7 @@ from .changes import FIELDS, change_events
 from .extract import QUOTE_FIELDS, job_id_for
 from .models import Change, Company, RawPosting
 from .ports import JobStore, PublishedStore
+from .monthly import monthly_reports
 from .report import weekly_reports
 
 EXCLUDED_ROLE = "not_engineering"
@@ -105,6 +106,7 @@ def build_summary(detail: Mapping[str, Any]) -> dict[str, Any]:
         "baseline": detail["baseline"],
         "language": detail["language"],
         "disclosure": detail["disclosure"],
+        "source": detail["sources"][0]["source"],
         "title_ko": detail["translation"]["title_ko"],
         "reopened_at": last_date(past["reopened_at"] for past in detail["reopenings"]),
         **{
@@ -162,7 +164,8 @@ def publish_jobs(
     facts_only names the sources whose postings are published without translation.
     boards names the job boards: their postings carry employers outside the company list,
     which are published by name alone.
-    today is the day in Japan; weekly reports are written for the weeks that ended before it."""
+    today is the day in Japan;
+    weekly and monthly reports are written for the weeks and months that ended before it."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
     for raw in raws:
@@ -194,11 +197,12 @@ def publish_jobs(
         key=lambda summary: (summary["company"], summary["job_id"]),
     )
     weekly = weekly_reports(index, today)
-    published.replace(index, details, weekly)
+    monthly = monthly_reports(index, today, boards)
+    published.replace(index, details, weekly, monthly)
     closed = sum(1 for detail in details.values() if detail["status"] == "closed")
     report(
         f"{len(details)} published ({closed} closed), "
         f"{excluded} left out as {EXCLUDED_ROLE}, {merged} merged as duplicates, "
-        f"{waiting} not extracted yet, {len(weekly)} weekly reports"
+        f"{waiting} not extracted yet, {len(weekly)} weekly and {len(monthly)} monthly reports"
     )
     return 0
