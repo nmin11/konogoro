@@ -78,3 +78,28 @@ def test_unpacks_a_sitemap_served_as_a_gzip_file():
 
     client, _ = make_client(handler)
     assert client.get("https://example.com/sitemap.xml.gz") == "<urlset>求人</urlset>"
+
+
+def test_threads_asking_one_host_keep_the_interval():
+    import threading
+    import time
+
+    times = []
+
+    def handler(request):
+        times.append(time.monotonic())
+        return httpx.Response(200, text="ok")
+
+    client = PoliteClient(min_interval=0.1, transport=httpx.MockTransport(handler))
+    threads = [
+        threading.Thread(target=lambda: [client.get("https://example.com/a") for _ in range(3)])
+        for _ in range(3)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    gaps = [later - earlier for earlier, later in zip(times, times[1:])]
+    assert len(times) >= 10
+    # Sent a moment after its turn was taken, so allow for a late start.
+    assert min(gaps) >= 0.05

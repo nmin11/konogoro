@@ -1,12 +1,26 @@
 """Collect raw posting text for every target."""
 
+import threading
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 
 from .models import Target
 from .ports import NotWanted, RawStore, Source, SourceError
 
 MIN_COVERAGE = 0.9
+
+
+@dataclass
+class _Outcome:
+    """What reading one source's targets found."""
+
+    failures: int = 0
+    incomplete: set[tuple[str, str]] = field(default_factory=set)
+    listed: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+    unreliable: set[tuple[str, str]] = field(default_factory=set)
+    thin: Counter[str] = field(default_factory=Counter)
 
 
 def collect(
@@ -40,14 +54,83 @@ def collect(
     A target with refresh_every_days has each collected posting fetched again only that often,
     for a board too large to read every day. Its list is still read daily,
     so closures are noticed the same.
+
+    Sources are read side by side, one thread each, and a source's targets in turn:
+    the day takes as long as the slowest source, not the sum of them,
+    and no site is asked any faster than before.
     """
     targets = list(targets)
     scopes: dict[tuple[str, str], list[str]] = {}
+    by_source: dict[str, list[Target]] = {}
     for target in targets:
         source = sources[target.source]
         scopes.setdefault((source.name, target.company), []).append(source.scope(target))
+        by_source.setdefault(source.name, []).append(target)
     for (source_name, company), parts in scopes.items():
         store.open_scope(source_name, company, "\n".join(sorted(parts)))
+
+    lock = threading.Lock()
+    stop = threading.Event()
+
+    def say(line: str) -> None:
+        with lock:
+            report(line)
+
+    def read_source(source_targets: list[Target]) -> _Outcome:
+        outcome = _Outcome()
+        for target in source_targets:
+            source = sources[target.source]
+            key = (source.name, target.company)
+            if stop.is_set():
+                outcome.incomplete.add(key)
+                continue
+            try:
+                refs = source.list_postings(target)
+            except SourceError as error:
+                say(f"{target.company}: list failed: {error}")
+                outcome.failures += 1
+                outcome.unreliable.add(key)
+                outcome.incomplete.add(key)
+                continue
+            outcome.listed.setdefault(key, set()).update(ref.source_id for ref in refs)
+
+            counts: Counter[str] = Counter()
+            with lock:
+                left_out = set(store.left_out(source.name))
+            wanted = [ref for ref in refs if ref.source_id not in left_out]
+            refresh = target.options.get("refresh_every_days")
+            for ref in wanted[:limit]:
+                if stop.is_set():
+                    outcome.incomplete.add(key)
+                    break
+                with lock:
+                    recent = bool(refresh) and store.is_recent(source.name, ref, refresh)
+                if recent:
+                    counts["not due"] += 1
+                    continue
+                try:
+                    posting = source.fetch_posting(ref)
+                except NotWanted:
+                    with lock:
+                        store.leave_out(source.name, ref)
+                    counts["left out"] += 1
+                    continue
+                except SourceError as error:
+                    say(f"  failed: {ref.url}: {error}")
+                    counts["failed"] += 1
+                    continue
+                with lock:
+                    counts[store.save(source.name, ref, target.company, posting)] += 1
+                if posting.coverage is not None and posting.coverage < MIN_COVERAGE:
+                    say(f"  thin: {ref.url}: kept {posting.coverage:.0%} of the page text")
+                    outcome.thin[target.company] += 1
+
+            outcome.failures += counts["failed"]
+            if counts["failed"] or len(wanted[:limit]) < len(wanted):
+                outcome.incomplete.add(key)
+            summary = ", ".join(f"{name} {count}" for name, count in sorted(counts.items()))
+            say(f"{target.company}: listed {len(refs)}; {summary or 'nothing fetched'}")
+        return outcome
 
     failures = 0
     incomplete: set[tuple[str, str]] = set()
@@ -55,48 +138,21 @@ def collect(
     unreliable: set[tuple[str, str]] = set()
     thin: Counter[str] = Counter()
     try:
-        for target in targets:
-            source = sources[target.source]
+        # Leaving the pool waits for its threads,
+        # so on an interruption they are told to stop and the store is flushed only after they have.
+        with ThreadPoolExecutor(max_workers=max(len(by_source), 1)) as pool:
+            running = [pool.submit(read_source, group) for group in by_source.values()]
             try:
-                refs = source.list_postings(target)
-            except SourceError as error:
-                report(f"{target.company}: list failed: {error}")
-                failures += 1
-                unreliable.add((source.name, target.company))
-                incomplete.add((source.name, target.company))
-                continue
-            listed.setdefault((source.name, target.company), set()).update(
-                ref.source_id for ref in refs
-            )
-
-            counts: Counter[str] = Counter()
-            left_out = store.left_out(source.name)
-            wanted = [ref for ref in refs if ref.source_id not in left_out]
-            refresh = target.options.get("refresh_every_days")
-            for ref in wanted[:limit]:
-                if refresh and store.is_recent(source.name, ref, refresh):
-                    counts["not due"] += 1
-                    continue
-                try:
-                    posting = source.fetch_posting(ref)
-                except NotWanted:
-                    store.leave_out(source.name, ref)
-                    counts["left out"] += 1
-                    continue
-                except SourceError as error:
-                    report(f"  failed: {ref.url}: {error}")
-                    counts["failed"] += 1
-                    continue
-                counts[store.save(source.name, ref, target.company, posting)] += 1
-                if posting.coverage is not None and posting.coverage < MIN_COVERAGE:
-                    report(f"  thin: {ref.url}: kept {posting.coverage:.0%} of the page text")
-                    thin[target.company] += 1
-
-            failures += counts["failed"]
-            if counts["failed"] or len(wanted[:limit]) < len(wanted):
-                incomplete.add((source.name, target.company))
-            summary = ", ".join(f"{name} {count}" for name, count in sorted(counts.items()))
-            report(f"{target.company}: listed {len(refs)}; {summary or 'nothing fetched'}")
+                outcomes = [future.result() for future in running]
+            except BaseException:
+                stop.set()
+                raise
+        for outcome in outcomes:
+            failures += outcome.failures
+            incomplete |= outcome.incomplete
+            listed.update(outcome.listed)
+            unreliable |= outcome.unreliable
+            thin.update(outcome.thin)
 
         for key in scopes.keys() - incomplete:
             store.settle_scope(*key)

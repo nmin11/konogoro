@@ -3,9 +3,12 @@
 - obeys robots.txt
 - waits between requests to the same host
 - identifies itself with the service name and a contact
+
+One client is shared by the threads that read different sources.
 """
 
 import gzip
+import threading
 import time
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
@@ -50,6 +53,7 @@ class PoliteClient:
         self._sleep = sleep
         self._clock = clock
         self._last_request: dict[str, float] = {}
+        self._turns: dict[str, threading.Lock] = {}
         self._robots: dict[str, RobotFileParser] = {}
 
     def close(self) -> None:
@@ -110,9 +114,11 @@ class PoliteClient:
         raise AssertionError("unreachable")
 
     def _wait_for_turn(self, host: str) -> None:
-        last = self._last_request.get(host)
-        if last is not None:
-            remaining = self._min_interval - (self._clock() - last)
-            if remaining > 0:
-                self._sleep(remaining)
-        self._last_request[host] = self._clock()
+        # Threads asking the same host line up here, so the interval holds between them too.
+        with self._turns.setdefault(host, threading.Lock()):
+            last = self._last_request.get(host)
+            if last is not None:
+                remaining = self._min_interval - (self._clock() - last)
+                if remaining > 0:
+                    self._sleep(remaining)
+            self._last_request[host] = self._clock()

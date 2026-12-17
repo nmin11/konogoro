@@ -1,4 +1,5 @@
 import ast
+import threading
 from pathlib import Path
 
 import konogoro_collector.core
@@ -158,9 +159,38 @@ def test_limit_caps_postings_per_target():
     assert len(store.saved) == 1
 
 
+def test_sources_are_read_side_by_side():
+    """Each source waits inside a fetch for the other; read in turn, neither would arrive."""
+    together = threading.Barrier(2, timeout=5)
+
+    class Meeting(FakeSource):
+        def __init__(self, name, postings):
+            super().__init__(postings)
+            self.name = name
+
+        def fetch_posting(self, ref):
+            together.wait()
+            return super().fetch_posting(ref)
+
+    sources = {
+        "one": Meeting("one", {"Acme": {"u1": Posting("a", "x", None)}}),
+        "two": Meeting("two", {"Board": {"u2": Posting("b", "y", None)}}),
+    }
+    store, lines = FakeStore(), []
+    failures = collect(
+        [Target("Acme", "one"), Target("Board", "two")], sources, store, report=lines.append
+    )
+    assert failures == 0
+    assert sorted(saved[:3] for saved in store.saved) == [
+        ("one", "id-u1", "Acme"),
+        ("two", "id-u2", "Board"),
+    ]
+    assert sorted(store.settled) == ["Acme", "Board"]
+
+
 def test_core_imports_nothing_from_the_outside_world():
     """The one structural rule of this package, see core/ports.py."""
-    allowed = {"collections", "dataclasses", "datetime", "typing"}
+    allowed = {"collections", "concurrent", "dataclasses", "datetime", "threading", "typing"}
     for path in Path(konogoro_collector.core.__file__).parent.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
