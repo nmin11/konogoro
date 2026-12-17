@@ -6,8 +6,9 @@
     uv run python -m konogoro_collector.cli tidy --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli review --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli publish --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli draft-monthly --month 2026-12 --data-dir ../../konogoro-data
 
-collect needs no credentials. extract and backfill run through the local Claude Code CLI.
+collect needs no credentials. extract, backfill and draft-monthly run through the local Claude Code CLI.
 """
 
 import argparse
@@ -205,6 +206,7 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from .adapters.companies import read_companies
     from .adapters.duplicates import read_duplicates
     from .adapters.files import JST, FilePublishedStore
+    from .adapters.monthly_texts import read_monthly_texts
     from .core.publish import publish_jobs
     from .sources.disclosure import BOARDS, FACTS_ONLY
 
@@ -218,7 +220,44 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         changes=FileChangeLog(args.data_dir).read(),
         facts_only=FACTS_ONLY,
         boards=BOARDS,
+        monthly_texts=read_monthly_texts(args.data_dir),
     )
+
+
+def run_draft_monthly(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Counts the month from the list as last published, so run publish first.
+    The month need not have ended: a draft of the month so far shows what the report will say."""
+    from datetime import date
+
+    from .adapters.claude_code import ClaudeCodeWriter
+    from .adapters.files import FilePublishedStore
+    from .adapters.monthly_texts import has_monthly_text, write_monthly_text
+    from .core.monthly import monthly_report
+    from .core.monthly_text import TEXT_SCHEMA, WRITER_PROMPT, text_errors
+    from .core.ports import ExtractionError
+    from .sources.disclosure import BOARDS
+
+    try:
+        first = date.fromisoformat(f"{args.month}-01")
+    except ValueError:
+        parser.error(f"--month takes a month like 2026-12, not {args.month!r}")
+    if has_monthly_text(args.data_dir, args.month) and not args.force:
+        parser.error(f"{args.month} already has text; --force writes over it")
+
+    index = FilePublishedStore(args.data_dir).index()
+    numbers = monthly_report(
+        index, first, BOARDS, min(summary["first_seen_at"] for summary in index)
+    )
+    try:
+        text = ClaudeCodeWriter(WRITER_PROMPT, TEXT_SCHEMA, model=args.model).write(numbers)
+    except ExtractionError as error:
+        print(f"no draft: {error}")
+        return 1
+    path = write_monthly_text(args.data_dir, args.month, text)
+    for error in text_errors(text):
+        print(f"to fix by hand: {error}")
+    print(f"draft written to {path}; check it against the numbers before publishing")
+    return 0
 
 
 def main() -> int:
@@ -276,6 +315,16 @@ def main() -> int:
     )
     publish.add_argument("--source", help="read only this source (default: every source)")
     publish.set_defaults(run=run_publish)
+
+    draft = commands.add_parser(
+        "draft-monthly",
+        parents=[common],
+        help="draft the text of a monthly report from its numbers, for a person to check",
+    )
+    draft.add_argument("--month", required=True, help="the month to write about, like 2026-12")
+    draft.add_argument("--model", default="opus", help="Claude Code model to use (default: opus)")
+    draft.add_argument("--force", action="store_true", help="write over text already there")
+    draft.set_defaults(run=run_draft_monthly)
 
     args = parser.parse_args()
     if args.data_dir is None:

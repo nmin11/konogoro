@@ -238,6 +238,10 @@ class FilePublishedStore:
         )
         _write_json(self._dir / "jobs.json", index)
 
+    def index(self) -> list[dict]:
+        """The list as last published."""
+        return json.loads((self._dir / "jobs.json").read_text(encoding="utf-8"))
+
     @staticmethod
     def _replace_dir(directory: Path, records: dict[str, dict]) -> None:
         directory.mkdir(parents=True, exist_ok=True)

@@ -60,6 +60,14 @@ def job(source_id="acme-1", role="backend") -> dict:
             "new_requirements": ["ネットワークの経験"],
             "new_benefits": [],
             "posted_at": "2026-03-24",
+            "stack_required": ["Go"],
+            "stack_any_of": [],
+            "english_level": "unknown",
+            "language_either": "no",
+            "overseas_application": "unknown",
+            "visa_support": "unknown",
+            "experience_years_min": 2,
+            "engagement": "in_house",
         },
         "translation": {
             "title_ko": "백엔드 엔지니어",
@@ -78,7 +86,8 @@ class FakeJobs:
 
 
 def publish(
-    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None, facts_only=(), boards=()
+    tmp_path, raws, jobs, companies=None, duplicates=None, changes=None, facts_only=(), boards=(),
+    today=date(2026, 12, 9), monthly_texts=None,
 ) -> tuple[int, list[str]]:
     lines = []
     failures = publish_jobs(
@@ -86,12 +95,13 @@ def publish(
         FakeJobs(*jobs),
         {"Acme": ACME} if companies is None else companies,
         FilePublishedStore(tmp_path),
-        today=date(2026, 12, 9),
+        today=today,
         report=lines.append,
         duplicates=duplicates,
         changes=changes,
         facts_only=facts_only,
         boards=boards,
+        monthly_texts=monthly_texts,
     )
     return failures, lines
 
@@ -145,6 +155,39 @@ def test_writes_a_report_for_each_finished_week(tmp_path):
     reports = sorted(path.name for path in (tmp_path / "published/reports/weekly").iterdir())
     assert reports == ["2026-11-30.json"]
     assert read(tmp_path, "reports/weekly/2026-11-30.json")["closed_job_ids"] == ["hrmos-acme-1"]
+
+
+MONTH_TEXT = {
+    "title": "백엔드 공고가 가장 많았다",
+    "lead": "12월에는 백엔드 공고가 가장 많이 올라왔습니다.",
+    "summary": ["하나입니다.", "둘입니다.", "셋입니다."],
+    "notes": {
+        "scale": "규모입니다.",
+        "language": "언어입니다.",
+        "pay": "연봉입니다.",
+        "engagement": "사업 형태입니다.",
+        "stack": {"backend": "Go가 많습니다.", "frontend": "", "mobile": "", "infra": "", "data": "", "ai": "", "game": ""},
+    },
+}
+
+
+def test_a_month_is_published_once_its_text_is_written_and_complete(tmp_path):
+    january = date(2027, 1, 5)
+    monthly = tmp_path / "published" / "reports" / "monthly"
+
+    _, lines = publish(tmp_path, [raw()], [job()], today=january)
+    assert list(monthly.iterdir()) == []
+    assert "monthly report 2026-12: no text yet, not published" in lines
+
+    unfinished = {**MONTH_TEXT, "summary": ["하나입니다."]}
+    _, lines = publish(tmp_path, [raw()], [job()], today=january, monthly_texts={"2026-12": unfinished})
+    assert list(monthly.iterdir()) == []
+    assert "monthly report 2026-12: not published: summary is not 3 sentences" in lines
+
+    publish(tmp_path, [raw()], [job()], today=january, monthly_texts={"2026-12": MONTH_TEXT})
+    report = read(tmp_path, "reports/monthly/2026-12.json")
+    assert report["text"]["title"] == "백엔드 공고가 가장 많았다"
+    assert (report["open_count"], report["sources"][0]["source"]) == (1, "company_pages")
 
 
 def test_a_closed_posting_loses_its_translated_body(tmp_path):

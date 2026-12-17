@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from konogoro_collector.adapters.claude_code import ClaudeCodeExtractor
+from konogoro_collector.adapters.claude_code import ClaudeCodeExtractor, ClaudeCodeWriter
 from konogoro_collector.core.ports import ExtractionError
 from konogoro_collector.core.models import StackEntry
 from konogoro_collector.core.prompt import build_system_prompt
@@ -104,3 +104,20 @@ def test_a_posting_not_translated_is_asked_for_its_values_only():
     assert json.loads(option(command, "--json-schema")) == {"title": "values"}
     assert kwargs["input"].startswith("<posting>\n本文\n</posting>\n")
     assert "without translation" in kwargs["input"]
+
+
+def test_a_report_draft_is_written_from_the_numbers_alone():
+    calls = []
+    draft = {"title": "제목"}
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        return completed({"is_error": False, "subtype": "success", "structured_output": draft})
+
+    writer = ClaudeCodeWriter("WRITE", {"type": "object"}, run=run)
+    assert writer.write({"month": "2026-12", "new_count": 425}) == draft
+
+    command, kwargs = calls[0]
+    assert option(command, "--system-prompt") == "WRITE"
+    assert option(command, "--tools") == ""
+    assert kwargs["input"] == '<numbers>\n{"month": "2026-12", "new_count": 425}\n</numbers>\n'

@@ -19,6 +19,7 @@ from .extract import QUOTE_FIELDS, job_id_for
 from .models import Change, Company, RawPosting
 from .ports import JobStore, PublishedStore
 from .monthly import monthly_reports
+from .monthly_text import text_errors
 from .report import weekly_reports
 
 EXCLUDED_ROLE = "not_engineering"
@@ -154,6 +155,7 @@ def publish_jobs(
     changes: Mapping[str, Sequence[Change]] | None = None,
     facts_only: Collection[str] = (),
     boards: Collection[str] = (),
+    monthly_texts: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> int:
     """Returns the number of postings whose company is unknown;
     nothing is written when there are any.
@@ -165,7 +167,9 @@ def publish_jobs(
     boards names the job boards: their postings carry employers outside the company list,
     which are published by name alone.
     today is the day in Japan;
-    weekly and monthly reports are written for the weeks and months that ended before it."""
+    weekly and monthly reports are written for the weeks and months that ended before it.
+    monthly_texts is the written part of the monthly reports by month;
+    a month without text, or with text that is incomplete, is not published."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
     for raw in raws:
@@ -197,7 +201,15 @@ def publish_jobs(
         key=lambda summary: (summary["company"], summary["job_id"]),
     )
     weekly = weekly_reports(index, today)
-    monthly = monthly_reports(index, today, boards)
+    monthly = []
+    for numbers in monthly_reports(index, today, boards):
+        text = (monthly_texts or {}).get(numbers["month"])
+        if text is None:
+            report(f"monthly report {numbers['month']}: no text yet, not published")
+        elif errors := text_errors(text):
+            report(f"monthly report {numbers['month']}: not published: {'; '.join(errors)}")
+        else:
+            monthly.append({**numbers, "text": dict(text)})
     published.replace(index, details, weekly, monthly)
     closed = sum(1 for detail in details.values() if detail["status"] == "closed")
     report(
