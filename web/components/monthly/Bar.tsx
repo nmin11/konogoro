@@ -9,6 +9,7 @@ export function Bar({
   note,
   highlight = false,
   mono = false,
+  animate = false,
   labelClass = "basis-[132px]",
 }: {
   label: string;
@@ -20,6 +21,7 @@ export function Bar({
   note?: string;
   highlight?: boolean;
   mono?: boolean;
+  animate?: boolean;
   labelClass?: string;
 }) {
   const deltaTone =
@@ -35,9 +37,12 @@ export function Bar({
       >
         {label}
       </span>
-      <div className="h-[22px] flex-auto overflow-hidden rounded-md bg-[#dcede5]">
+      <div className="h-5.5 flex-auto overflow-hidden rounded-md bg-[#dcede5]">
         <div
-          className={`h-[22px] rounded-md ${highlight ? "bg-accent" : "bg-[#9ccdb8]"}`}
+          className={`h-5.5 rounded-md ${highlight ? "bg-accent" : "bg-[#9ccdb8]"} ${animate
+            ? "transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none starting:w-0!"
+            : ""
+            }`}
           style={{ width: `${Math.max(0, Math.min(100, width))}%` }}
         />
       </div>

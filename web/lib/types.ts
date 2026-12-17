@@ -234,15 +234,24 @@ export interface MonthlyPair<Key extends string = string> {
   previous: number;
 }
 
-/** The roles a monthly report counts on their own: the list's role filters. */
+/** The roles a monthly report counts on their own; game roles go together. */
 export type MonthlyRole =
   | "backend"
   | "frontend"
+  | "fullstack"
   | "mobile"
   | "infra"
+  | "security"
   | "data"
   | "ai"
-  | "game";
+  | "embedded"
+  | "game"
+  | "qa"
+  | "corporate_it"
+  | "erp"
+  | "fde"
+  | "pm"
+  | "manager";
 
 export type LanguageNeed =
   | "no_japanese"

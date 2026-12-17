@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { MonthlyReport, MonthlyRole } from "@/lib/types";
 import {
   MONTHLY_ROLES,
@@ -37,17 +37,29 @@ export function RoleTabs({
           type="button"
           aria-pressed={role === picked}
           onClick={() => onPick(role)}
-          className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm ${
-            role === picked
-              ? "border-ink bg-ink font-medium text-white"
-              : "border-control bg-white text-ink"
-          }`}
+          className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm ${role === picked
+            ? "border-ink bg-ink font-medium text-white"
+            : "border-control bg-white text-ink"
+            }`}
         >
           {MONTHLY_ROLE_LABEL[role]}
         </button>
       ))}
     </div>
   );
+}
+
+/** How long a bar takes to slide to its new width, as the Bar's transition has it. */
+const SLIDE_MS = 500;
+
+/** The role the bars have come to rest on: the one picked, once they have stopped moving. */
+function useSettled(role: MonthlyRole) {
+  const [settled, setSettled] = useState(role);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(role), SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [role]);
+  return settled;
 }
 
 /** The technologies one role's new postings require, and what the bars count. */
@@ -60,7 +72,7 @@ export function StackBars({
 }) {
   const stack = report.stacks[role];
   const name = MONTHLY_ROLE_LABEL[role];
-  // The technology whose share rose most stands out.
+  const atRest = useSettled(role) === role;
   const rise = (tech: (typeof stack.techs)[number]) =>
     share(tech.count, stack.count) - share(tech.previous, stack.previous_count);
   const riser = stack.techs.reduce<(typeof stack.techs)[number] | null>(
@@ -74,9 +86,10 @@ export function StackBars({
           .map((tech) => `${tech.name} ${formatShare(tech.count, stack.count)}`)
           .join(", ")}`}
       >
-        {stack.techs.map((tech) => (
+        {stack.techs.map((tech, place) => (
           <Bar
-            key={tech.name}
+            key={place}
+            animate
             mono
             label={tech.name}
             width={share(tech.count, stack.count)}
@@ -87,7 +100,7 @@ export function StackBars({
               tech.previous,
               stack.previous_count,
             )}
-            highlight={tech === riser}
+            highlight={atRest && tech === riser}
           />
         ))}
       </Bars>

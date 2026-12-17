@@ -16,16 +16,26 @@ from typing import Any
 
 from .report import new_on
 
-# The roles counted on their own, the same choices as the list filter (web/lib/filters.ts).
-# Every other role is counted together as "other".
+# The roles counted on their own, in the order the report shows them.
+# Game roles go together, as in the list filter.
+# The rest (open positions, the few of a kind and what fits no role) are counted together as "other".
 ROLE_GROUPS: dict[str, tuple[str, ...]] = {
     "backend": ("backend",),
     "frontend": ("frontend",),
+    "fullstack": ("fullstack",),
     "mobile": ("mobile",),
     "infra": ("infra",),
+    "security": ("security",),
     "data": ("data",),
     "ai": ("ai",),
+    "embedded": ("embedded",),
     "game": ("game_client", "game_server", "game_other"),
+    "qa": ("qa",),
+    "corporate_it": ("corporate_it",),
+    "erp": ("erp",),
+    "fde": ("fde",),
+    "pm": ("pm",),
+    "manager": ("manager",),
 }
 OTHER = "other"
 COMPANY_PAGES = "company_pages"

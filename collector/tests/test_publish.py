@@ -3,6 +3,7 @@ from datetime import date
 
 from konogoro_collector.adapters.companies import read_companies
 from konogoro_collector.adapters.files import FilePublishedStore
+from konogoro_collector.core.monthly import ROLE_GROUPS
 from konogoro_collector.core.models import Change, Company, RawPosting, Reopening
 from konogoro_collector.core.publish import publish_jobs
 
@@ -166,7 +167,7 @@ MONTH_TEXT = {
         "language": "언어입니다.",
         "pay": "연봉입니다.",
         "engagement": "사업 형태입니다.",
-        "stack": {"backend": "Go가 많습니다.", "frontend": "", "mobile": "", "infra": "", "data": "", "ai": "", "game": ""},
+        "stack": {**dict.fromkeys(ROLE_GROUPS, ""), "backend": "Go가 많습니다."},
     },
 }
 

@@ -1,4 +1,4 @@
-import { ROLE_FILTER_LABEL } from "./labels";
+import { ROLE_FILTER_LABEL, ROLE_LABEL } from "./labels";
 import type {
   Engagement,
   ExperienceBand,
@@ -7,12 +7,30 @@ import type {
   MonthlyRole,
 } from "./types";
 
-export const MONTHLY_ROLES = Object.keys(ROLE_FILTER_LABEL) as MonthlyRole[];
-
+/** In the order the report shows them, the collector's ROLE_GROUPS. */
 export const MONTHLY_ROLE_LABEL: Record<MonthlyRole | "other", string> = {
-  ...ROLE_FILTER_LABEL,
+  backend: ROLE_LABEL.backend,
+  frontend: ROLE_LABEL.frontend,
+  fullstack: ROLE_LABEL.fullstack,
+  mobile: ROLE_LABEL.mobile,
+  infra: ROLE_LABEL.infra,
+  security: ROLE_LABEL.security,
+  data: ROLE_LABEL.data,
+  ai: ROLE_LABEL.ai,
+  embedded: ROLE_LABEL.embedded,
+  game: ROLE_FILTER_LABEL.game,
+  qa: ROLE_LABEL.qa,
+  corporate_it: ROLE_LABEL.corporate_it,
+  erp: ROLE_LABEL.erp,
+  fde: ROLE_LABEL.fde,
+  pm: ROLE_LABEL.pm,
+  manager: ROLE_LABEL.manager,
   other: "그 밖의 직군",
 };
+
+export const MONTHLY_ROLES = (
+  Object.keys(MONTHLY_ROLE_LABEL) as (MonthlyRole | "other")[]
+).filter((role): role is MonthlyRole => role !== "other");
 
 export const EXPERIENCE_LABEL: Record<ExperienceBand, string> = {
   none: "경력 불문",

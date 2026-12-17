@@ -50,7 +50,7 @@ def test_counts_the_month_against_the_one_before():
         summary("go-1", stack_required=["Go"], stack_any_of=[["AWS", "GCP"]], salary_min=600, salary_max=900),
         summary("go-2", stack_required=["Go", "AWS"], experience_years_min=3, salary_min=700, salary_max=1000),
         summary("game", role="game_server", engagement=None, experience_years_min=0),
-        summary("pm", role="pm", engagement="onsite", company="Dispatch"),
+        summary("any", role="open", engagement="onsite", company="Dispatch"),
         summary("before", posted_at="2026-11-20", stack_required=["Java"], experience_years_min=5),
         summary("next", posted_at="2027-01-02"),
     ]
