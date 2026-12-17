@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { listMonthlyReports } from "@/lib/data";
+import { monthlyPath } from "@/lib/monthly";
 
 const notoSansKr = Noto_Sans_KR({
   weight: ["400", "500", "700"],
@@ -30,14 +32,15 @@ export const metadata: Metadata = {
     "일본 기업의 개발자 채용 공고를 한국어로 옮겨 정리합니다. 각 공고에서 원문으로 이동할 수 있습니다.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [monthly] = await listMonthlyReports();
   return (
     <html
       lang="ko"
       className={`${notoSansKr.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-[15px] leading-[1.6]">
-        <SiteHeader />
+        <SiteHeader reportHref={monthly && monthlyPath(monthly)} />
         <main className="flex-auto">{children}</main>
         <SiteFooter />
       </body>
