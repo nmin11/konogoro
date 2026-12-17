@@ -109,6 +109,7 @@ export type Disclosure = "full" | "facts";
 /** One entry of published/jobs.json. */
 export interface JobSummary extends JobFacts {
   job_id: string;
+  source: string;
   status: JobStatus;
   closed_at: string | null;
   company: string;
@@ -224,4 +225,113 @@ export interface WeeklyReport {
   new_job_ids: string[];
   closed_job_ids: string[];
   notable: NotableChange[];
+}
+
+/** A count for this month and the same count for the month before. */
+export interface MonthlyPair<Key extends string = string> {
+  key: Key;
+  count: number;
+  previous: number;
+}
+
+/** The roles a monthly report counts on their own: the list's role filters. */
+export type MonthlyRole =
+  | "backend"
+  | "frontend"
+  | "mobile"
+  | "infra"
+  | "data"
+  | "ai"
+  | "game";
+
+export type LanguageNeed =
+  | "no_japanese"
+  | "either"
+  | "conversational"
+  | "business"
+  | "unstated_en"
+  | "unstated_ja";
+
+export type ExperienceBand = "none" | "1-2" | "3-4" | "5+";
+
+/** Yearly pay in units of 10,000 yen, over the postings that state it. */
+export interface MonthlySalary {
+  count: number;
+  stated: number;
+  min_median: number | null;
+  max_median: number | null;
+}
+
+/** The written part: drafted by a model from the numbers, checked by a person. */
+export interface MonthlyText {
+  title: string;
+  lead: string;
+  summary: string[];
+  notes: {
+    scale: string;
+    language: string;
+    pay: string;
+    engagement: string;
+    stack: Record<MonthlyRole, string>;
+  };
+}
+
+/**
+ * published/reports/monthly/<month>.json: one finished month in Japan.
+ * New postings are counted against the month before;
+ * language and sources are counted over what was open when the month ended.
+ */
+export interface MonthlyReport {
+  month: string;
+  start: string;
+  end: string;
+  previous_month: string;
+  /** The month before began before collection did, so its counts are short. */
+  previous_partial: boolean;
+  new_count: number;
+  previous_new_count: number;
+  open_count: number;
+  roles: MonthlyPair<MonthlyRole | "other">[];
+  stacks: Record<
+    MonthlyRole,
+    {
+      count: number;
+      previous_count: number;
+      techs: { name: string; count: number; previous: number }[];
+    }
+  >;
+  language: {
+    needs: { key: LanguageNeed; count: number }[];
+    english_business: number;
+    english_stated: number;
+    overseas_yes: number;
+    overseas_stated: number;
+    visa_yes: number;
+    visa_stated: number;
+  };
+  experience: {
+    stated: number;
+    previous_stated: number;
+    bands: MonthlyPair<ExperienceBand>[];
+  };
+  salary: {
+    all: MonthlySalary;
+    roles: ({ key: MonthlyRole } & MonthlySalary)[];
+  };
+  engagement: MonthlyPair<Engagement>[];
+  companies: {
+    company: string;
+    count: number;
+    roles: Role[];
+    engagement: Engagement;
+  }[];
+  /** Largest first. */
+  sources: {
+    source: string;
+    new: number;
+    open: number;
+    companies: number;
+    facts_only: boolean;
+  }[];
+  text: MonthlyText;
 }

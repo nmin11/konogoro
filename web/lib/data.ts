@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import type { JobDetail, JobSummary, WeeklyReport } from "./types";
+import type { JobDetail, JobSummary, MonthlyReport, WeeklyReport } from "./types";
 
 // konogoro-data is a separate private repository,
 // checked out next to this one by default.
@@ -65,16 +65,26 @@ export const getJob = cache(
     readPublished<JobDetail>(path.join("jobs", `${jobId}.json`)),
 );
 
-/** Newest week first. Empty until the first whole week has been collected. */
-export const listWeeklyReports = cache(async (): Promise<WeeklyReport[]> => {
-  const directory = path.join("reports", "weekly");
+async function readReports<T>(kind: "weekly" | "monthly"): Promise<T[]> {
+  const directory = path.join("reports", kind);
   const names = await readdir(path.join(DATA_DIR, "published", directory)).catch(
     () => [] as string[],
   );
-  const reports = await Promise.all(
+  return Promise.all(
     names
       .filter((name) => name.endsWith(".json"))
-      .map((name) => readPublished<WeeklyReport>(path.join(directory, name))),
+      .map((name) => readPublished<T>(path.join(directory, name))),
   );
+}
+
+/** Newest week first. Empty until the first whole week has been collected. */
+export const listWeeklyReports = cache(async (): Promise<WeeklyReport[]> => {
+  const reports = await readReports<WeeklyReport>("weekly");
   return reports.sort((a, b) => b.start.localeCompare(a.start));
+});
+
+/** Newest month first. Empty until the first whole month has its text. */
+export const listMonthlyReports = cache(async (): Promise<MonthlyReport[]> => {
+  const reports = await readReports<MonthlyReport>("monthly");
+  return reports.sort((a, b) => b.month.localeCompare(a.month));
 });
