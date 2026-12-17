@@ -6,8 +6,9 @@
 ## 기업의 채용 페이지
 
 - 채용 시스템별 수집기로 읽고 전문을 번역
-- 수집기가 있는 시스템: HRMOS, Greenhouse, Lever, Workable, HERP, Talentio, axol
-- 자사 사이트에 직접 쓰는 기업은 기업별 수집기: Sakura Internet, LINE Yahoo, Recruit
+- 수집기가 있는 시스템: HRMOS, Greenhouse, Lever, Workable, HERP, Talentio
+  - axol과 Recruit 자사 사이트는 수집기만 있고 대상은 없음(보류)
+- 자사 사이트에 직접 쓰는 기업은 기업별 수집기: Sakura Internet, LINE Yahoo
 - 기업별 채용 시스템은 `docs/companies.csv`의 채용 페이지와 비고
 - HRMOS는 회사 이름과 슬러그가 다른 곳이 있음 (CyberAgent는 `cyberagent-group`)
 - 기간으로 자르지 않고 열린 공고를 전부 수집
@@ -64,7 +65,11 @@
 - 분류가 `エンジニアリング`인 69건만 수집
 - 페이지에 날짜가 없어 게시일 없음
 
-### 자사 사이트 (Recruit)
+### 자사 사이트 (Recruit) - 보류
+
+- 보류 (12-17): GitHub Actions에서의 목록 요청에 403. 로컬에서는 정상
+  - 일일 작업이 읽지 못하는 곳은 수집하지 않음. 주소를 바꾸거나 브라우저인 척하는 것은 차단 우회
+  - 5건뿐이라 손으로 수집할 가치가 낮음. 수집했던 5건은 삭제
 
 - robots.txt (12-17): `/wp-*`만 금지
 - 목록은 직종별(`/position/job-<번호>/`)이고 20건씩 나뉨. 전체 26건
@@ -72,12 +77,15 @@
   - 한 공고가 여러 자리를 묶은 모집
 - 페이지에 날짜가 없어 게시일 없음
 
-### axol
+### axol - 보류
+
+- 보류 (12-17): KDDI의 목록 요청이 GitHub Actions에서 403. 사유와 기준은 Recruit와 같음
+  - 수집했던 50건은 삭제
 
 - robots.txt (12-17): 없음(404)
 - 기업의 목록 한 장(`job.axol.jp/<경로>/job/list`)에 열린 공고가 분류별로 전부 있음
 - 공고 페이지는 항목 이름과 값의 나열. 날짜가 없어 게시일 없음
-- 수집 대상: KDDI(`hy/c/kddi`). 115건 중 기술 관련 분류 11개의 50건
+- 조사한 기업: KDDI(`hy/c/kddi`). 115건 중 기술 관련 분류 11개의 50건
 - Denso는 같은 경로 규칙으로는 없음(404). 주소 미확인
 
 ### 남은 기업 (12-17 조사)

@@ -13,7 +13,7 @@
 - [ ] 일일 수집의 소요 시간 확인: 60분 제한을 넘겨 180분으로 늘림 (12-17)
   - 실제 소요 시간은 미확인. 길면 사이트별로 동시에 읽도록 변경
 - [ ] 출처 확대 5의 나머지: jposting(IIJ, NRI, Fast Retailing), e2R(Nintendo, Hitachi), 그 밖의 자사 사이트, 채용 페이지 미확인 10곳
-  - 보류: Rakuten(Workday가 요청을 막음), Panasonic(제조 직무가 섞임), Denso(주소 미확인)
+  - 보류: KDDI·Recruit(일일 작업에서 403), Rakuten(Workday가 요청을 막음), Panasonic(제조 직무가 섞임), Denso(주소 미확인)
 - [ ] W7 월간 리포트
 - [ ] 블로그 수집: 트렌드를 볼 주간 대표 블로그 글 (12-17 요청, W7 다음)
   - `CLAUDE.md`의 "지금은 만들지 않는 것"에서 블로그 수집을 뺄 때 함께 정리
@@ -59,6 +59,7 @@
 | 새 출처 추출과 재추출 | 12-17 | SmartHR·GMO Pepabo·Hatena 56건과 Sakura Internet 52건을 Opus로 추출. Forkwell·Japan Dev의 Sonnet 추출분 580건을 Opus로 다시 추출. 번역에 한자가 남은 공고는 Green을 뺀 전 출처에서 0건 |
 | 출처 확대 5 (1) | 12-17 | LINE Yahoo(엔지니어링 69건)와 Recruit(기술직 5건)의 자사 사이트 수집기, axol 수집기로 KDDI(50건). HRMOS에 GREE, Nikkei 추가. 남은 기업의 조사 결과는 `docs/sources.md` |
 | 출처 확대 5 (1)의 추출 | 12-17 | 126건 추출. 일일 작업이 Workable 파일 이름의 대소문자 차이로 실패해 이름을 소문자로 정리 |
+| KDDI·Recruit 보류 | 12-17 | GitHub Actions에서 두 곳의 목록이 403. 대상에서 빼고 수집한 55건 삭제. 사유는 `docs/sources.md` |
 
 ## 열린 질문
 

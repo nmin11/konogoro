@@ -306,32 +306,11 @@ list_urls = [
 ]
 title_filter = "engineering"
 
-[[axol]]
-company = "KDDI"
-path = "hy/c/kddi"
-categories = [
-    "プロダクトマネージャー",
-    "プロダクト・サービス開発",
-    "社内システム企画",
-    "ITコンサルタント",
-    "システム・ITアーキテクト",
-    "SE（Web・オープン・モバイル系）",
-    "プロジェクトマネージャー・プロジェクトリーダー",
-    "AI・データサイエンティスト",
-    "セキュリティエンジニア",
-    "クラウドエンジニア",
-    "インフラエンジニア",
-]
-
 # Companies that write their postings on their own site.
 
 [[lycorp]]
 company = "LINE Yahoo"
 categories = ["エンジニアリング"]
-
-[[recruit]]
-company = "Recruit"
-job_groups = [200] # テクノロジー職
 
 [[sakura]]
 company = "Sakura Internet"
