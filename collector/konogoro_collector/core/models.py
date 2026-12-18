@@ -98,3 +98,14 @@ class Company:
     careers_url: str | None
     remote: str | None
     remote_source: str | None
+
+
+@dataclass(frozen=True)
+class Article:
+    """An article as a list of widely read ones shows it."""
+
+    url: str
+    title: str
+    posted_at: str
+    bookmarks: int
+    category: str

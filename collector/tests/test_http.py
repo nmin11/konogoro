@@ -118,3 +118,15 @@ def test_threads_asking_one_host_keep_the_interval():
     assert len(times) >= 10
     # Sent a moment after its turn was taken, so allow for a late start.
     assert min(gaps) >= 0.05
+
+
+def test_waits_as_long_as_robots_asks():
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /api/\nCrawl-delay: 5")
+        return httpx.Response(200, text="ok")
+
+    client, sleeps = make_client(handler)
+    client.get("https://example.com/a")
+    client.get("https://example.com/b")
+    assert sleeps == [5.0, 5.0]

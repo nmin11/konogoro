@@ -31,6 +31,7 @@ docs/        정의서와 기업 목록
 ```
 raw/<source>/<source_id>.txt      수집한 원문
 jobs/<job_id>.json                추출 결과와 번역
+articles/<월>.json                많이 읽힌 글의 주소, 제목, 북마크 수
 published/jobs.json               공개용 목록 (필터와 집계에 쓰는 항목)
 published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고는 번역 본문 없음)
 published/reports/weekly/<월요일>.json   주간 리포트의 집계 (끝난 주마다 하나)
@@ -54,10 +55,12 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 
 - robots.txt를 따름
 - 요청 사이에 간격을 둬서, 한 출처에 초당 한 번을 넘기지 않도록
+  - robots.txt의 `Crawl-delay`가 더 길면 그 간격을 따름
 - User-Agent에 서비스 이름과 연락처 기입
 - 로그인이 필요한 페이지는 수집하지 않음
 - 공고 목록은 기업 페이지나 사이트맵에서 얻고 검색 결과는 사용하지 않음
 - 원문은 저장만 하고 비공개, 사이트에는 항목별 번역과 원문 링크만 삽입
+- 많이 읽힌 글은 하테나 북마크의 인기 글 목록에서만 읽고, 글의 본문은 받지 않음
 
 ## 추출 원칙
 
@@ -94,7 +97,6 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 
 - 중복의 자동 판정 (출처가 하나일 때는 필요 없음)
   - 일·영 두 판으로 올라온 공고는 사람이 확인한 짝(`konogoro-data/duplicates.csv`)만 `publish`가 하나로 공개
-- 블로그 수집
 
 ## 기술 선택
 
@@ -105,7 +107,7 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - Next.js 16은 이전 판과 규칙이 다르므로, 코드를 쓰기 전에 `web/node_modules/next/dist/docs/`의 해당 문서 확인
 - 수집과 배포는 GitHub Actions에서 매일 실행 (`.github/workflows/daily.yml`)
   - 일본 시간 6시 30분에 Cloudflare Worker(`infra/wake.js`)가 시작시킴. GitHub의 예약은 몇 시간씩 늦어 쓰지 않음
-  - `collect` 작업이 원문을 수집하고, 이어서 `deploy` 작업이 `publish`, 빌드, 업로드를 처리
+  - `collect` 작업이 많이 읽힌 글(`collect-articles`)과 원문을 수집하고, 이어서 `deploy` 작업이 `publish`, 빌드, 업로드를 처리
   - 모델을 쓰지 않으므로 API 키가 필요 없음
   - 수집 코드는 Actions 전용 기능에 의존하지 않는 일반 스크립트로 구성
 - 추출과 번역은 로컬에서 Claude Code CLI로 실행하고, 구조화 출력으로 받음

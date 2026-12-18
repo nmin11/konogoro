@@ -8,7 +8,7 @@ Those live in sources/ and adapters/.
 from collections.abc import Collection, Sequence
 from typing import Any, Protocol
 
-from .models import Change, Posting, PostingRef, RawPosting, SaveStatus, Target
+from .models import Article, Change, Posting, PostingRef, RawPosting, SaveStatus, Target
 
 
 class SourceError(Exception):
@@ -125,3 +125,21 @@ class PublishedStore(Protocol):
 class JobValidator(Protocol):
     def errors(self, job: dict[str, Any]) -> list[str]:
         """Violations of schema/job.schema.json, empty when valid."""
+
+
+class ArticleList(Protocol):
+    """A site that ranks what developers are reading, whoever wrote it."""
+
+    name: str
+
+    def list_articles(self) -> list[Article]:
+        """The articles on the lists today, once per list an article is on.
+        Raises SourceError."""
+
+
+class ArticleStore(Protocol):
+    def record(self, articles: Sequence[Article]) -> int:
+        """Keep the articles with today's bookmark counts.
+        Returns how many were not on record before."""
+
+    def flush(self) -> None: ...

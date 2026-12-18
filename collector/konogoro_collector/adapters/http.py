@@ -1,7 +1,7 @@
 """HTTP client that follows the collection rules in CLAUDE.md.
 
 - obeys robots.txt
-- waits between requests to the same host
+- waits between requests to the same host, longer when robots.txt asks for it
 - identifies itself with the service name and a contact
 
 One client is shared by the threads that read different sources.
@@ -60,6 +60,7 @@ class PoliteClient:
         self._last_request: dict[str, float] = {}
         self._turns: dict[str, threading.Lock] = {}
         self._robots: dict[str, RobotFileParser] = {}
+        self._crawl_delays: dict[str, float] = {}
 
     def close(self) -> None:
         self._http.close()
@@ -104,6 +105,8 @@ class PoliteClient:
         else:
             raise DisallowedError(f"robots.txt returned {response.status_code}: {robots_url}")
         self._robots[origin] = parser
+        if delay := parser.crawl_delay(ROBOTS_TOKEN):
+            self._crawl_delays[parts.netloc] = float(delay)
         return parser
 
     def _request(self, url: str) -> httpx.Response:
@@ -126,7 +129,8 @@ class PoliteClient:
         with self._turns.setdefault(host, threading.Lock()):
             last = self._last_request.get(host)
             if last is not None:
-                remaining = self._min_interval - (self._clock() - last)
+                interval = max(self._min_interval, self._crawl_delays.get(host, 0))
+                remaining = interval - (self._clock() - last)
                 if remaining > 0:
                     self._sleep(remaining)
             self._last_request[host] = self._clock()

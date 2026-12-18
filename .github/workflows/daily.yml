@@ -1,6 +1,6 @@
 name: daily
 
-# Every morning: fetch raw posting text, then rebuild and upload the site.
+# Every morning: fetch raw posting text and the articles being read, then rebuild and upload the site.
 # The two are separate jobs so each has its own log.
 # No model is involved, so this needs no API key.
 # Extraction and translation are run by hand on a local machine;
@@ -35,7 +35,13 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.0
 
+      # Two list pages, read first so the long collection cannot crowd them out.
+      - name: Collect articles
+        working-directory: collector
+        run: uv run --locked --no-dev python -m konogoro_collector.cli collect-articles --data-dir ../data
+
       - name: Collect
+        if: ${{ !cancelled() }}
         working-directory: collector
         run: uv run --locked --no-dev python -m konogoro_collector.cli collect --data-dir ../data
 
@@ -44,7 +50,7 @@ jobs:
         if: always()
         working-directory: data
         run: |
-          git add raw
+          git add raw articles
           if git diff --cached --quiet; then
             echo "nothing collected"
             exit 0

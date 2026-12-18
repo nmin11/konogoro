@@ -1,6 +1,7 @@
 """Command line entry point.
 
     uv run python -m konogoro_collector.cli collect --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli collect-articles --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli backfill --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli tidy --data-dir ../../konogoro-data
@@ -8,7 +9,7 @@
     uv run python -m konogoro_collector.cli publish --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli draft-monthly --month 2026-12 --data-dir ../../konogoro-data
 
-collect needs no credentials. extract, backfill and draft-monthly run through the local Claude Code CLI.
+collect and collect-articles need no credentials. extract, backfill and draft-monthly run through the local Claude Code CLI.
 """
 
 import argparse
@@ -99,6 +100,19 @@ def run_collect(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         if unknown := sorted({target.source for target in targets} - sources.keys()):
             parser.error(f"targets.toml names sources without a collector: {unknown}")
         return collect(targets, sources, FileRawStore(args.data_dir), limit=args.limit)
+    finally:
+        client.close()
+
+
+def run_collect_articles(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.article_files import FileArticleStore
+    from .adapters.http import PoliteClient
+    from .core.articles import collect_articles
+    from .sources.hatena import HatenaSource
+
+    client = PoliteClient()
+    try:
+        return collect_articles([HatenaSource(client)], FileArticleStore(args.data_dir))
     finally:
         client.close()
 
@@ -275,6 +289,13 @@ def main() -> int:
     collect.add_argument("--company", help="collect only this company")
     collect.add_argument("--limit", type=int, help="fetch at most this many postings per company")
     collect.set_defaults(run=run_collect)
+
+    articles = commands.add_parser(
+        "collect-articles",
+        parents=[common],
+        help="note the articles developers are reading, with their bookmark counts",
+    )
+    articles.set_defaults(run=run_collect_articles)
 
     extract = commands.add_parser(
         "extract", parents=[common], help="extract and translate collected postings"
