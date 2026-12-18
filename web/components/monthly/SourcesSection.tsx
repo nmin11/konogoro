@@ -14,7 +14,7 @@ export function SourcesSection({ report }: { report: MonthlyReport }) {
   const before = shortMonth(report.previous_month);
   return (
     <ReportSection
-      number={7}
+      number={8}
       title="수집 기준과 한계"
       lead="이 리포트의 숫자를 읽기 전에 알아둘 점"
     >
@@ -33,7 +33,7 @@ export function SourcesSection({ report }: { report: MonthlyReport }) {
           ],
         }))}
       />
-      <ul className="flex max-w-[680px] list-disc flex-col gap-2 pl-5">
+      <ul className="flex max-w-170 list-disc flex-col gap-2 pl-5">
         {report.previous_partial && (
           <li>
             수집을 시작하기 전에 이미 내려간 {before} 공고는 세지 못했습니다.{" "}

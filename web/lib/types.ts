@@ -214,8 +214,8 @@ export interface NotableChange {
   count: number;
 }
 
-/** An article many developers bookmarked, named by a weekly report. */
-export interface WeeklyArticle {
+/** An article many developers bookmarked, named by a weekly or monthly report. */
+export interface ReadArticle {
   url: string;
   title: string;
   title_ko?: string;
@@ -233,7 +233,7 @@ export interface WeeklyReport {
   new_job_ids: string[];
   closed_job_ids: string[];
   notable: NotableChange[];
-  articles?: WeeklyArticle[];
+  articles?: ReadArticle[];
 }
 
 /** A count for this month and the same count for the month before. */
@@ -344,6 +344,8 @@ export interface MonthlyReport {
     engagement: Engagement;
   }[];
   /** Largest first. */
+  /** The widely read articles the month's text names. Absent from reports published before there were any. */
+  articles?: ReadArticle[];
   sources: {
     source: string;
     new: number;

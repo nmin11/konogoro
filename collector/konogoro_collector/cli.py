@@ -278,13 +278,16 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 
 def run_draft_monthly(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Counts the month from the list as last published, so run publish first.
-    The month need not have ended: a draft of the month so far shows what the report will say."""
+    The month need not have ended: a draft of the month so far shows what the report will say.
+    The draft also lists the month's most read articles, whose titles are then translated."""
     from datetime import date
 
+    from .adapters.article_files import FileArticleStore
     from .adapters.claude_code import ClaudeCodeWriter
+    from .adapters.excluded_sites import read_excluded_sites
     from .adapters.files import FilePublishedStore
     from .adapters.monthly_texts import has_monthly_text, write_monthly_text
-    from .core.monthly import monthly_report
+    from .core.monthly import article_candidates, monthly_report
     from .core.monthly_text import TEXT_SCHEMA, WRITER_PROMPT, text_errors
     from .core.ports import ExtractionError
     from .sources.disclosure import BOARDS
@@ -305,11 +308,20 @@ def run_draft_monthly(args: argparse.Namespace, parser: argparse.ArgumentParser)
     except ExtractionError as error:
         print(f"no draft: {error}")
         return 1
+    text["articles"] = [
+        {"url": article["url"], "title": article["title"]}
+        for article in article_candidates(
+            FileArticleStore(args.data_dir).read_all(),
+            first,
+            read_excluded_sites(EXCLUDED_SITES_PATH),
+        )
+    ]
     path = write_monthly_text(args.data_dir, args.month, text)
     for error in text_errors(text):
         print(f"to fix by hand: {error}")
     print(f"draft written to {path}; check it against the numbers before publishing")
-    return 0
+    print(f"articles: {len(text['articles'])} candidates listed; keep about five")
+    return run_translate_titles(args, parser)
 
 
 def main() -> int:

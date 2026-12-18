@@ -179,14 +179,15 @@ def test_translates_the_titles_a_report_may_name_and_again_when_a_title_changes(
         return reports
 
     reports = run()
-    # Every week so far, the top of each with two to spare; never an excluded site.
+    # The top of every week so far with two to spare, then each month's candidates;
+    # each once, and never an excluded site.
     assert asked[0] == [
         "https://old.example/a",
         "https://zenn.dev/a",
         "https://tech.example.jp/a",
-        *(f"https://low{n}.example/a" for n in range(3)),
+        *(f"https://low{n}.example/a" for n in range(6)),
     ]
-    assert [line.split(":")[0] for line in reports] == ["kana left", *["no translation"] * 3]
+    assert [line.split(":")[0] for line in reports] == ["kana left", *["no translation"] * 6]
 
     named = with_korean_titles(articles, read_article_titles(tmp_path))
     (report,) = weekly_reports(

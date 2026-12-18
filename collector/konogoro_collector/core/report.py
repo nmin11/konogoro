@@ -25,6 +25,14 @@ TOP_ARTICLES = 3
 WEEK = timedelta(days=7)
 
 
+def named_article(article: Mapping[str, Any]) -> dict[str, str]:
+    """What a report publishes of an article: no count, and the Korean title once there is one."""
+    named = {"url": article["url"], "title": article["title"], "site": article["site"]}
+    if article.get("title_ko"):
+        named["title_ko"] = article["title_ko"]
+    return named
+
+
 def top_articles(
     articles: Iterable[Mapping[str, Any]],
     first: str,
@@ -46,9 +54,7 @@ def top_articles(
             site == excluded or site.endswith(f".{excluded}") for excluded in excluded_sites
         ):
             continue
-        picked[site] = {"url": article["url"], "title": article["title"], "site": site}
-        if article.get("title_ko"):
-            picked[site]["title_ko"] = article["title_ko"]
+        picked[site] = named_article(article)
         if len(picked) == limit:
             break
     return list(picked.values())

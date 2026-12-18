@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { MonthlyReport } from "@/lib/types";
 import { monthlyPath } from "@/lib/monthly";
+import { ArticlesSection } from "./ArticlesSection";
 import { CompaniesSection } from "./CompaniesSection";
 import { Contents } from "./Contents";
 import { EngagementSection } from "./EngagementSection";
@@ -22,7 +23,7 @@ export function MonthlyReportView({
   return (
     <>
       <MonthlyHeader report={report} />
-      <div className="mx-auto flex max-w-280 flex-wrap items-start gap-14 px-6 pt-12 pb-[72px]">
+      <div className="mx-auto flex max-w-280 flex-wrap items-start gap-14 px-6 pt-12 pb-18">
         <Contents />
         <article className="flex min-w-0 flex-[999_1_600px] flex-col gap-14">
           <ScaleSection report={report} />
@@ -31,6 +32,7 @@ export function MonthlyReportView({
           <PaySection report={report} />
           <EngagementSection report={report} />
           <CompaniesSection report={report} />
+          <ArticlesSection report={report} />
           <SourcesSection report={report} />
           <div className="flex flex-wrap justify-between gap-3 border-t border-line pt-5">
             {previous ? (

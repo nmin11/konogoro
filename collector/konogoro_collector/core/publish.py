@@ -18,7 +18,7 @@ from .changes import FIELDS, change_events
 from .extract import QUOTE_FIELDS, job_id_for
 from .models import Change, Company, RawPosting
 from .ports import JobStore, PublishedStore
-from .monthly import monthly_reports
+from .monthly import monthly_reports, picked_articles
 from .monthly_text import text_errors
 from .report import weekly_reports
 
@@ -172,8 +172,8 @@ def publish_jobs(
     weekly and monthly reports are written for the weeks and months that ended before it.
     monthly_texts is the written part of the monthly reports by month;
     a month without text, or with text that is incomplete, is not published.
-    articles are the widely read articles on record, of which each week names the top few;
-    excluded_sites are never named."""
+    articles are the widely read articles on record: each week names the top few,
+    and a month names those its text lists. excluded_sites are never named by a week."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
     for raw in raws:
@@ -213,7 +213,9 @@ def publish_jobs(
         elif errors := text_errors(text):
             report(f"monthly report {numbers['month']}: not published: {'; '.join(errors)}")
         else:
-            monthly.append({**numbers, "text": dict(text)})
+            written = {key: value for key, value in text.items() if key != "articles"}
+            named = picked_articles(text.get("articles", []), articles)
+            monthly.append({**numbers, "text": written, "articles": named})
     published.replace(index, details, weekly, monthly)
     closed = sum(1 for detail in details.values() if detail["status"] == "closed")
     report(

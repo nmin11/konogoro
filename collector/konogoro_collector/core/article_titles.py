@@ -1,7 +1,8 @@
 """Korean titles for the articles a report names.
 
 Only articles likely to be named are translated: the top few of every week so far,
-with some to spare, since a week's order still moves while its counts grow.
+with some to spare, since a week's order still moves while its counts grow,
+and the candidates of every month.
 A translation belongs to the title it was made from;
 when the page changes its title, the article is translated again.
 """
@@ -10,6 +11,7 @@ from collections.abc import Callable, Collection, Mapping
 from datetime import date, timedelta
 from typing import Any
 
+from .monthly import article_candidates
 from .report import TOP_ARTICLES, WEEK, top_articles
 from .tidy import has_bare_kana
 
@@ -57,23 +59,30 @@ def titles_wanted(
     excluded_sites: Collection[str],
     translated: Mapping[str, Mapping[str, str]],
 ) -> list[dict[str, str]]:
-    """The articles a weekly report may name whose present title has no translation."""
+    """The articles a weekly or monthly report may name whose present title has no translation,
+    each once."""
     if not articles:
         return []
     began = date.fromisoformat(min(article["posted_at"] for article in articles))
+    named: dict[str, str] = {}
     start = began - timedelta(days=began.weekday())
-    wanted = []
     while start <= today:
         last = start + WEEK - timedelta(days=1)
-        wanted += [
-            {"url": article["url"], "title": article["title"]}
-            for article in top_articles(
-                articles, start.isoformat(), last.isoformat(), excluded_sites, TOP_ARTICLES + SPARE
-            )
-            if translated.get(article["url"], {}).get("title") != article["title"]
-        ]
+        for article in top_articles(
+            articles, start.isoformat(), last.isoformat(), excluded_sites, TOP_ARTICLES + SPARE
+        ):
+            named.setdefault(article["url"], article["title"])
         start += WEEK
-    return wanted
+    month = began.replace(day=1)
+    while month <= today:
+        for article in article_candidates(articles, month, excluded_sites):
+            named.setdefault(article["url"], article["title"])
+        month = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return [
+        {"url": url, "title": title}
+        for url, title in named.items()
+        if translated.get(url, {}).get("title") != title
+    ]
 
 
 def translate_titles(

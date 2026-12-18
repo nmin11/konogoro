@@ -88,7 +88,7 @@ class FakeJobs:
 
 def publish(
     tmp_path, raws, jobs, companies=None, duplicates=None, changes=None, facts_only=(), boards=(),
-    today=date(2026, 12, 9), monthly_texts=None,
+    today=date(2026, 12, 9), monthly_texts=None, articles=(),
 ) -> tuple[int, list[str]]:
     lines = []
     failures = publish_jobs(
@@ -103,6 +103,7 @@ def publish(
         facts_only=facts_only,
         boards=boards,
         monthly_texts=monthly_texts,
+        articles=articles,
     )
     return failures, lines
 
@@ -189,6 +190,26 @@ def test_a_month_is_published_once_its_text_is_written_and_complete(tmp_path):
     report = read(tmp_path, "reports/monthly/2026-12.json")
     assert report["text"]["title"] == "백엔드 공고가 가장 많았다"
     assert (report["open_count"], report["sources"][0]["source"]) == (1, "company_pages")
+    assert report["articles"] == []
+
+    # The text lists the articles a person kept; they are published in that order, without counts.
+    def article(name, **fields):
+        return {"url": f"https://{name}.example/a", "site": f"{name}.example", "title": name,
+                "posted_at": "2026-12-10", "bookmarks": 100, **fields}
+
+    picks = [{"url": "https://kept.example/a", "title": "kept"}, {"url": "https://gone.example/a"},
+             {"url": "https://top.example/a"}]
+    publish(
+        tmp_path, [raw()], [job()], today=january,
+        monthly_texts={"2026-12": {**MONTH_TEXT, "articles": picks}},
+        articles=[article("top", bookmarks=900), article("kept", title_ko="남긴 글"), article("dropped")],
+    )
+    report = read(tmp_path, "reports/monthly/2026-12.json")
+    assert report["articles"] == [
+        {"url": "https://kept.example/a", "title": "kept", "site": "kept.example", "title_ko": "남긴 글"},
+        {"url": "https://top.example/a", "title": "top", "site": "top.example"},
+    ]
+    assert "articles" not in report["text"]
 
 
 def test_a_closed_posting_loses_its_translated_body(tmp_path):

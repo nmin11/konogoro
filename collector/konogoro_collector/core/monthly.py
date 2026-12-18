@@ -4,6 +4,9 @@ A month is a calendar month in Japan, and only finished months are reported,
 starting with the first month the collector watched from its first day.
 Every run counts every month again, like the weekly reports.
 
+A month also names a few widely read articles: the most bookmarked are offered as candidates
+when the text is drafted, and the person checking it keeps the ones worth naming.
+
 Postings that went up in the month show where hiring is heading;
 postings open at its end show what a reader can apply to.
 The two are kept apart: many postings stay open for years.
@@ -14,7 +17,7 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import date, timedelta
 from typing import Any
 
-from .report import new_on
+from .report import named_article, new_on, top_articles
 
 # The roles counted on their own, in the order the report shows them.
 # Game roles go together, as in the list filter.
@@ -39,6 +42,10 @@ ROLE_GROUPS: dict[str, tuple[str, ...]] = {
 }
 OTHER = "other"
 COMPANY_PAGES = "company_pages"
+
+# The month's most read articles are offered to the person who checks the text,
+# who keeps the few that show where the industry's attention was.
+ARTICLE_CANDIDATES = 10
 
 TOP_TECHS = 6
 TOP_COMPANIES = 8
@@ -229,6 +236,25 @@ def monthly_report(
             for source, count in sorted(open_by_source.items(), key=lambda item: (-item[1], item[0]))
         ],
     }
+
+
+def article_candidates(
+    articles: Iterable[Mapping[str, Any]], first: date, excluded_sites: Collection[str] = ()
+) -> list[dict[str, str]]:
+    """The most read articles that appeared in the month starting on first, one per site."""
+    last = _next_month(first) - timedelta(days=1)
+    return top_articles(
+        articles, first.isoformat(), last.isoformat(), excluded_sites, ARTICLE_CANDIDATES
+    )
+
+
+def picked_articles(
+    picks: Iterable[Mapping[str, Any]], articles: Iterable[Mapping[str, Any]]
+) -> list[dict[str, str]]:
+    """The articles a month's text names, in its order, as the report publishes them.
+    One no longer on record is left out."""
+    by_url = {article["url"]: article for article in articles}
+    return [named_article(by_url[pick["url"]]) for pick in picks if pick.get("url") in by_url]
 
 
 def monthly_reports(
