@@ -5,6 +5,7 @@ from konogoro_collector.adapters.http import (
     USER_AGENT,
     DisallowedError,
     FetchError,
+    GoneError,
     PoliteClient,
 )
 
@@ -55,6 +56,20 @@ def test_waits_between_requests_to_one_host():
         client.get("https://example.com/a")
     # robots.txt then the page: one wait of the full interval in between.
     assert sleeps == [1.5]
+
+
+def test_tells_a_missing_page_from_a_refused_one():
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="")
+        return httpx.Response(404 if request.url.path == "/gone" else 403)
+
+    client, _ = make_client(handler)
+    with pytest.raises(GoneError):
+        client.get("https://example.com/gone")
+    with pytest.raises(FetchError) as refused:
+        client.get("https://example.com/refused")
+    assert not isinstance(refused.value, GoneError)
 
 
 def test_retries_then_reports_a_server_error():

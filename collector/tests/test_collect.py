@@ -5,7 +5,7 @@ from pathlib import Path
 import konogoro_collector.core
 from konogoro_collector.core.collect import collect
 from konogoro_collector.core.models import Posting, PostingRef, Target
-from konogoro_collector.core.ports import SourceError
+from konogoro_collector.core.ports import Gone, SourceError
 
 
 class FakeSource:
@@ -27,6 +27,8 @@ class FakeSource:
             if ref.url in postings:
                 if postings[ref.url] is None:
                     raise SourceError("page broken")
+                if postings[ref.url] == "gone":
+                    raise Gone("404 Not Found")
                 return postings[ref.url]
         raise AssertionError(ref)
 
@@ -91,6 +93,20 @@ def test_a_broken_posting_does_not_stop_the_rest():
     failures, store, _ = run(source, [Target("Acme", "fake")])
     assert failures == 1
     assert [saved[1] for saved in store.saved] == ["id-u2"]
+
+
+def test_a_listed_posting_whose_page_is_gone_is_left_out_not_failed():
+    source = FakeSource({"Acme": {"u1": "gone", "u2": Posting("b", "y", None)}})
+    failures, store, lines = run(source, [Target("Acme", "fake")])
+    assert failures == 0
+    assert lines == ["Acme: listed 2; gone 1, new 1"]
+    # Not counted as listed, so a posting collected earlier goes on to close.
+    assert store.listings == [("fake", "Acme", ["id-u2"])]
+    assert store.settled == ["Acme"]
+
+    # The next day its page is not asked for again.
+    _, _, lines = run(source, [Target("Acme", "fake")], store)
+    assert lines == ["Acme: listed 2; new 1"]
 
 
 def test_a_failed_list_skips_only_that_target():

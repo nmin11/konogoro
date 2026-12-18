@@ -15,7 +15,7 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
-from ..core.ports import SourceError
+from ..core.ports import Gone, SourceError
 
 ROBOTS_TOKEN = "konogoro"
 USER_AGENT = f"{ROBOTS_TOKEN}/0.1 (+https://konogoro.com)"
@@ -24,6 +24,7 @@ USER_AGENT = f"{ROBOTS_TOKEN}/0.1 (+https://konogoro.com)"
 MIN_INTERVAL_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (5, 15)
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+GONE_STATUS = {404, 410}
 GZIP_MAGIC = b"\x1f\x8b"
 
 
@@ -33,6 +34,10 @@ class DisallowedError(SourceError):
 
 class FetchError(SourceError):
     """The request failed or the server answered with an error."""
+
+
+class GoneError(FetchError, Gone):
+    """The server says the page does not exist."""
 
 
 class PoliteClient:
@@ -60,12 +65,15 @@ class PoliteClient:
         self._http.close()
 
     def get(self, url: str) -> str:
-        """Fetch a page as text. Raises DisallowedError or FetchError."""
+        """Fetch a page as text. Raises DisallowedError or FetchError (GoneError for a missing page)."""
         if not self._robots_for(url).can_fetch(ROBOTS_TOKEN, url):
             raise DisallowedError(f"disallowed by robots.txt: {url}")
         try:
             response = self._request(url)
             response.raise_for_status()
+        except httpx.HTTPStatusError as error:
+            kind = GoneError if error.response.status_code in GONE_STATUS else FetchError
+            raise kind(f"{url}: {error}") from error
         except httpx.HTTPError as error:
             raise FetchError(f"{url}: {error}") from error
         if response.content[:2] == GZIP_MAGIC:

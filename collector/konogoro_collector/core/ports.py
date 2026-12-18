@@ -15,6 +15,11 @@ class SourceError(Exception):
     """A page could not be fetched, was disallowed, or was not understood."""
 
 
+class Gone(SourceError):
+    """The page is no longer there. For a list that is a failure like any other;
+    for a posting still on a list it means the posting has closed."""
+
+
 class NotWanted(Exception):
     """A posting on the list turned out to be outside what is collected,
     which only its own page could tell. It is remembered and not fetched again."""
@@ -23,7 +28,7 @@ class NotWanted(Exception):
 class Fetcher(Protocol):
     def get(self, url: str) -> str:
         """Return the page text, following the collection rules.
-        Raises SourceError."""
+        Raises SourceError, and Gone when the page no longer exists."""
 
 
 class Source(Protocol):
@@ -38,7 +43,8 @@ class Source(Protocol):
     def list_postings(self, target: Target) -> list[PostingRef]: ...
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
-        """Raises NotWanted for a posting that is listed but not collected."""
+        """Raises NotWanted for a posting that is listed but not collected,
+        and Gone for one whose page no longer exists."""
 
 
 class RawStore(Protocol):

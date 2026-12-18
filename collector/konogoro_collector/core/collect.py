@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from .models import Target
-from .ports import NotWanted, RawStore, Source, SourceError
+from .ports import Gone, NotWanted, RawStore, Source, SourceError
 
 MIN_COVERAGE = 0.9
 
@@ -50,6 +50,8 @@ def collect(
     They do not count as listed either:
     a board that keeps a closed posting on its list says so only on the posting's page,
     and that is how a collected posting is found closed.
+    A listed posting whose page is gone is treated the same:
+    the list is behind, which is no failure of the collection.
 
     A target with refresh_every_days has each collected posting fetched again only that often,
     for a board too large to read every day. Its list is still read daily,
@@ -114,6 +116,11 @@ def collect(
                     with lock:
                         store.leave_out(source.name, ref)
                     counts["left out"] += 1
+                    continue
+                except Gone:
+                    with lock:
+                        store.leave_out(source.name, ref)
+                    counts["gone"] += 1
                     continue
                 except SourceError as error:
                     say(f"  failed: {ref.url}: {error}")

@@ -19,7 +19,7 @@ An index entry also tracks whether the posting is still listed:
                  says nothing about when it was posted
 
 raw/<source>/scopes.json       per company, a hash of the scope last read completely
-raw/<source>/left_out.json     listed postings found to be outside the scope, and the day
+raw/<source>/left_out.json     listed postings found to be outside the scope or gone, and the day
 """
 
 import hashlib
