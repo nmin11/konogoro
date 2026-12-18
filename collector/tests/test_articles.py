@@ -123,6 +123,10 @@ def test_counts_grow_over_days_and_an_article_stays_in_the_month_it_appeared(tmp
     assert november["https://blog.example/lean & proofs"]["title"] == "いますぐ証明を書こう - blog"
     assert november["https://blog.example/lean & proofs"]["categories"] == ["エンジニア", "プログラミング"]
     assert reports == ["hatena: listed 2; new 2", "hatena: listed 2; new 0"]
+    assert [(a["site"], a["bookmarks"]) for a in FileArticleStore(tmp_path).read_all()] == [
+        ("blog.example", 302),
+        ("tellme.example", 412),
+    ]
 
 
 def test_a_list_that_cannot_be_read_is_a_failure_and_loses_nothing(tmp_path):

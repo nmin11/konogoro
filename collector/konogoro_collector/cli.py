@@ -30,6 +30,7 @@ JOB_SCHEMA_PATH = REPO_DIR / "schema" / "job.schema.json"
 DEFINITION_PATH = REPO_DIR / "docs" / "schema.md"
 COMPANIES_PATH = REPO_DIR / "docs" / "companies.csv"
 STACK_PATH = REPO_DIR / "docs" / "stack.csv"
+EXCLUDED_SITES_PATH = REPO_DIR / "docs" / "excluded_sites.csv"
 
 
 def load_targets(path: Path) -> list[Target]:
@@ -216,9 +217,11 @@ def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
 
 
 def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from .adapters.article_files import FileArticleStore
     from .adapters.changes import FileChangeLog
     from .adapters.companies import read_companies
     from .adapters.duplicates import read_duplicates
+    from .adapters.excluded_sites import read_excluded_sites
     from .adapters.files import JST, FilePublishedStore
     from .adapters.monthly_texts import read_monthly_texts
     from .core.publish import publish_jobs
@@ -235,6 +238,8 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         facts_only=FACTS_ONLY,
         boards=BOARDS,
         monthly_texts=read_monthly_texts(args.data_dir),
+        articles=FileArticleStore(args.data_dir).read_all(),
+        excluded_sites=read_excluded_sites(EXCLUDED_SITES_PATH),
     )
 
 

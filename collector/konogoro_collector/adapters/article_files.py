@@ -11,6 +11,7 @@ import json
 from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ..core.models import Article
 from .files import JST
@@ -48,9 +49,9 @@ class FileArticleStore:
         return new
 
     def read_all(self) -> list[dict]:
-        """Every article on record, each with its address."""
+        """Every article on record, each with its address and the site it is on."""
         return [
-            {"url": url, **record}
+            {"url": url, "site": (urlsplit(url).hostname or "").removeprefix("www."), **record}
             for records in self._load().values()
             for url, record in sorted(records.items())
         ]

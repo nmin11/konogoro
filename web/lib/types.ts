@@ -214,6 +214,13 @@ export interface NotableChange {
   count: number;
 }
 
+/** An article many developers bookmarked, named by a weekly report. */
+export interface WeeklyArticle {
+  url: string;
+  title: string;
+  site: string;
+}
+
 /**
  * published/reports/weekly/<start>.json: one finished week, Monday to Sunday in Japan.
  * Counted again on every publish, so the figures of a past week can still move.
@@ -225,6 +232,7 @@ export interface WeeklyReport {
   new_job_ids: string[];
   closed_job_ids: string[];
   notable: NotableChange[];
+  articles?: WeeklyArticle[];
 }
 
 /** A count for this month and the same count for the month before. */

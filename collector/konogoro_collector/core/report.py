@@ -3,10 +3,14 @@
 A week runs Monday to Sunday in Japan, and only finished weeks are reported.
 Every run counts every week again,
 so a posting extracted late still lands in the week it was posted.
+
+A week also names the articles developers read most:
+those that appeared in it, ranked by bookmarks, one per site.
+Only the title and the link are published, never the count.
 """
 
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from datetime import date, timedelta
 from typing import Any
 
@@ -16,7 +20,36 @@ from typing import Any
 POSTED_TOGETHER = 3
 POSTED_TOGETHER_UNLISTED = 10
 
+TOP_ARTICLES = 3
+
 WEEK = timedelta(days=7)
+
+
+def top_articles(
+    articles: Iterable[Mapping[str, Any]],
+    first: str,
+    last: str,
+    excluded_sites: Collection[str] = (),
+    limit: int = TOP_ARTICLES,
+) -> list[dict[str, str]]:
+    """The most bookmarked articles that appeared from first to last, most first.
+    A site gets one place, so one busy blog does not fill the list.
+    An excluded site and every host under it is passed over: news outlets, mostly."""
+    picked: dict[str, dict[str, str]] = {}
+    ranked = sorted(
+        (article for article in articles if first <= article["posted_at"] <= last),
+        key=lambda article: (-article["bookmarks"], article["url"]),
+    )
+    for article in ranked:
+        site = article["site"]
+        if site in picked or any(
+            site == excluded or site.endswith(f".{excluded}") for excluded in excluded_sites
+        ):
+            continue
+        picked[site] = {"url": article["url"], "title": article["title"], "site": site}
+        if len(picked) == limit:
+            break
+    return list(picked.values())
 
 
 def new_on(summary: Mapping[str, Any]) -> str | None:
@@ -37,7 +70,12 @@ def first_week(index: Iterable[Mapping[str, Any]]) -> date | None:
     return began + timedelta(days=-began.weekday() % 7)
 
 
-def weekly_report(index: Iterable[Mapping[str, Any]], start: date) -> dict[str, Any]:
+def weekly_report(
+    index: Iterable[Mapping[str, Any]],
+    start: date,
+    articles: Iterable[Mapping[str, Any]] = (),
+    excluded_sites: Collection[str] = (),
+) -> dict[str, Any]:
     first, last = start.isoformat(), (start + WEEK - timedelta(days=1)).isoformat()
     index = list(index)
     new = [s for s in index if first <= (new_on(s) or "") <= last]
@@ -57,14 +95,20 @@ def weekly_report(index: Iterable[Mapping[str, Any]], start: date) -> dict[str, 
             for company, count in sorted(together.items(), key=lambda item: (-item[1], item[0]))
             if count >= (POSTED_TOGETHER if company in listed else POSTED_TOGETHER_UNLISTED)
         ],
+        "articles": top_articles(articles, first, last, excluded_sites),
     }
 
 
-def weekly_reports(index: list[Mapping[str, Any]], today: date) -> list[dict[str, Any]]:
+def weekly_reports(
+    index: list[Mapping[str, Any]],
+    today: date,
+    articles: Collection[Mapping[str, Any]] = (),
+    excluded_sites: Collection[str] = (),
+) -> list[dict[str, Any]]:
     """One report per finished week, oldest first."""
     start = first_week(index)
     reports = []
     while start is not None and start + WEEK <= today:
-        reports.append(weekly_report(index, start))
+        reports.append(weekly_report(index, start, articles, excluded_sites))
         start += WEEK
     return reports

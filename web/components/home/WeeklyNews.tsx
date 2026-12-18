@@ -9,6 +9,7 @@ import {
 } from "@/lib/report";
 import { NewJobsTable } from "@/components/report/NewJobsTable";
 import { NotableChanges } from "@/components/report/NotableChanges";
+import { ReadArticles } from "@/components/report/ReadArticles";
 import { WeeklyNumbers } from "@/components/report/WeeklyNumbers";
 
 // The home shows the newest of the week's postings; the weekly page lists them all.
@@ -42,6 +43,7 @@ export function WeeklyNews({
           notable={<NotableChanges changes={report.notable} />}
         />
       </section>
+      <ReadArticles articles={report.articles ?? []} />
       <div className="flex flex-col gap-4">
         <NewJobsTable jobs={newJobs.slice(0, SHOWN)} />
         {newJobs.length > SHOWN && (

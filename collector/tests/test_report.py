@@ -75,3 +75,30 @@ def test_an_employer_off_the_company_list_needs_ten_postings_to_be_noted():
     (report,) = weekly_reports([*board("Nine", 9), *board("Ten", 10)], today=date(2026, 12, 9))
 
     assert report["notable"] == [{"kind": "posted_together", "company": "Ten", "count": 10}]
+
+
+def test_names_the_most_read_articles_of_the_week_one_per_site():
+    def article(url, bookmarks, posted_at="2026-12-02"):
+        site = url.split("/")[2].removeprefix("www.")
+        return {"url": url, "site": site, "title": f"title of {url}", "posted_at": posted_at, "bookmarks": bookmarks}
+
+    articles = [
+        article("https://zenn.dev/a/articles/1", 300),
+        article("https://zenn.dev/b/articles/2", 250),
+        article("https://www.itmedia.co.jp/news/articles/1.html", 900),
+        article("https://atmarkit.itmedia.co.jp/ait/articles/2.html", 800),
+        article("https://tech.example.co.jp/entry/3", 120),
+        article("https://blog.example.dev/4", 80),
+        article("https://qiita.com/c/items/5", 60),
+        article("https://next.example/6", 999, posted_at="2026-12-07"),
+    ]
+
+    (report,) = weekly_reports(
+        [summary("a")], today=date(2026, 12, 9), articles=articles, excluded_sites={"itmedia.co.jp"}
+    )
+
+    assert report["articles"] == [
+        {"url": "https://zenn.dev/a/articles/1", "title": "title of https://zenn.dev/a/articles/1", "site": "zenn.dev"},
+        {"url": "https://tech.example.co.jp/entry/3", "title": "title of https://tech.example.co.jp/entry/3", "site": "tech.example.co.jp"},
+        {"url": "https://blog.example.dev/4", "title": "title of https://blog.example.dev/4", "site": "blog.example.dev"},
+    ]

@@ -49,6 +49,7 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
 - `docs/schema.md`: 추출 항목 정의서 - 필드, 허용 값, 분류 기준, 번역 규칙이 담김
 - `docs/companies.csv`: 수집 대상 기업 후보 92곳
 - `docs/sources.md`: 수집 출처와 근거 - 출처별 약관, 공개 수준, 관련 법
+- `docs/excluded_sites.csv`: 많이 읽힌 글에서 빼는 사이트 - 뉴스 매체와 글이 아닌 페이지
 - `docs/stack.csv`: 기술 사전 - 계열, 표기, 같은 기술의 다른 표기이며 추출 프롬프트에 포함
 
 ## 수집 원칙

@@ -3,6 +3,7 @@ import { engagementBreakdown, pickJobs, roleBreakdown } from "@/lib/report";
 import { NewJobsTable } from "./NewJobsTable";
 import { NotableChanges } from "./NotableChanges";
 import { PastIssues } from "./PastIssues";
+import { ReadArticles } from "./ReadArticles";
 import { WeeklyHeader } from "./WeeklyHeader";
 import { WeeklyNumbers } from "./WeeklyNumbers";
 
@@ -29,6 +30,7 @@ export function WeeklyReportView({
           notable={<NotableChanges changes={report.notable} />}
         />
       </section>
+      <ReadArticles articles={report.articles ?? []} />
       <NewJobsTable jobs={newJobs} />
       <PastIssues reports={reports.filter((other) => other !== report)} />
     </div>

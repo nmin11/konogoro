@@ -156,6 +156,8 @@ def publish_jobs(
     facts_only: Collection[str] = (),
     boards: Collection[str] = (),
     monthly_texts: Mapping[str, Mapping[str, Any]] | None = None,
+    articles: Collection[Mapping[str, Any]] = (),
+    excluded_sites: Collection[str] = (),
 ) -> int:
     """Returns the number of postings whose company is unknown;
     nothing is written when there are any.
@@ -169,7 +171,9 @@ def publish_jobs(
     today is the day in Japan;
     weekly and monthly reports are written for the weeks and months that ended before it.
     monthly_texts is the written part of the monthly reports by month;
-    a month without text, or with text that is incomplete, is not published."""
+    a month without text, or with text that is incomplete, is not published.
+    articles are the widely read articles on record, of which each week names the top few;
+    excluded_sites are never named."""
     details: dict[str, dict[str, Any]] = {}
     failures = excluded = waiting = 0
     for raw in raws:
@@ -200,7 +204,7 @@ def publish_jobs(
         (build_summary(detail) for detail in details.values()),
         key=lambda summary: (summary["company"], summary["job_id"]),
     )
-    weekly = weekly_reports(index, today)
+    weekly = weekly_reports(index, today, articles, excluded_sites)
     monthly = []
     for numbers in monthly_reports(index, today, boards):
         text = (monthly_texts or {}).get(numbers["month"])
