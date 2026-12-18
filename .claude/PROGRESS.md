@@ -72,6 +72,7 @@
 | KDDI·Recruit 보류 | 12-17 | GitHub Actions에서 두 곳의 목록이 403. 대상에서 빼고 수집한 55건 삭제. 사유는 `docs/sources.md` |
 | A1 | 12-18 | 많이 읽힌 글 수집(`collect-articles`). 하테나 북마크의 プログラミング·エンジニア 인기 글 목록에서 주소, 제목, 북마크 수를 `articles/<월>.json`에 저장. 시험 수집 54건. 수집기가 robots.txt의 `Crawl-delay`를 따름. 일일 작업에는 push 뒤 반영 |
 | A2 | 12-18 | 주간 리포트의 많이 읽힌 글. `publish`가 그 주에 올라온 글 중 북마크 수 상위 3건(한 사이트 1건, `docs/excluded_sites.csv` 제외)을 주간 집계의 `articles`에 넣고, 주간 리포트와 홈의 숫자 아래에 원문 제목과 링크로 표시. 푸터에 운영 주체와 연락처 |
+| 글 제목 번역 | 12-18 | `translate-titles` 명령. 주마다 실릴 가능성이 있는 상위 5건의 제목을 번역해 `article_titles.json`에 저장하고, `extract` 끝에 자동 실행. 화면은 한국어 제목 아래에 원문 제목. 시험 11건 번역 |
 
 ## 열린 질문
 

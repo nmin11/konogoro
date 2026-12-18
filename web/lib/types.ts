@@ -218,6 +218,7 @@ export interface NotableChange {
 export interface WeeklyArticle {
   url: string;
   title: string;
+  title_ko?: string;
   site: string;
 }
 

@@ -6,7 +6,7 @@ so a posting extracted late still lands in the week it was posted.
 
 A week also names the articles developers read most:
 those that appeared in it, ranked by bookmarks, one per site.
-Only the title and the link are published, never the count.
+Only the title, its translation when there is one, and the link are published, never the count.
 """
 
 from collections import Counter
@@ -47,6 +47,8 @@ def top_articles(
         ):
             continue
         picked[site] = {"url": article["url"], "title": article["title"], "site": site}
+        if article.get("title_ko"):
+            picked[site]["title_ko"] = article["title_ko"]
         if len(picked) == limit:
             break
     return list(picked.values())

@@ -3,7 +3,16 @@ from datetime import datetime, timezone
 
 import pytest
 
+from datetime import date
+
 from konogoro_collector.adapters.article_files import FileArticleStore
+from konogoro_collector.adapters.article_titles import (
+    add_article_titles,
+    read_article_titles,
+    with_korean_titles,
+)
+from konogoro_collector.core.article_titles import titles_wanted, translate_titles
+from konogoro_collector.core.report import weekly_reports
 from konogoro_collector.core.articles import collect_articles
 from konogoro_collector.core.ports import SourceError
 from konogoro_collector.sources.hatena import CATEGORIES, HatenaSource, parse_list
@@ -138,3 +147,58 @@ def test_a_list_that_cannot_be_read_is_a_failure_and_loses_nothing(tmp_path):
     broken = HatenaSource(Pages([page(TERMINAL), "<html><body>メンテナンス中</body></html>"]))
     assert collect_articles([broken], store, report=lambda _: None) == 1
     assert (tmp_path / "articles" / "2026-12.json").read_text(encoding="utf-8") == before
+
+
+def test_translates_the_titles_a_report_may_name_and_again_when_a_title_changes(tmp_path):
+    def article(site, bookmarks, title, posted_at="2026-12-02"):
+        return {"url": f"https://{site}/a", "site": site, "title": title, "posted_at": posted_at, "bookmarks": bookmarks}
+
+    articles = [
+        article("zenn.dev", 300, "還暦が見えてきたエンジニアの現実"),
+        article("tech.example.jp", 200, "AIに聞く前に考えること - Example Tech Blog"),
+        article("news.example", 900, "ニュース"),
+        article("old.example", 50, "先週の記事", posted_at="2026-11-25"),
+        *(article(f"low{n}.example", 10 - n, f"下位の記事{n}") for n in range(6)),
+    ]
+    asked = []
+
+    def ask(request):
+        asked.append([entry["url"] for entry in request["titles"]])
+        return {
+            "titles": [
+                {"url": "https://zenn.dev/a", "title_ko": "환갑이 보이기 시작한 엔지니어의 현실"},
+                {"url": "https://tech.example.jp/a", "title_ko": "AI에 묻기 전에 考えること"},
+                {"url": "https://old.example/a", "title_ko": "지난주의 글"},
+            ]
+        }
+
+    def run():
+        wanted = titles_wanted(articles, date(2026, 12, 9), {"news.example"}, read_article_titles(tmp_path))
+        reports = []
+        add_article_titles(tmp_path, translate_titles(wanted, ask, report=reports.append))
+        return reports
+
+    reports = run()
+    # Every week so far, the top of each with two to spare; never an excluded site.
+    assert asked[0] == [
+        "https://old.example/a",
+        "https://zenn.dev/a",
+        "https://tech.example.jp/a",
+        *(f"https://low{n}.example/a" for n in range(3)),
+    ]
+    assert [line.split(":")[0] for line in reports] == ["kana left", *["no translation"] * 3]
+
+    named = with_korean_titles(articles, read_article_titles(tmp_path))
+    (report,) = weekly_reports(
+        [{"job_id": "a", "company": "Acme", "company_category": "", "posted_at": "2026-11-30",
+          "first_seen_at": "2026-11-30", "baseline": False, "closed_at": None}],
+        today=date(2026, 12, 9), articles=named, excluded_sites={"news.example"},
+    )
+    assert [a.get("title_ko") for a in report["articles"]] == ["환갑이 보이기 시작한 엔지니어의 현실", None, None]
+
+    # What was translated is not asked again; a changed title is.
+    run()
+    assert "https://zenn.dev/a" not in asked[1]
+    articles[0] = article("zenn.dev", 300, "還暦が見えてきたエンジニアの現実（追記あり）")
+    run()
+    assert "https://zenn.dev/a" in asked[2]

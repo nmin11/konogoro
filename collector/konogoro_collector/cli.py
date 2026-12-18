@@ -5,11 +5,12 @@
     uv run python -m konogoro_collector.cli extract --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli backfill --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli tidy --data-dir ../../konogoro-data
+    uv run python -m konogoro_collector.cli translate-titles --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli review --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli publish --data-dir ../../konogoro-data
     uv run python -m konogoro_collector.cli draft-monthly --month 2026-12 --data-dir ../../konogoro-data
 
-collect and collect-articles need no credentials. extract, backfill and draft-monthly run through the local Claude Code CLI.
+collect and collect-articles need no credentials. extract, backfill, translate-titles and draft-monthly run through the local Claude Code CLI.
 """
 
 import argparse
@@ -160,7 +161,7 @@ def run_extract(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         limit=args.limit,
     )
     run_tidy(args, parser)
-    return failures
+    return failures + run_translate_titles(args, parser)
 
 
 def run_backfill(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -199,6 +200,35 @@ def run_tidy(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     return 0
 
 
+def run_translate_titles(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Translates the titles of the articles the weekly reports may name. extract does this when it ends."""
+    from .adapters.article_files import FileArticleStore
+    from .adapters.article_titles import add_article_titles, read_article_titles
+    from .adapters.claude_code import ClaudeCodeWriter
+    from .adapters.excluded_sites import read_excluded_sites
+    from .adapters.files import JST
+    from .core.article_titles import TITLES_SCHEMA, TRANSLATOR_PROMPT, titles_wanted, translate_titles
+    from .core.ports import ExtractionError
+
+    wanted = titles_wanted(
+        FileArticleStore(args.data_dir).read_all(),
+        datetime.now(JST).date(),
+        read_excluded_sites(EXCLUDED_SITES_PATH),
+        read_article_titles(args.data_dir),
+    )
+    if not wanted:
+        return 0
+    writer = ClaudeCodeWriter(TRANSLATOR_PROMPT, TITLES_SCHEMA, model=args.model)
+    try:
+        done = translate_titles(wanted, writer.write)
+    except ExtractionError as error:
+        print(f"article titles not translated: {error}")
+        return 1
+    add_article_titles(args.data_dir, done)
+    print(f"article titles: {len(done)} translated of {len(wanted)}")
+    return len(wanted) - len(done)
+
+
 def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.review import render_review
     from .core.extract import job_id_for
@@ -218,6 +248,7 @@ def run_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
 
 def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from .adapters.article_files import FileArticleStore
+    from .adapters.article_titles import read_article_titles, with_korean_titles
     from .adapters.changes import FileChangeLog
     from .adapters.companies import read_companies
     from .adapters.duplicates import read_duplicates
@@ -238,7 +269,9 @@ def run_publish(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         facts_only=FACTS_ONLY,
         boards=BOARDS,
         monthly_texts=read_monthly_texts(args.data_dir),
-        articles=FileArticleStore(args.data_dir).read_all(),
+        articles=with_korean_titles(
+            FileArticleStore(args.data_dir).read_all(), read_article_titles(args.data_dir)
+        ),
         excluded_sites=read_excluded_sites(EXCLUDED_SITES_PATH),
     )
 
@@ -322,6 +355,14 @@ def main() -> int:
     backfill.add_argument("--model", default="sonnet", help="Claude Code model to use (default: sonnet)")
     backfill.add_argument("--workers", type=int, default=4, help="postings asked about at a time (default: 4)")
     backfill.set_defaults(run=run_backfill)
+
+    titles = commands.add_parser(
+        "translate-titles",
+        parents=[common],
+        help="translate the titles of the articles the reports may name; extract does this when it ends",
+    )
+    titles.add_argument("--model", default="opus", help="Claude Code model to use (default: opus)")
+    titles.set_defaults(run=run_translate_titles)
 
     review = commands.add_parser(
         "review", parents=[common], help="write a page comparing raw text and extraction"

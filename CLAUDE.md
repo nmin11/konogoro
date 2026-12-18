@@ -32,6 +32,7 @@ docs/        정의서와 기업 목록
 raw/<source>/<source_id>.txt      수집한 원문
 jobs/<job_id>.json                추출 결과와 번역
 articles/<월>.json                많이 읽힌 글의 주소, 제목, 북마크 수
+article_titles.json               리포트에 실릴 글의 제목 번역 (원문 제목이 바뀌면 다시 번역)
 published/jobs.json               공개용 목록 (필터와 집계에 쓰는 항목)
 published/jobs/<job_id>.json      공개용 상세 (원문 없음, 마감 공고는 번역 본문 없음)
 published/reports/weekly/<월요일>.json   주간 리포트의 집계 (끝난 주마다 하나)
@@ -117,6 +118,7 @@ SQLite는 사용하지 않고, 집계가 필요하면 JSON에서 만들어 사�
   - Sonnet 이상만 사용. Haiku와 로컬 모델은 직군 분류가 흔들려 쓰지 않음
   - 실패한 공고는 건너뛰고, 다시 실행하면 그 공고만 재시도
   - 추출이 끝나면 뒷손질(`tidy`)이 이어서 실행되어 `aliases.csv`의 표기 통일을 적용
+  - 이어서 `translate-titles`가 주간 리포트에 실릴 글의 제목을 번역 (주마다 상위 5건)
   - 주 1회는 반드시 실행하고, 처리 안 된 공고가 쌓이면 수시로 실행
   - 스키마에 항목만 늘었을 때는 `backfill`이 새 항목만 물어 기존 추출 결과에 채움
     - 기본 모델은 Sonnet이고, 번역과 나머지 값은 그대로 유지

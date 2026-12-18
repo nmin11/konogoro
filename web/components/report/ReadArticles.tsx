@@ -2,7 +2,8 @@ import type { WeeklyArticle } from "@/lib/types";
 
 /**
  * What developers in Japan read most in the week, whoever wrote it.
- * The titles stay as written and lead to the articles. Nothing when the week has none.
+ * A title is shown in Korean over the original once it has been translated,
+ * and leads to the article. Nothing when the week has none.
  */
 export function ReadArticles({ articles }: { articles: WeeklyArticle[] }) {
   if (articles.length === 0) return null;
@@ -13,8 +14,8 @@ export function ReadArticles({ articles }: { articles: WeeklyArticle[] }) {
           많이 읽힌 글
         </h2>
         <p className="text-[15px] text-muted">
-          이 주에 일본 개발자들이 가장 많이 북마크한 글입니다. 제목은 원문
-          그대로이며, 누르면 원문으로 이동합니다.
+          이 주에 일본 개발자들이 가장 많이 북마크한 글입니다. 제목을 누르면
+          원문으로 이동합니다.
         </p>
       </div>
       <ol className="flex flex-col border-t border-rule">
@@ -30,11 +31,16 @@ export function ReadArticles({ articles }: { articles: WeeklyArticle[] }) {
                 {article.site} ↗
               </span>
               <span
-                lang="ja"
+                lang={article.title_ko ? undefined : "ja"}
                 className="text-[17px] leading-normal font-medium tracking-[-0.01em]"
               >
-                {article.title}
+                {article.title_ko ?? article.title}
               </span>
+              {article.title_ko && (
+                <span lang="ja" className="text-[13px] text-muted">
+                  {article.title}
+                </span>
+              )}
             </a>
           </li>
         ))}
