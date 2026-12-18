@@ -48,7 +48,25 @@ export function engagementBreakdown(
 }
 
 export function notableText(change: NotableChange): string {
-  return `${companyName(change.company)} 공고 ${change.count}건 동시 게시`;
+  switch (change.kind) {
+    case "posted_together":
+      return `${companyName(change.company)} 공고 ${change.count}건 동시 게시`;
+    case "salary_changed": {
+      const directions = [
+        change.raised > 0 ? `인상 ${change.raised}건` : null,
+        change.lowered > 0 ? `인하 ${change.lowered}건` : null,
+      ].filter(Boolean);
+      const detail = directions.length > 0 ? ` (${directions.join(", ")})` : "";
+      return `연봉이 바뀐 공고 ${change.count}건${detail}`;
+    }
+    case "role_share":
+      return `${ROLE_LABEL[change.role]} 비중 ${change.share}% (지난주 ${change.previous}%)`;
+    case "japanese":
+      return (
+        `일본어 비즈니스 이상 요구 ${change.business}% (지난주 ${change.business_previous}%), ` +
+        `일본어 불필요 ${change.not_needed}건`
+      );
+  }
 }
 
 /** One line for the feed and the page description. */

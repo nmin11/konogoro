@@ -7,9 +7,10 @@ export function NotableChanges({ changes }: { changes: NotableChange[] }) {
   }
   return (
     <ul className="flex list-disc flex-col gap-1.5 pl-4.5">
-      {changes.map((change) => (
-        <li key={`${change.kind}-${change.company}`}>{notableText(change)}</li>
-      ))}
+      {changes.map((change) => {
+        const text = notableText(change);
+        return <li key={text}>{text}</li>;
+      })}
     </ul>
   );
 }

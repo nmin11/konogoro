@@ -102,3 +102,68 @@ def test_names_the_most_read_articles_of_the_week_one_per_site():
         {"url": "https://tech.example.co.jp/entry/3", "title": "title of https://tech.example.co.jp/entry/3", "site": "tech.example.co.jp"},
         {"url": "https://blog.example.dev/4", "title": "title of https://blog.example.dev/4", "site": "blog.example.dev"},
     ]
+
+
+def test_notes_pay_changes_and_how_the_new_postings_differ_from_the_week_before():
+    def posted(week, role, count, **fields):
+        return [
+            summary(
+                f"{week}-{role}-{n}",
+                company=f"{week}-{role}-{n}",
+                posted_at="2026-11-25" if week == "before" else "2026-12-02",
+                role=role,
+                **{"japanese_level": "unknown", "language_either": "no", **fields},
+            )
+            for n in range(count)
+        ]
+
+    index = [
+        *posted("before", "backend", 20),
+        *posted("before", "infra", 20, japanese_level="business"),
+        *posted("now", "backend", 30, japanese_level="fluent"),
+        *posted("now", "infra", 8),
+        *posted("now", "data", 2, japanese_level="none"),
+    ]
+    unknown = {"salary_monthly_max": "unknown", "salary_monthly_min": "unknown"}
+    events = {
+        "now-backend-0": [
+            {
+                "date": "2026-12-03",
+                "kind": "salary",
+                "before": {"salary_max": 1000, "salary_min": 600, **unknown},
+                "after": {"salary_max": 1200, "salary_min": 600, **unknown},
+            },
+            {"date": "2026-12-03", "kind": "japanese", "before": {}, "after": {}},
+        ],
+        "now-infra-0": [
+            {
+                "date": "2026-12-04",
+                "kind": "salary",
+                "before": {"salary_max": "unknown", "salary_min": 500, **unknown},
+                "after": {"salary_max": "unknown", "salary_min": 450, **unknown},
+            },
+            # The week after: not this report's.
+            {
+                "date": "2026-12-08",
+                "kind": "salary",
+                "before": {"salary_max": "unknown", "salary_min": 450, **unknown},
+                "after": {"salary_max": "unknown", "salary_min": 700, **unknown},
+            },
+        ],
+    }
+
+    report = weekly_reports(index, today=date(2026, 12, 9), events=events)[-1]
+
+    assert report["start"] == "2026-11-30"
+    assert report["notable"] == [
+        {"kind": "salary_changed", "count": 2, "raised": 1, "lowered": 1},
+        {"kind": "role_share", "role": "infra", "share": 20, "previous": 50},
+        {"kind": "role_share", "role": "backend", "share": 75, "previous": 50},
+        {
+            "kind": "japanese",
+            "business": 75,
+            "business_previous": 50,
+            "not_needed": 2,
+            "not_needed_previous": 0,
+        },
+    ]

@@ -207,12 +207,35 @@ export interface JobDetail {
 }
 
 /** Something worth a line in a weekly report. */
-export interface NotableChange {
-  /** One company put up several postings in the week. */
-  kind: "posted_together";
-  company: string;
-  count: number;
-}
+export type NotableChange =
+  | {
+      /** One company put up several postings in the week. */
+      kind: "posted_together";
+      company: string;
+      count: number;
+    }
+  | {
+      /** Postings whose pay changed in the week; the rest of count only began or stopped stating it. */
+      kind: "salary_changed";
+      count: number;
+      raised: number;
+      lowered: number;
+    }
+  | {
+      /** A role's share of the new postings, in percent, against the week before. */
+      kind: "role_share";
+      role: Role;
+      share: number;
+      previous: number;
+    }
+  | {
+      /** New postings asking for business Japanese or better, in percent, and those needing none. */
+      kind: "japanese";
+      business: number;
+      business_previous: number;
+      not_needed: number;
+      not_needed_previous: number;
+    };
 
 /** An article many developers bookmarked, named by a weekly or monthly report. */
 export interface ReadArticle {

@@ -204,7 +204,8 @@ def publish_jobs(
         (build_summary(detail) for detail in details.values()),
         key=lambda summary: (summary["company"], summary["job_id"]),
     )
-    weekly = weekly_reports(index, today, articles, excluded_sites)
+    events = {job_id: detail["changes"] for job_id, detail in details.items()}
+    weekly = weekly_reports(index, today, articles, excluded_sites, events)
     monthly = []
     for numbers in monthly_reports(index, today, boards):
         text = (monthly_texts or {}).get(numbers["month"])
