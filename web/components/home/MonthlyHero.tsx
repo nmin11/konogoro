@@ -54,7 +54,7 @@ export function MonthlyHero({ report }: { report: MonthlyReport }) {
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <Link
             href={monthlyPath(report)}
-            className="rounded-full bg-ink px-5 py-3 font-medium text-white no-underline hover:text-white"
+            className="rounded-full bg-ink px-5 py-3 font-medium text-on-fill no-underline hover:text-on-fill"
           >
             리포트 전문 읽기
           </Link>

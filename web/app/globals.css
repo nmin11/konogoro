@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
+/* dark: applies under the dark theme, which the script in the layout sets on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Tokens of the design canvas (공고 리스트, 공고 상세). */
 @theme {
+  --color-paper: #ffffff;
+  /* Text on a filled ink or accent surface. */
+  --color-on-fill: #ffffff;
   --color-ink: #16302a;
   --color-body: #2f5247;
   --color-muted: #52665f;
@@ -12,21 +18,68 @@
   --color-wash: #f1f8f4;
   --color-mint: #d9f0e6;
   --color-warn: #8a4b00;
+  /* A bar chart's track and its bar. */
+  --color-track: #dcede5;
+  --color-bar: #9ccdb8;
+  /* The language bar, lightest need first, each with the text that sits on it. */
+  --color-need-1: #0f6b4f;
+  --color-need-2: #3e9477;
+  --color-need-3: #7fc4a6;
+  --color-need-4: #b5dcca;
+  --color-need-5: #dcede5;
+  --color-need-6: #eef3f0;
+  --color-on-need-1: #ffffff;
+  --color-on-need-2: #ffffff;
+  --color-on-need-3: #16302a;
+  --color-on-need-4: #16302a;
+  --color-on-need-5: #16302a;
+  --color-on-need-6: #16302a;
 
   --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
   /* Plex Mono has no Hangul; Korean in a mono line falls to the body face. */
   --font-mono: var(--font-plex-mono), var(--font-noto-sans-kr), monospace;
 }
 
+/* The canvas has no dark artboard: the same greens, turned over on a dark ground. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0f1a17;
+  --color-on-fill: #0f1a17;
+  --color-ink: #e6f1ec;
+  --color-body: #c0d4cb;
+  --color-muted: #94aba1;
+  --color-accent: #5cc9a0;
+  --color-line: #24372f;
+  --color-rule: #2e463c;
+  --color-control: #5f8273;
+  --color-wash: #15231f;
+  --color-mint: #1d3a30;
+  --color-warn: #f0a95a;
+  --color-track: #1d3029;
+  --color-bar: #3f8f73;
+  --color-need-1: #5cc9a0;
+  --color-need-2: #3e9477;
+  --color-need-3: #2f7460;
+  --color-need-4: #27574a;
+  --color-need-5: #1f3f37;
+  --color-need-6: #1a302b;
+  --color-on-need-1: #0f1a17;
+  --color-on-need-2: #0f1a17;
+  --color-on-need-3: #e6f1ec;
+  --color-on-need-4: #e6f1ec;
+  --color-on-need-5: #e6f1ec;
+  --color-on-need-6: #e6f1ec;
+}
+
 body {
-  background: #ffffff;
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-/* In the base layer, so a utility on a link (text-white) still wins. */
+/* In the base layer, so a utility on a link (text-on-fill) still wins. */
 @layer base {
   a {
     color: var(--color-ink);

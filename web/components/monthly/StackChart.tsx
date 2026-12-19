@@ -38,8 +38,8 @@ export function RoleTabs({
           aria-pressed={role === picked}
           onClick={() => onPick(role)}
           className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm ${role === picked
-            ? "border-ink bg-ink font-medium text-white"
-            : "border-control bg-white text-ink"
+            ? "border-ink bg-ink font-medium text-on-fill"
+            : "border-control bg-paper text-ink"
             }`}
         >
           {MONTHLY_ROLE_LABEL[role]}

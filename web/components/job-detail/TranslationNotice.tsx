@@ -33,7 +33,7 @@ export function TranslationNotice({
           href={sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full bg-ink px-5 py-3 font-medium text-white no-underline hover:bg-body hover:text-white"
+          className="rounded-full bg-ink px-5 py-3 font-medium text-on-fill no-underline hover:bg-body hover:text-on-fill"
         >
           {copy.link}
         </a>

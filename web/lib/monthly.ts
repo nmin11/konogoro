@@ -51,12 +51,12 @@ export const LANGUAGE_NEED: Record<
   LanguageNeed,
   { label: string; fill: string; onFill: string }
 > = {
-  no_japanese: { label: "일본어 없이 가능", fill: "#0f6b4f", onFill: "#ffffff" },
-  either: { label: "일본어나 영어 중 하나", fill: "#3e9477", onFill: "#ffffff" },
-  conversational: { label: "일본어 일상 회화", fill: "#7fc4a6", onFill: "#16302a" },
-  business: { label: "일본어 비즈니스 이상", fill: "#b5dcca", onFill: "#16302a" },
-  unstated_en: { label: "수준 미기재 · 영어로 쓴 공고", fill: "#dcede5", onFill: "#16302a" },
-  unstated_ja: { label: "수준 미기재 · 일본어로 쓴 공고", fill: "#eef3f0", onFill: "#16302a" },
+  no_japanese: { label: "일본어 없이 가능", fill: "var(--color-need-1)", onFill: "var(--color-on-need-1)" },
+  either: { label: "일본어나 영어 중 하나", fill: "var(--color-need-2)", onFill: "var(--color-on-need-2)" },
+  conversational: { label: "일본어 일상 회화", fill: "var(--color-need-3)", onFill: "var(--color-on-need-3)" },
+  business: { label: "일본어 비즈니스 이상", fill: "var(--color-need-4)", onFill: "var(--color-on-need-4)" },
+  unstated_en: { label: "수준 미기재 · 영어로 쓴 공고", fill: "var(--color-need-5)", onFill: "var(--color-on-need-5)" },
+  unstated_ja: { label: "수준 미기재 · 일본어로 쓴 공고", fill: "var(--color-need-6)", onFill: "var(--color-on-need-6)" },
 };
 
 const SOURCE_LABEL: Record<string, string> = {

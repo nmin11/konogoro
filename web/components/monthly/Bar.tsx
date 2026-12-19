@@ -37,9 +37,9 @@ export function Bar({
       >
         {label}
       </span>
-      <div className="h-5.5 flex-auto overflow-hidden rounded-md bg-[#dcede5]">
+      <div className="h-5.5 flex-auto overflow-hidden rounded-md bg-track">
         <div
-          className={`h-5.5 rounded-md ${highlight ? "bg-accent" : "bg-[#9ccdb8]"} ${animate
+          className={`h-5.5 rounded-md ${highlight ? "bg-accent" : "bg-bar"} ${animate
             ? "transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none starting:w-0!"
             : ""
             }`}

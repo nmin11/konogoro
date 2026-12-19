@@ -23,7 +23,7 @@ export function JobSort({
           id="sort"
           value={sort}
           onChange={(event) => onChange(event.target.value as SortKey)}
-          className="h-11 appearance-none rounded-[10px] border border-control bg-white pr-10 pl-4 text-sm text-ink"
+          className="h-11 appearance-none rounded-[10px] border border-control bg-paper pr-10 pl-4 text-sm text-ink"
         >
           {SORTS.map((key) => (
             <option key={key} value={key}>

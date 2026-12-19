@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NavLink } from "./NavLink";
+import { ThemeToggle } from "./ThemeToggle";
 
 // The canvas also has 새 리포트 알림 in the menu.
 // Notifications are on hold; the feed is linked from the footer.
@@ -26,6 +27,7 @@ export function SiteHeader({ reportHref }: { reportHref?: string }) {
           <NavLink href="/jobs/" under={["/jobs/"]}>
             공고
           </NavLink>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

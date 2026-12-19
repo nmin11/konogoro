@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { listMonthlyReports } from "@/lib/data";
 import { monthlyPath } from "@/lib/monthly";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 const notoSansKr = Noto_Sans_KR({
   weight: ["400", "500", "700"],
@@ -38,7 +39,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="ko"
       className={`${notoSansKr.variable} ${plexMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col text-[15px] leading-[1.6]">
         <SiteHeader reportHref={monthly && monthlyPath(monthly)} />
         <main className="flex-auto">{children}</main>
