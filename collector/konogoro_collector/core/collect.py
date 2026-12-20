@@ -46,12 +46,14 @@ def collect(
     so the store marks them as baseline until one run reads the scope completely.
 
     A job board lists postings it cannot filter without opening each one.
-    Those found to be outside the scope are remembered and not opened again.
+    Those found to be outside the scope are remembered and not opened again
+    until the scope changes, when each is judged anew.
     They do not count as listed either:
     a board that keeps a closed posting on its list says so only on the posting's page,
     and that is how a collected posting is found closed.
     A listed posting whose page is gone is treated the same:
     the list is behind, which is no failure of the collection.
+    Its page is asked for again after a while, in case it was missing only for a moment.
 
     A target with refresh_every_days has each collected posting fetched again only that often,
     for a board too large to read every day. Its list is still read daily,
@@ -98,7 +100,7 @@ def collect(
 
             counts: Counter[str] = Counter()
             with lock:
-                left_out = set(store.left_out(source.name))
+                left_out = set(store.left_out(source.name, target.company))
             wanted = [ref for ref in refs if ref.source_id not in left_out]
             refresh = target.options.get("refresh_every_days")
             for ref in wanted[:limit]:
@@ -114,12 +116,12 @@ def collect(
                     posting = source.fetch_posting(ref)
                 except NotWanted:
                     with lock:
-                        store.leave_out(source.name, ref)
+                        store.leave_out(source.name, target.company, ref)
                     counts["left out"] += 1
                     continue
                 except Gone:
                     with lock:
-                        store.leave_out(source.name, ref)
+                        store.leave_out(source.name, target.company, ref, gone=True)
                     counts["gone"] += 1
                     continue
                 except SourceError as error:
@@ -171,7 +173,7 @@ def collect(
                 report(f"{company}: empty list while postings are open; not counted as missing")
                 failures += 1
                 continue
-            if closed := store.record_listing(source_name, company, ids.difference(store.left_out(source_name))):
+            if closed := store.record_listing(source_name, company, ids.difference(store.left_out(source_name, company))):
                 report(f"{company}: closed {len(closed)}: {', '.join(sorted(closed))}")
 
         if thin:

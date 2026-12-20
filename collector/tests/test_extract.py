@@ -97,6 +97,15 @@ def test_build_job_adds_what_the_collector_knows():
     assert job["translation"] == {"title_ko": "제목"}
 
 
+def test_a_job_up_to_date_still_follows_the_day_the_source_gives():
+    """The day moved while the text stayed: no model is asked, and the job has the new day."""
+    _, _, jobs, _ = run([raw(posted_at="2026-03-24")])
+    _, extractor, jobs, lines = run([raw(posted_at="2026-03-25")], jobs=jobs)
+    assert extractor.calls == []
+    assert jobs.saved["hrmos-acme-1"]["extracted"]["posted_at"] == "2026-03-25"
+    assert lines == ["hrmos-acme-1: up to date, posted_at now 2026-03-25"]
+
+
 def test_posting_date_from_the_source_wins_over_the_model():
     assert build_job(raw(), output("2020-01-01"), "x")["extracted"]["posted_at"] == "2026-03-24"
     assert build_job(raw(posted_at=None), output("2020-01-01"), "x")["extracted"]["posted_at"] == "2020-01-01"

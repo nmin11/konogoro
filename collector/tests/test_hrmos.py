@@ -159,6 +159,16 @@ def test_source_lists_every_page_of_each_category_once():
     assert len(fetcher.requested) == 2
 
 
+def test_a_list_read_short_is_a_failure_not_a_shorter_list():
+    """When the links to the later pages stop being found, the postings on them must not look closed."""
+    first_page_only = LIST_HTML.split("<nav")[0]
+    fetcher = FakeFetcher({"https://hrmos.co/pages/acme/jobs?category=7": first_page_only})
+    target = Target("Acme", "hrmos", {"slug": "acme", "categories": ["7"]})
+
+    with pytest.raises(SourceError, match="page says 3 postings, found 2"):
+        hrmos.HrmosSource(fetcher).list_postings(target)
+
+
 def test_source_fetches_a_posting():
     ref = PostingRef("acme-001", "https://hrmos.co/pages/acme/jobs/001")
     posting = hrmos.HrmosSource(FakeFetcher({ref.url: POSTING_HTML})).fetch_posting(ref)

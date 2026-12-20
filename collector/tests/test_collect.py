@@ -52,10 +52,10 @@ class FakeStore:
     def is_recent(self, source, ref, days):
         return False
 
-    def leave_out(self, source, ref):
+    def leave_out(self, source, company, ref, gone=False):
         self.skipped.add(ref.source_id)
 
-    def left_out(self, source):
+    def left_out(self, source, company):
         return self.skipped
 
     def save(self, source, ref, company, posting):

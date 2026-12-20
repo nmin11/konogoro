@@ -83,6 +83,14 @@ class HrmosSource:
                 found += [url for url in page.job_urls if url not in found]
                 titles.update(page.titles)
                 queue += [url for url in page.next_urls if url not in seen_pages]
+            # A list read short would count the postings it lacks as missing,
+            # and after a few days as closed.
+            if any(url not in seen_pages for url in queue):
+                raise SourceError(f"{slug} category {category}: more than {MAX_LIST_PAGES} list pages")
+            if total is not None and len(found) < total:
+                raise SourceError(
+                    f"{slug} category {category}: page says {total} postings, found {len(found)}"
+                )
             if total is not None and total != len(found):
                 logger.warning(
                     "%s category %s: page says %s postings, found %s",

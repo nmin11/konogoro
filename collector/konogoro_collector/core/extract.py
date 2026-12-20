@@ -105,7 +105,9 @@ def extract_jobs(
     limit: int | None = None,
 ) -> int:
     """Returns the number of failures.
-    Jobs already extracted from the same raw text are skipped unless force is set.
+    Jobs already extracted from the same raw text are skipped unless force is set;
+    the day the source gives for the posting is theirs to follow all the same,
+    since it can change while the text does not.
     facts_only names the sources whose postings are published without translation:
     theirs is not asked for, and the job is stored with none.
     limit stops the run after that many postings were tried; skipped ones do not count,
@@ -117,7 +119,12 @@ def extract_jobs(
         job_id = job_id_for(raw)
         previous = jobs.load(job_id)
         if not force and is_current(previous, raw):
-            report(f"{job_id}: up to date")
+            if raw.posted_at and previous["extracted"].get("posted_at") != raw.posted_at:
+                previous["extracted"]["posted_at"] = raw.posted_at
+                jobs.save(job_id, previous)
+                report(f"{job_id}: up to date, posted_at now {raw.posted_at}")
+            else:
+                report(f"{job_id}: up to date")
             continue
         if limit is not None and tried >= limit:
             break

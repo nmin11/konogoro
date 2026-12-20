@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import date
 
 from konogoro_collector.adapters.companies import read_companies
@@ -210,6 +211,13 @@ def test_a_month_is_published_once_its_text_is_written_and_complete(tmp_path):
         {"url": "https://top.example/a", "title": "top", "site": "top.example"},
     ]
     assert "articles" not in report["text"]
+
+
+def test_publishes_the_day_the_source_gives_now(tmp_path):
+    """A job extracted before the day moved must not keep the old day on the site."""
+    publish(tmp_path, [replace(raw(), posted_at="2026-03-25")], [job()])
+    assert read(tmp_path, "jobs/hrmos-acme-1.json")["extracted"]["posted_at"] == "2026-03-25"
+    assert read(tmp_path, "jobs.json")[0]["posted_at"] == "2026-03-25"
 
 
 def test_a_closed_posting_loses_its_translated_body(tmp_path):

@@ -19,14 +19,17 @@ An index entry also tracks whether the posting is still listed:
                  says nothing about when it was posted
 
 raw/<source>/scopes.json       per company, a hash of the scope last read completely
-raw/<source>/left_out.json     listed postings found to be outside the scope or gone, and the day
+raw/<source>/left_out.json     listed postings found to be outside the scope or gone:
+                               the day, the scope they were judged under, and whether the page was gone.
+                               An entry that is only a day was written before scopes were noted
+                               and stands for the scope last read completely.
 """
 
 import hashlib
 import json
 import zlib
 from collections.abc import Collection
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -34,6 +37,8 @@ from ..core.models import Posting, PostingRef, RawPosting, Reopening, SaveStatus
 
 JST = ZoneInfo("Asia/Tokyo")
 CLOSE_AFTER_DAYS = 3
+GONE_RETRY_DAYS = 7
+SCOPE_MARK_LENGTH = 12
 
 
 class FileRawStore:
@@ -42,7 +47,7 @@ class FileRawStore:
         self._clock = clock
         self._indexes: dict[str, dict[str, dict]] = {}
         self._scopes: dict[str, dict[str, str]] = {}
-        self._left_out: dict[str, dict[str, str]] = {}
+        self._left_out: dict[str, dict[str, str | dict]] = {}
         self._opened: dict[tuple[str, str], str] = {}
 
     def save(self, source: str, ref: PostingRef, company: str, posting: Posting) -> SaveStatus:
@@ -92,12 +97,28 @@ class FileRawStore:
             index[ref.source_id]["changed_at"] = previous["changed_at"]
         return status
 
-    def leave_out(self, source: str, ref: PostingRef) -> None:
-        today = self._clock().astimezone(JST).date().isoformat()
-        self._load(self._left_out, source, "left_out.json")[ref.source_id] = today
+    def leave_out(self, source: str, company: str, ref: PostingRef, gone: bool = False) -> None:
+        entry: dict = {"day": self._clock().astimezone(JST).date().isoformat()}
+        if opened := self._opened.get((source, company)):
+            entry["scope"] = opened[:SCOPE_MARK_LENGTH]
+        if gone:
+            entry["gone"] = True
+        self._load(self._left_out, source, "left_out.json")[ref.source_id] = entry
 
-    def left_out(self, source: str) -> Collection[str]:
-        return self._load(self._left_out, source, "left_out.json").keys()
+    def left_out(self, source: str, company: str) -> Collection[str]:
+        opened = self._opened.get((source, company))
+        settled = self._scope_index(source).get(company)
+        today = self._clock().astimezone(JST).date()
+        standing = set()
+        for source_id, entry in self._load(self._left_out, source, "left_out.json").items():
+            if isinstance(entry, str):
+                entry = {"day": entry, "scope": (settled or "")[:SCOPE_MARK_LENGTH]}
+            if opened is not None and entry.get("scope") != opened[:SCOPE_MARK_LENGTH]:
+                continue
+            if entry.get("gone") and (today - date.fromisoformat(entry["day"])).days >= GONE_RETRY_DAYS:
+                continue
+            standing.add(source_id)
+        return standing
 
     def is_recent(self, source: str, ref: PostingRef, days: int) -> bool:
         entry = self._index(source).get(ref.source_id)
@@ -106,8 +127,13 @@ class FileRawStore:
         fetched = datetime.strptime(entry["fetched_at"], "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=timezone.utc
         )
-        age = (self._clock().date() - fetched.date()).days
-        return age + zlib.crc32(ref.source_id.encode()) % days < days
+        # Each posting has one day in every `days` on which it comes due,
+        # so a day's share is the same whenever the postings were first fetched.
+        # One whose day was missed comes due once it is `days` old.
+        today = self._clock().date()
+        age = (today - fetched.date()).days
+        its_day = (today.toordinal() + zlib.crc32(ref.source_id.encode())) % days == 0
+        return age < days and not (its_day and age > 0)
 
     def open_scope(self, source: str, company: str, scope: str) -> None:
         self._opened[source, company] = hashlib.sha256(scope.encode("utf-8")).hexdigest()

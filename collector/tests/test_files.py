@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from konogoro_collector.adapters.files import FileJobStore, FileRawStore
 from konogoro_collector.core.models import Posting, PostingRef, Reopening
@@ -38,6 +38,10 @@ def test_tracks_new_changed_unchanged(tmp_path):
 
 def day(n: int) -> datetime:
     return datetime(2026, 12, n, 0, 0, tzinfo=timezone.utc)
+
+
+def at(tmp_path, n) -> FileRawStore:
+    return FileRawStore(tmp_path, clock=lambda: day(n))
 
 
 def entry_on(tmp_path, n, listed, save=False) -> tuple[list[str], dict]:
@@ -144,3 +148,91 @@ def test_job_store_round_trip(tmp_path):
     jobs.save("hrmos-acme-1", {"job_id": "hrmos-acme-1", "title": "제목"})
     assert jobs.load("hrmos-acme-1") == {"job_id": "hrmos-acme-1", "title": "제목"}
     assert "제목" in (tmp_path / "jobs" / "hrmos-acme-1.json").read_text(encoding="utf-8")
+
+
+def test_a_collected_posting_comes_due_once_in_the_period(tmp_path):
+    """Fetched on one day, postings come due spread over the week, and then each once a week."""
+    refs = [PostingRef(source_id=str(n), url=f"https://example.com/{n}") for n in range(70)]
+    start = datetime(2026, 12, 1, 22, 0, tzinfo=timezone.utc)
+    store = FileRawStore(tmp_path, clock=lambda: start)
+    for ref in refs:
+        store.save("green", ref, "Green", Posting(title="t", text="body", posted_at=None))
+
+    fetched: dict[str, list[int]] = {ref.source_id: [] for ref in refs}
+    for n in range(1, 22):
+        now = start + timedelta(days=n)
+        store._clock = lambda: now
+        for ref in refs:
+            if not store.is_recent("green", ref, 7):
+                store.save("green", ref, "Green", Posting(title="t", text="body", posted_at=None))
+                fetched[ref.source_id].append(n)
+
+    assert all(len(days) == 3 for days in fetched.values())
+    assert all(later - earlier == 7 for days in fetched.values() for earlier, later in zip(days, days[1:]))
+    per_day = [sum(n in days for days in fetched.values()) for n in range(1, 22)]
+    assert max(per_day) < 20
+
+
+def test_a_posting_whose_day_was_missed_comes_due_when_the_period_is_over(tmp_path):
+    ref = PostingRef(source_id="1", url="https://example.com/1")
+    start = datetime(2026, 12, 1, 22, 0, tzinfo=timezone.utc)
+    store = FileRawStore(tmp_path, clock=lambda: start)
+    store.save("green", ref, "Green", Posting(title="t", text="body", posted_at=None))
+
+    assert store.is_recent("green", ref, 7)
+    store._clock = lambda: start + timedelta(days=30)
+    assert not store.is_recent("green", ref, 7)
+
+
+def test_a_left_out_posting_is_judged_again_when_the_scope_changes(tmp_path):
+    """Widening a filter must reach the postings the narrower one turned away."""
+    store = at(tmp_path, 1)
+    store.open_scope("green", "Green", "categories 190")
+    store.leave_out("green", "Green", REF)
+    store.settle_scope("green", "Green")
+    store.flush()
+
+    store = at(tmp_path, 2)
+    store.open_scope("green", "Green", "categories 190")
+    assert store.left_out("green", "Green") == {"acme-1"}
+
+    store = at(tmp_path, 3)
+    store.open_scope("green", "Green", "categories 190, 200")
+    assert store.left_out("green", "Green") == set()
+    # Judged under the new scope, it stays out even though the run did not finish.
+    store.leave_out("green", "Green", REF)
+    store.flush()
+    store = at(tmp_path, 4)
+    store.open_scope("green", "Green", "categories 190, 200")
+    assert store.left_out("green", "Green") == {"acme-1"}
+
+
+def test_an_entry_written_before_scopes_were_noted_stands_for_the_settled_scope(tmp_path):
+    store = at(tmp_path, 1)
+    store.open_scope("green", "Green", "categories 190")
+    store.settle_scope("green", "Green")
+    store.flush()
+    (tmp_path / "raw" / "green" / "left_out.json").write_text('{"acme-1": "2026-12-10"}')
+
+    store = at(tmp_path, 2)
+    store.open_scope("green", "Green", "categories 190")
+    assert store.left_out("green", "Green") == {"acme-1"}
+
+    store = at(tmp_path, 3)
+    store.open_scope("green", "Green", "categories 190, 200")
+    assert store.left_out("green", "Green") == set()
+
+
+def test_a_missing_page_is_asked_for_again_after_a_week(tmp_path):
+    store = at(tmp_path, 1)
+    store.open_scope("hrmos", "Acme", "all")
+    store.leave_out("hrmos", "Acme", REF, gone=True)
+    store.flush()
+
+    store = at(tmp_path, 7)
+    store.open_scope("hrmos", "Acme", "all")
+    assert store.left_out("hrmos", "Acme") == {"acme-1"}
+
+    store = at(tmp_path, 8)
+    store.open_scope("hrmos", "Acme", "all")
+    assert store.left_out("hrmos", "Acme") == set()

@@ -52,11 +52,14 @@ class RawStore(Protocol):
         """company is the target the posting was listed under;
         a job board's posting names its own employer."""
 
-    def leave_out(self, source: str, ref: PostingRef) -> None:
-        """Remember a listed posting that is not collected."""
+    def leave_out(self, source: str, company: str, ref: PostingRef, gone: bool = False) -> None:
+        """Remember a listed posting that is not collected:
+        outside the company's scope as announced, or with gone, its page missing."""
 
-    def left_out(self, source: str) -> Collection[str]:
-        """The ids of the postings remembered as not collected."""
+    def left_out(self, source: str, company: str) -> Collection[str]:
+        """The ids of the postings remembered as not collected and not to be opened today.
+        One judged under another scope of the company is to be judged again,
+        and a missing page is asked for again after a while."""
 
     def is_recent(self, source: str, ref: PostingRef, days: int) -> bool:
         """Whether the posting is open on record and was fetched within the last days.

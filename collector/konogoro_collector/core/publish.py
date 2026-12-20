@@ -57,6 +57,9 @@ def build_detail(
     translation = job["translation"]
     language = text_language(raw.text)
     extracted = dict(job["extracted"])
+    # The source's day can change while the text does not, and the job is then not extracted again.
+    if raw.posted_at:
+        extracted["posted_at"] = raw.posted_at
     if facts_only:
         extracted.update({field: [] for field in QUOTE_FIELDS})
         translation = {"title_ko": extracted["title_ja"]}
