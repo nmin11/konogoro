@@ -15,6 +15,7 @@ An index entry also tracks whether the posting is still listed:
                  first of those days
     reopenings   earlier closures of a posting that came back
     changed_at   the last day the text was found different from the day before
+    posted_at    the day the source gives; a later day given for the same text is not taken
     baseline     first seen on a run whose scope was new, so first_seen_at
                  says nothing about when it was posted
 
@@ -71,11 +72,17 @@ class FileRawStore:
             directory.mkdir(parents=True, exist_ok=True)
             (directory / f"{ref.source_id}.txt").write_text(posting.text, encoding="utf-8")
 
+        # An employer may put a posting up again as it is, which gives it a new day.
+        # It is the same posting, open all along, so the day it had stays.
+        posted_at = posting.posted_at
+        if previous and previous["raw_sha256"] == digest and previous.get("posted_at"):
+            posted_at = previous["posted_at"]
+
         index[ref.source_id] = {
             "company": company,
             "url": ref.url,
             "title": posting.title,
-            "posted_at": posting.posted_at,
+            "posted_at": posted_at,
             "first_seen_at": previous["first_seen_at"] if previous else today,
             "last_seen_at": today,
             "fetched_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

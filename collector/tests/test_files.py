@@ -236,3 +236,21 @@ def test_a_missing_page_is_asked_for_again_after_a_week(tmp_path):
     store = at(tmp_path, 8)
     store.open_scope("hrmos", "Acme", "all")
     assert store.left_out("hrmos", "Acme") == set()
+
+
+def test_a_posting_put_up_again_unchanged_keeps_its_day(tmp_path):
+    """An employer saves its postings again and each gets today as its day; they are not new."""
+    store = at(tmp_path, 1)
+    store.save("hrmos", REF, "Acme", Posting(title="t", text="body", posted_at="2026-02-10"))
+    store.flush()
+
+    store = at(tmp_path, 21)
+    assert store.save("hrmos", REF, "Acme", Posting(title="t", text="body", posted_at="2026-12-21")) == "unchanged"
+    store.flush()
+    assert store.read_all("hrmos")[0].posted_at == "2026-02-10"
+
+    # Put up again with another text, it is taken as the source dates it.
+    store = at(tmp_path, 22)
+    store.save("hrmos", REF, "Acme", Posting(title="t", text="another body", posted_at="2026-12-22"))
+    store.flush()
+    assert store.read_all("hrmos")[0].posted_at == "2026-12-22"
