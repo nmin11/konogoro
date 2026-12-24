@@ -4,7 +4,7 @@ from pathlib import Path
 
 import konogoro_collector.core
 from konogoro_collector.core.collect import collect
-from konogoro_collector.core.models import Posting, PostingRef, Target
+from konogoro_collector.core.models import Listing, Posting, PostingRef, Target
 from konogoro_collector.core.ports import Gone, SourceError
 
 
@@ -13,6 +13,7 @@ class FakeSource:
 
     def __init__(self, postings: dict[str, dict[str, Posting | None]]):
         self._postings = postings
+        self.passed_over: dict[str, int] = {}
 
     def scope(self, target):
         return target.company
@@ -20,7 +21,8 @@ class FakeSource:
     def list_postings(self, target):
         if target.company not in self._postings:
             raise SourceError("list unavailable")
-        return [PostingRef(f"id-{url}", url) for url in self._postings[target.company]]
+        refs = [PostingRef(f"id-{url}", url) for url in self._postings[target.company]]
+        return Listing(refs, passed_over=self.passed_over.get(target.company, 0))
 
     def fetch_posting(self, ref):
         for postings in self._postings.values():
@@ -138,6 +140,15 @@ def test_an_empty_list_is_distrusted_while_postings_are_open():
     assert failures == 1
     assert store.listings == [("fake", "Fresh", [])]
     assert lines[-1] == "Acme: empty list while postings are open; not counted as missing"
+
+
+def test_a_list_left_with_nothing_collected_closes_what_was_open():
+    """The company's one engineering posting came down while its other postings stayed up."""
+    source = FakeSource({"Acme": {}})
+    source.passed_over = {"Acme": 18}
+    failures, store, _ = run(source, [Target("Acme", "fake")], FakeStore({"Acme"}))
+    assert failures == 0
+    assert store.listings == [("fake", "Acme", [])]
 
 
 def test_reports_closed_postings():

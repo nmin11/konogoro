@@ -20,6 +20,7 @@ class _Outcome:
     incomplete: set[tuple[str, str]] = field(default_factory=set)
     listed: dict[tuple[str, str], set[str]] = field(default_factory=dict)
     unreliable: set[tuple[str, str]] = field(default_factory=set)
+    passed_over: set[tuple[str, str]] = field(default_factory=set)
     thin: Counter[str] = field(default_factory=Counter)
 
 
@@ -97,6 +98,8 @@ def collect(
                 outcome.incomplete.add(key)
                 continue
             outcome.listed.setdefault(key, set()).update(ref.source_id for ref in refs)
+            if getattr(refs, "passed_over", 0):
+                outcome.passed_over.add(key)
 
             counts: Counter[str] = Counter()
             with lock:
@@ -145,6 +148,7 @@ def collect(
     incomplete: set[tuple[str, str]] = set()
     listed: dict[tuple[str, str], set[str]] = {}
     unreliable: set[tuple[str, str]] = set()
+    passed_over: set[tuple[str, str]] = set()
     thin: Counter[str] = Counter()
     try:
         # Leaving the pool waits for its threads,
@@ -161,6 +165,7 @@ def collect(
             incomplete |= outcome.incomplete
             listed.update(outcome.listed)
             unreliable |= outcome.unreliable
+            passed_over |= outcome.passed_over
             thin.update(outcome.thin)
 
         for key in scopes.keys() - incomplete:
@@ -169,7 +174,10 @@ def collect(
         for (source_name, company), ids in listed.items():
             if (source_name, company) in unreliable:
                 continue
-            if not ids and store.has_open(source_name, company):
+            # A list with nothing on it is taken for a page that was not understood,
+            # unless it showed postings that are only not collected.
+            read_empty = (source_name, company) in passed_over
+            if not ids and not read_empty and store.has_open(source_name, company):
                 report(f"{company}: empty list while postings are open; not counted as missing")
                 failures += 1
                 continue

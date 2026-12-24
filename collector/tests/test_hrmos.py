@@ -207,6 +207,7 @@ def test_title_filter_limits_the_postings_listed():
         "https://hrmos.co/pages/acme/jobs/001",
         "https://hrmos.co/pages/acme/jobs/003",
     ]
+    assert refs.passed_over == 1  # the sales posting: the list was read, not empty
 
 
 def test_unknown_title_filter_is_an_error():

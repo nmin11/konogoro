@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -20,6 +20,17 @@ class PostingRef:
 
     source_id: str
     url: str
+
+
+class Listing(list[PostingRef]):
+    """The postings on a list that are collected,
+    and how many more the list showed that are not.
+    An empty one that passed some over was read all the same:
+    the company has nothing open that is collected."""
+
+    def __init__(self, refs: Iterable[PostingRef] = (), passed_over: int = 0):
+        super().__init__(refs)
+        self.passed_over = passed_over
 
 
 @dataclass(frozen=True)

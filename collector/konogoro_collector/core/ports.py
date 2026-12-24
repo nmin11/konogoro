@@ -40,7 +40,9 @@ class Source(Protocol):
         """Everything that decides which of the company's postings are collected.
         A different string means postings may turn up that were open all along."""
 
-    def list_postings(self, target: Target) -> list[PostingRef]: ...
+    def list_postings(self, target: Target) -> list[PostingRef]:
+        """A Listing when the list shows postings that are not collected,
+        so that an empty result is not mistaken for a list that could not be read."""
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
         """Raises NotWanted for a posting that is listed but not collected,

@@ -19,7 +19,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from ..core.models import Posting, PostingRef, Target
+from ..core.models import Listing, Posting, PostingRef, Target
 from ..core.ports import Fetcher, SourceError
 from .common import (
     check_title_filter,
@@ -97,9 +97,11 @@ class HrmosSource:
                     slug, category, total, len(found),
                 )
             urls += [url for url in found if url not in urls]
+        shown = len(urls)
         if title_filter:
             urls = [url for url in urls if title_matches(title_filter, titles.get(url, ""))]
-        return [PostingRef(source_id=source_id(slug, url), url=url) for url in urls]
+        refs = [PostingRef(source_id=source_id(slug, url), url=url) for url in urls]
+        return Listing(refs, passed_over=shown - len(refs))
 
     def fetch_posting(self, ref: PostingRef) -> Posting:
         return parse_posting(self._fetcher.get(ref.url))
