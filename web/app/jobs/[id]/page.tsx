@@ -4,6 +4,7 @@ import { ChangeHistory } from "@/components/job-detail/ChangeHistory";
 import { DetailSection } from "@/components/job-detail/DetailSection";
 import { JobGlance } from "@/components/job-detail/JobGlance";
 import { JobHeader } from "@/components/job-detail/JobHeader";
+import { PayStructure } from "@/components/job-detail/PayStructure";
 import { JobSummary } from "@/components/job-detail/JobSummary";
 import { RequirementList } from "@/components/job-detail/RequirementList";
 import { SourceLink } from "@/components/job-detail/SourceLink";
@@ -120,12 +121,12 @@ export default async function JobDetailPage({ params }: Props) {
               </DetailSection>
             )}
 
+          <PayStructure job={job} />
+
           {engagementQuotes.length > 0 && (
             <DetailSection title="사업 형태">
-              <SourceQuote
-                label={`${engagement}의 원문 표현`}
-                sentences={engagementQuotes}
-              />
+              <p>{engagement}</p>
+              <SourceQuote sentences={engagementQuotes} />
             </DetailSection>
           )}
 

@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 9
+      "const": 10
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -39,7 +39,9 @@
       "description": "Every place this posting was collected from, highest priority first.",
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/source" }
+      "items": {
+        "$ref": "#/$defs/source"
+      }
     },
     "extracted_at": {
       "description": "When the extraction and translation below were produced.",
@@ -51,10 +53,19 @@
       "type": "string",
       "minLength": 1
     },
-    "extracted": { "$ref": "#/$defs/extracted" },
+    "extracted": {
+      "$ref": "#/$defs/extracted"
+    },
     "translation": {
       "description": "null for a posting of a facts-only source, which is published without translation.",
-      "anyOf": [{ "$ref": "#/$defs/translation" }, { "type": "null" }]
+      "anyOf": [
+        {
+          "$ref": "#/$defs/translation"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "$defs": {
@@ -65,34 +76,70 @@
     },
     "numberOrUnknown": {
       "anyOf": [
-        { "type": "number", "minimum": 0 },
-        { "const": "unknown" }
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "const": "unknown"
+        }
       ]
     },
     "dateOrUnknown": {
       "anyOf": [
-        { "type": "string", "format": "date" },
-        { "const": "unknown" }
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "const": "unknown"
+        }
       ]
     },
     "sourceText": {
       "description": "Passages copied verbatim from the raw text, one item per contiguous passage. Empty when the posting has no such passage.",
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "stackList": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source", "source_id", "url", "fetched_at", "raw_sha256"],
+      "required": [
+        "source",
+        "source_id",
+        "url",
+        "fetched_at",
+        "raw_sha256"
+      ],
       "properties": {
         "source": {
           "description": "Collector that produced this entry. Extended as collectors are added.",
-          "enum": ["axol", "forkwell", "green", "greenhouse", "herp", "hrmos", "japandev", "lever", "lycorp", "recruit", "sakura", "talentio", "workable"]
+          "enum": [
+            "axol",
+            "forkwell",
+            "green",
+            "greenhouse",
+            "herp",
+            "hrmos",
+            "japandev",
+            "lever",
+            "lycorp",
+            "recruit",
+            "sakura",
+            "talentio",
+            "workable"
+          ]
         },
         "source_id": {
           "description": "Derived from the source and the posting URL, so the same URL always yields the same id. Names the raw file: raw/<source>/<source_id>.txt.",
@@ -183,7 +230,10 @@
         },
         "hiring_entity": {
           "description": "Legal entity the work is for, without its legal form (株式会社, Inc.), when the posting says it differs from company (group postings, secondment). null otherwise.",
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
         },
         "role": {
@@ -215,7 +265,13 @@
         },
         "level": {
           "description": "Seniority the posting names; unknown when it names none.",
-          "enum": ["junior", "mid", "senior", "lead", "unknown"]
+          "enum": [
+            "junior",
+            "mid",
+            "senior",
+            "lead",
+            "unknown"
+          ]
         },
         "stack_required": {
           "description": "Technologies in the required qualifications, in tech dictionary spelling.",
@@ -232,7 +288,10 @@
             "type": "array",
             "minItems": 2,
             "uniqueItems": true,
-            "items": { "type": "string", "minLength": 1 }
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "experience_years_min": {
@@ -241,7 +300,13 @@
         },
         "japanese_level": {
           "description": "Required qualifications only. A JLPT grade, when the posting names one, decides the level over any level wording: N1 is fluent, N2 is business, N3 or lower is conversational. Japanese or English, either one, is not none: record the level as written and set language_either.",
-          "enum": ["none", "conversational", "business", "fluent", "unknown"]
+          "enum": [
+            "none",
+            "conversational",
+            "business",
+            "fluent",
+            "unknown"
+          ]
         },
         "japanese_source_text": {
           "description": "Sentences the japanese_level and japanese_preferred judgments are based on.",
@@ -249,19 +314,41 @@
         },
         "jlpt_min": {
           "description": "JLPT grade the posting names as required, including \"equivalent to\" wording. A grade in the preferred qualifications goes in jlpt_preferred. Never inferred from a level phrase.",
-          "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
+          "enum": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "unknown"
+          ]
         },
         "japanese_preferred": {
           "description": "yes when the preferred qualifications mention Japanese. japanese_level and jlpt_min cover required ones only.",
-          "enum": ["yes", "no"]
+          "enum": [
+            "yes",
+            "no"
+          ]
         },
         "jlpt_preferred": {
           "description": "JLPT grade named in the preferred qualifications. unknown when none is named there.",
-          "enum": ["N1", "N2", "N3", "N4", "N5", "unknown"]
+          "enum": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "unknown"
+          ]
         },
         "english_level": {
           "description": "Required qualifications only. Judged from level wording only, never from a test score.",
-          "enum": ["none", "basic", "business", "unknown"]
+          "enum": [
+            "none",
+            "basic",
+            "business",
+            "unknown"
+          ]
         },
         "toeic_min": {
           "description": "TOEIC score the posting names as required at hiring, including \"equivalent to\" wording. A score in the preferred qualifications goes in toeic_preferred. Scores of other tests are not converted.",
@@ -269,7 +356,10 @@
         },
         "english_preferred": {
           "description": "yes when the preferred requirements mention English. english_level and toeic_min cover required ones only.",
-          "enum": ["yes", "no"]
+          "enum": [
+            "yes",
+            "no"
+          ]
         },
         "toeic_preferred": {
           "description": "TOEIC score named in the preferred qualifications. unknown when none is named there.",
@@ -281,11 +371,18 @@
         },
         "language_either": {
           "description": "yes when the posting accepts Japanese or English, either one. Each level is still recorded as written.",
-          "enum": ["yes", "no"]
+          "enum": [
+            "yes",
+            "no"
+          ]
         },
         "overseas_application": {
           "description": "Whether applicants living outside Japan may apply. yes or no only when the posting says so.",
-          "enum": ["yes", "no", "unknown"]
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
         },
         "overseas_source_text": {
           "description": "Sentence the overseas_application judgment is based on, whether or not it is about visas.",
@@ -293,7 +390,12 @@
         },
         "visa_support": {
           "description": "yes only when support is stated without conditions; conditional when any condition is attached.",
-          "enum": ["yes", "conditional", "no", "unknown"]
+          "enum": [
+            "yes",
+            "conditional",
+            "no",
+            "unknown"
+          ]
         },
         "visa_source_text": {
           "description": "Visa-related sentences. The conditions behind conditional are read from here.",
@@ -317,7 +419,11 @@
         },
         "fixed_overtime": {
           "description": "Whether the stated pay includes a fixed amount for overtime (固定残業代, みなし残業). no only when the posting says there is none or that overtime is paid in full.",
-          "enum": ["yes", "no", "unknown"]
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
         },
         "fixed_overtime_hours": {
           "description": "Overtime hours a month the fixed amount covers. Late-night and holiday hours are not added. The longest when it differs by grade.",
@@ -337,7 +443,11 @@
         },
         "bonus": {
           "description": "Whether a bonus is paid. yes also when it depends on results. no when the posting says there is none or that the annual salary is paid in twelve parts.",
-          "enum": ["yes", "no", "unknown"]
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
         },
         "bonus_times": {
           "description": "Times a year the regular bonus is paid. A bonus paid only on results (決算賞与) is not counted. A number given as an upper limit is stored as it is.",
@@ -353,7 +463,12 @@
         },
         "retirement_pay": {
           "description": "yes when the posting names a retirement allowance (退職金, 退職一時金), pension_only when it names only a pension plan (確定拠出年金, 確定給付年金), no when it says there is none and names no pension plan either.",
-          "enum": ["yes", "pension_only", "no", "unknown"]
+          "enum": [
+            "yes",
+            "pension_only",
+            "no",
+            "unknown"
+          ]
         },
         "retirement_source_text": {
           "description": "Sentences the retirement_pay judgment is based on, an amount included.",
@@ -367,18 +482,36 @@
           "description": "Prefecture names. Empty when the posting does not state a location.",
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "remote": {
-          "enum": ["none", "partial", "full", "unknown"]
+          "enum": [
+            "none",
+            "partial",
+            "full",
+            "unknown"
+          ]
         },
         "employment_type": {
           "description": "Only fulltime is counted in reports.",
-          "enum": ["fulltime", "contract", "outsourcing", "other"]
+          "enum": [
+            "fulltime",
+            "contract",
+            "outsourcing",
+            "other"
+          ]
         },
         "engagement": {
           "description": "Whose work the position does: in_house is the company's own service or product, contracted is building a client's system at the company itself, onsite is working at a client's site (SES, dispatch). The employee's own contract goes in employment_type.",
-          "enum": ["in_house", "contracted", "onsite", "unknown"]
+          "enum": [
+            "in_house",
+            "contracted",
+            "onsite",
+            "unknown"
+          ]
         },
         "engagement_source_text": {
           "description": "Sentences the engagement judgment is based on.",
@@ -410,7 +543,10 @@
         "new_benefits": {
           "description": "Benefits not covered by the dictionary, verbatim.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "posted_at": {
           "description": "Only when the raw text states a posting date.",
@@ -422,11 +558,23 @@
         },
         "coding_test": {
           "description": "Timed problem solving in the selection process: algorithm tests, online coding tests, live coding. conditional when it depends on the position; not_listed when the posting lists its selection steps and this is not among them; no only when the posting says there is none.",
-          "enum": ["yes", "conditional", "not_listed", "no", "unknown"]
+          "enum": [
+            "yes",
+            "conditional",
+            "not_listed",
+            "no",
+            "unknown"
+          ]
         },
         "tech_assignment": {
           "description": "A take-home assignment in the selection process. conditional when it depends on the position; not_listed when the posting lists its selection steps and this is not among them; no only when the posting says there is none.",
-          "enum": ["yes", "conditional", "not_listed", "no", "unknown"]
+          "enum": [
+            "yes",
+            "conditional",
+            "not_listed",
+            "no",
+            "unknown"
+          ]
         },
         "tech_screening_source_text": {
           "description": "Sentence the coding_test and tech_assignment judgments are based on.",
@@ -434,7 +582,13 @@
         },
         "aptitude_test": {
           "description": "An aptitude or personality test in the selection process (適性検査, SPI, CAB). conditional when it may be requested; not_listed when the posting lists its selection steps and this is not among them; no only when the posting says there is none.",
-          "enum": ["yes", "conditional", "not_listed", "no", "unknown"]
+          "enum": [
+            "yes",
+            "conditional",
+            "not_listed",
+            "no",
+            "unknown"
+          ]
         },
         "aptitude_source_text": {
           "description": "Sentence the aptitude_test judgment is based on, and any passage describing the test.",
@@ -443,7 +597,10 @@
         "new_requirements": {
           "description": "Requirement phrases not in the tech dictionary, verbatim.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -457,7 +614,8 @@
         "required_ko",
         "preferred_ko",
         "persona_ko",
-        "process_ko"
+        "process_ko",
+        "pay_ko"
       ],
       "properties": {
         "title_ko": {
@@ -468,34 +626,100 @@
           "description": "Summary of the work: two or three sentences plus about three points.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["text", "points"],
+          "required": [
+            "text",
+            "points"
+          ],
           "properties": {
-            "text": { "type": "string", "minLength": 1 },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
             "points": {
               "type": "array",
-              "items": { "type": "string", "minLength": 1 }
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         },
         "required_ko": {
           "description": "Required qualifications, one entry per item in the raw text.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "preferred_ko": {
           "description": "Preferred qualifications, one entry per item in the raw text.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "persona_ko": {
           "description": "The kind of person sought (求める人材像), one entry per item in the raw text. Empty when the posting has no such section.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "process_ko": {
           "description": "Selection process in one or two sentences. null when the posting does not describe it.",
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
+        },
+        "pay_ko": {
+          "description": "What the posting says about the parts of its pay, in Korean: the *_source_text passages of each part put into one line.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fixed_overtime",
+            "bonus",
+            "retirement",
+            "examples"
+          ],
+          "properties": {
+            "fixed_overtime": {
+              "description": "Fixed overtime pay. null when fixed_overtime_source_text is empty.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "bonus": {
+              "description": "Bonus. null when bonus_source_text is empty.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "retirement": {
+              "description": "Retirement pay and pension. null when retirement_source_text is empty.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "examples": {
+              "description": "Pay examples, one line per passage of pay_example_source_text, in the same order.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     }

@@ -20,11 +20,15 @@ def load_job_schema(path: Path) -> dict[str, Any]:
 
 
 def model_output_schema(
-    job_schema: dict[str, Any], translate: bool = True, fields: tuple[str, ...] | None = None
+    job_schema: dict[str, Any],
+    translate: bool = True,
+    fields: tuple[str, ...] | None = None,
+    translated: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     """The extracted and translation parts, with $refs inlined.
     Without translate, the extracted part alone.
-    With fields, the extracted part reduced to those fields, and no translation."""
+    With fields, the extracted part reduced to those fields, and no translation.
+    With translated, the translation part reduced to those fields, and nothing extracted."""
     defs = job_schema["$defs"]
 
     def simplify(node: Any) -> Any:
@@ -44,15 +48,20 @@ def model_output_schema(
                 result["description"] = description
         return result
 
-    parts = ["extracted", "translation"] if translate and fields is None else ["extracted"]
+    if translated is not None:
+        parts = ["translation"]
+    elif translate and fields is None:
+        parts = ["extracted", "translation"]
+    else:
+        parts = ["extracted"]
     properties = {part: simplify(defs[part]) for part in parts}
-    if fields is not None:
-        extracted = properties["extracted"]
-        properties["extracted"] = {
-            **extracted,
-            "required": list(fields),
-            "properties": {field: extracted["properties"][field] for field in fields},
-        }
+    for part, kept in (("extracted", fields), ("translation", translated)):
+        if kept is not None:
+            properties[part] = {
+                **properties[part],
+                "required": list(kept),
+                "properties": {field: properties[part]["properties"][field] for field in kept},
+            }
     return {
         "type": "object",
         "additionalProperties": False,

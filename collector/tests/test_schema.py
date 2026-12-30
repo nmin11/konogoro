@@ -79,18 +79,25 @@ def test_a_job_without_translation_is_valid_and_asks_the_model_for_values_only()
     assert any("translation" in error for error in validator.errors({"translation": {}}))
 
 
-def test_the_fields_a_backfill_asks_for_come_with_their_criteria_only():
-    from konogoro_collector.core.backfill import ASKED_FIELDS, ASKED_SECTIONS
+def test_a_backfill_asks_for_the_added_translation_with_its_rules_only():
+    from konogoro_collector.core.backfill import ADDED_TRANSLATION, ASKED_SECTIONS, QUOTED_BY
 
-    schema = model_output_schema(JOB_SCHEMA, fields=ASKED_FIELDS)
+    schema = model_output_schema(JOB_SCHEMA, translated=(ADDED_TRANSLATION,))
+    translation = schema["properties"]["translation"]
+    assert set(schema["properties"]) == {"translation"}
+    assert set(translation["properties"]) == set(translation["required"]) == {ADDED_TRANSLATION}
+    assert set(translation["properties"][ADDED_TRANSLATION]["properties"]) == set(QUOTED_BY)
+
+    rules = read_subsections(REPO / "docs" / "schema.md", ASKED_SECTIONS)
+    assert "### 보상의 번역" in rules and "123,850円" in rules
+    assert "### 보상 구조" not in rules and "## 번역 규칙" not in rules
+
+
+def test_a_few_extracted_fields_can_be_asked_for_alone():
+    schema = model_output_schema(JOB_SCHEMA, fields=("bonus", "retirement_pay"))
     extracted = schema["properties"]["extracted"]
     assert set(schema["properties"]) == {"extracted"}
-    assert set(extracted["properties"]) == set(extracted["required"]) == set(ASKED_FIELDS)
-    assert "pension_only" in extracted["properties"]["retirement_pay"]["enum"]
-
-    criteria = read_subsections(REPO / "docs" / "schema.md", ASKED_SECTIONS)
-    assert "### 보상 구조" in criteria and "固定残業代" in criteria and "月給" in criteria
-    assert "### 직군" not in criteria and "## 번역 규칙" not in criteria
+    assert set(extracted["properties"]) == set(extracted["required"]) == {"bonus", "retirement_pay"}
 
 
 def test_job_schema_accepts_every_collected_source():

@@ -7,7 +7,7 @@ from .changes import field_changes
 from .models import RawPosting
 from .ports import ChangeLog, ExtractionError, Extractor, JobStore, JobValidator
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 # Fields holding passages quoted from the raw text.
 QUOTE_FIELDS = (

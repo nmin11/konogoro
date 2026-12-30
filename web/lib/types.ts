@@ -1,4 +1,4 @@
-// Shapes of the published JSON (konogoro-data/published), schema version 8.
+// Shapes of the published JSON (konogoro-data/published), schema version 10.
 // Field meanings and allowed values: docs/schema.md.
 
 export type Unknown = "unknown";
@@ -38,6 +38,7 @@ export type YesNoUnknown = YesNo | Unknown;
 export type VisaSupport = "yes" | "conditional" | "no" | Unknown;
 export type Remote = "none" | "partial" | "full" | Unknown;
 export type Engagement = "in_house" | "contracted" | "onsite" | Unknown;
+export type RetirementPay = "yes" | "pension_only" | "no" | Unknown;
 export type EmploymentType = "fulltime" | "contract" | "outsourcing" | "other";
 export type Screening = "yes" | "conditional" | "not_listed" | "no" | Unknown;
 export type Benefit =
@@ -150,6 +151,18 @@ export interface Extracted extends JobFacts {
   tech_screening_source_text: string[];
   aptitude_source_text: string[];
   engagement_source_text?: string[];
+  fixed_overtime: YesNoUnknown;
+  fixed_overtime_hours: number | Unknown;
+  fixed_overtime_pay_min: number | Unknown;
+  fixed_overtime_pay_max: number | Unknown;
+  fixed_overtime_source_text: string[];
+  bonus: YesNoUnknown;
+  bonus_times: number | Unknown;
+  bonus_months: number | Unknown;
+  bonus_source_text: string[];
+  retirement_pay: RetirementPay;
+  retirement_source_text: string[];
+  pay_example_source_text: string[];
   new_benefits: string[];
   new_requirements: string[];
 }
@@ -162,6 +175,13 @@ export interface Translation {
   preferred_ko?: string[] | null;
   persona_ko?: string[] | null;
   process_ko?: string | null;
+  /** What the posting says about the parts of its pay; null where it says nothing. */
+  pay_ko?: {
+    fixed_overtime: string | null;
+    bonus: string | null;
+    retirement: string | null;
+    examples: string[];
+  } | null;
 }
 
 type SalaryFields = Pick<
@@ -194,6 +214,8 @@ export interface JobDetail {
   baseline: boolean;
   language: PostingLanguage;
   disclosure: Disclosure;
+  /** Told even when the examples themselves are not published. */
+  has_pay_example: boolean;
   /** More than one when the same posting is up in two languages. */
   sources: JobSource[];
   extracted_at: string;
@@ -209,33 +231,33 @@ export interface JobDetail {
 /** Something worth a line in a weekly report. */
 export type NotableChange =
   | {
-      /** One company put up several postings in the week. */
-      kind: "posted_together";
-      company: string;
-      count: number;
-    }
+    /** One company put up several postings in the week. */
+    kind: "posted_together";
+    company: string;
+    count: number;
+  }
   | {
-      /** Postings whose pay changed in the week; the rest of count only began or stopped stating it. */
-      kind: "salary_changed";
-      count: number;
-      raised: number;
-      lowered: number;
-    }
+    /** Postings whose pay changed in the week; the rest of count only began or stopped stating it. */
+    kind: "salary_changed";
+    count: number;
+    raised: number;
+    lowered: number;
+  }
   | {
-      /** A role's share of the new postings, in percent, against the week before. */
-      kind: "role_share";
-      role: Role;
-      share: number;
-      previous: number;
-    }
+    /** A role's share of the new postings, in percent, against the week before. */
+    kind: "role_share";
+    role: Role;
+    share: number;
+    previous: number;
+  }
   | {
-      /** New postings asking for business Japanese or better, in percent, and those needing none. */
-      kind: "japanese";
-      business: number;
-      business_previous: number;
-      not_needed: number;
-      not_needed_previous: number;
-    };
+    /** New postings asking for business Japanese or better, in percent, and those needing none. */
+    kind: "japanese";
+    business: number;
+    business_previous: number;
+    not_needed: number;
+    not_needed_previous: number;
+  };
 
 /** An article many developers bookmarked, named by a weekly or monthly report. */
 export interface ReadArticle {
@@ -367,7 +389,6 @@ export interface MonthlyReport {
     engagement: Engagement;
   }[];
   /** Largest first. */
-  /** The widely read articles the month's text names. Absent from reports published before there were any. */
   articles?: ReadArticle[];
   sources: {
     source: string;

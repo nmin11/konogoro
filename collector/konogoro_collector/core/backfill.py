@@ -1,44 +1,55 @@
 """Bring jobs of the previous schema version up to the current one without extracting them again.
 
-A new schema version that adds fields, or changes the rule of a few, leaves every other value as it was.
-Asking for those fields alone, with only their criteria,
-costs about an eighth of a full extraction and keeps the translation.
+A new schema version that adds a few fields leaves every other value as it was.
+Asking for those alone, with only their rules,
+costs a small part of a full extraction and keeps the rest of the record.
 """
 
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from .extract import SCHEMA_VERSION, job_id_for, missing_quotes
+from .extract import SCHEMA_VERSION, job_id_for
 from .models import RawPosting
 from .ports import ExtractionError, Extractor, JobStore, JobValidator
 
-# What schema 9 added, and the sections of docs/schema.md that define it.
-ADDED_FIELDS = (
-    "fixed_overtime",
-    "fixed_overtime_hours",
-    "fixed_overtime_pay_min",
-    "fixed_overtime_pay_max",
-    "fixed_overtime_source_text",
-    "bonus",
-    "bonus_times",
-    "bonus_months",
-    "bonus_source_text",
-    "retirement_pay",
-    "retirement_source_text",
-    "pay_example_source_text",
-)
-# What schema 9 judges by a new rule: monthly pay is base pay plus fixed overtime pay.
-REJUDGED_FIELDS = ("salary_monthly_min", "salary_monthly_max")
-ASKED_FIELDS = (*ADDED_FIELDS, *REJUDGED_FIELDS)
-ASKED_SECTIONS = ("근거 문장", "경력과 연봉", "보상 구조")
+# What schema 10 added to the translation, and the section of docs/schema.md that defines it.
+ADDED_TRANSLATION = "pay_ko"
+ASKED_SECTIONS = ("보상의 번역",)
+
+# Each part of pay_ko is the Korean of these passages, so the passages are all the model reads.
+QUOTED_BY = {
+    "fixed_overtime": "fixed_overtime_source_text",
+    "bonus": "bonus_source_text",
+    "retirement": "retirement_source_text",
+    "examples": "pay_example_source_text",
+}
+# One line per passage; the other parts are one line each.
+LISTED_PART = "examples"
 
 # Not published, so not worth asking about.
 UNASKED_ROLE = "not_engineering"
 
 
-def unasked_values() -> dict[str, Any]:
-    """The added fields of a job nobody asks about; what it already holds stays."""
-    return {field: [] if field.endswith("_source_text") else "unknown" for field in ADDED_FIELDS}
+def quoted_parts(extracted: dict[str, Any]) -> dict[str, list[str]]:
+    """The parts of the pay the posting says something about, with its passages."""
+    parts = {part: extracted.get(field) or [] for part, field in QUOTED_BY.items()}
+    return {part: passages for part, passages in parts.items() if passages}
+
+
+def question(parts: dict[str, list[str]]) -> str:
+    return "\n".join(
+        f"{part}:\n" + "\n".join(f"- {passage}" for passage in passages)
+        for part, passages in parts.items()
+    )
+
+
+def settled(parts: dict[str, list[str]], answer: dict[str, Any]) -> dict[str, Any]:
+    """The answer, with nothing said about a part that has no passages."""
+    return {
+        part: answer.get(part) if part in parts else None
+        for part in QUOTED_BY
+        if part != LISTED_PART
+    } | {LISTED_PART: list(answer.get(LISTED_PART) or []) if LISTED_PART in parts else []}
 
 
 def backfill_jobs(
@@ -51,10 +62,11 @@ def backfill_jobs(
     ask_all: Callable[[Callable[[Any], Any], Iterable[Any]], Iterable[Any]] = map,
 ) -> int:
     """Returns the number of failures.
-    extractor answers with the asked fields alone.
+    extractor is given the passages in place of the posting, and answers with the added translation alone.
     Only a job of the previous version whose text has not changed since is filled in:
     one never extracted or extracted from an earlier text is left to extract,
     which asks for every field.
+    A job without a translation stays without one, and one with no passages is not asked about.
     limit stops the run after that many jobs were tried; running again takes the next ones.
     ask_all is map, or something that keeps its order and asks about several postings at a time."""
     pending: list[tuple[RawPosting, dict[str, Any]]] = []
@@ -72,14 +84,19 @@ def backfill_jobs(
         elif limit is None or len(pending) < limit:
             pending.append((raw, job))
 
-    def ask(item: tuple[RawPosting, dict[str, Any]]) -> dict[str, Any] | ExtractionError:
-        raw, job = item
-        if job["extracted"].get("role") == UNASKED_ROLE:
-            return unasked_values()
+    def ask(item: tuple[RawPosting, dict[str, Any]]) -> dict[str, Any] | ExtractionError | None:
+        _, job = item
+        if job["translation"] is None:
+            return None
+        asked = job["extracted"].get("role") != UNASKED_ROLE
+        parts = quoted_parts(job["extracted"]) if asked else {}
+        if not parts:
+            return settled({}, {})
         try:
-            return extractor.extract(raw.text)["extracted"]
+            answer = extractor.extract(question(parts))["translation"][ADDED_TRANSLATION]
         except ExtractionError as error:
             return error
+        return settled(parts, answer)
 
     failures = 0
     for (raw, job), answer in zip(pending, ask_all(ask, pending)):
@@ -88,21 +105,20 @@ def backfill_jobs(
             report(f"{job_id}: failed: {answer}")
             failures += 1
             continue
-        filled = {
-            **job,
-            "schema_version": SCHEMA_VERSION,
-            "extracted": {
-                **job["extracted"],
-                **{field: answer[field] for field in ASKED_FIELDS if field in answer},
-            },
-        }
+        filled = {**job, "schema_version": SCHEMA_VERSION}
+        if answer is None:
+            line = f"{job_id}: not translated, left as it is"
+        else:
+            filled["translation"] = {**job["translation"], ADDED_TRANSLATION: answer}
+            written = sum(bool(value) for part, value in answer.items() if part != LISTED_PART)
+            line = f"{job_id}: filled in, {written + len(answer[LISTED_PART])} lines"
+            passages = len(quoted_parts(job["extracted"]).get(LISTED_PART, []))
+            if answer[LISTED_PART] and len(answer[LISTED_PART]) != passages:
+                line += f", {len(answer[LISTED_PART])} examples for {passages} passages"
         if errors := validator.errors(filled):
             report(f"{job_id}: invalid: {'; '.join(errors[:3])}")
             failures += 1
             continue
         jobs.save(job_id, filled)
-        line = f"{job_id}: filled in, {filled['extracted'][ADDED_FIELDS[0]]}"
-        if altered := missing_quotes(filled, raw.text):
-            line += f", not verbatim: {', '.join(altered)}"
         report(line)
     return failures

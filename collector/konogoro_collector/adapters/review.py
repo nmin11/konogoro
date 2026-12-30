@@ -125,6 +125,7 @@ def _translation(translation: dict[str, Any]) -> str:
         f"<tr><th>required_ko</th><td>{_list(translation['required_ko'])}</td></tr>"
         f"<tr><th>preferred_ko</th><td>{_list(translation['preferred_ko'])}</td></tr>"
         f"<tr><th>persona_ko</th><td>{_list(translation.get('persona_ko') or [])}</td></tr>"
+        f"<tr><th>pay_ko</th><td>{_list(_pay_lines(translation.get('pay_ko') or {}))}</td></tr>"
         f"<tr><th>process_ko</th><td>{_value(translation['process_ko'])}</td></tr></table>"
     )
 
@@ -135,6 +136,11 @@ def _value(value: Any) -> str:
     if isinstance(value, list):
         return _list([" / ".join(item) if isinstance(item, list) else str(item) for item in value])
     return escape(str(value))
+
+
+def _pay_lines(pay: dict[str, Any]) -> list[str]:
+    lines = [pay.get(part) for part in ("fixed_overtime", "bonus", "retirement")]
+    return [line for line in (*lines, *pay.get("examples", [])) if line]
 
 
 def _list(items: list[str]) -> str:

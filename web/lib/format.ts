@@ -1,4 +1,4 @@
-import type { Company, JobFacts, PostingLanguage, Unknown } from "./types";
+import type { Company, Extracted, JobFacts, PostingLanguage, Unknown } from "./types";
 import {
   ENGAGEMENT_LABEL,
   JAPANESE_LABEL,
@@ -30,6 +30,20 @@ export function formatAmountRange(
   return null;
 }
 
+/** A monthly amount small enough to read in yen. */
+export function formatYenRange(
+  min: number | Unknown,
+  max: number | Unknown,
+): string | null {
+  const yen = (value: number) => Math.round(value * 10000).toLocaleString("ko-KR");
+  if (min !== "unknown" && max !== "unknown") {
+    return min === max ? `${yen(min)}엔` : `${yen(min)} ~ ${yen(max)}엔`;
+  }
+  if (min !== "unknown") return `${yen(min)}엔 이상`;
+  if (max !== "unknown") return `${yen(max)}엔 이하`;
+  return null;
+}
+
 /** Annual salary when the posting gives one, otherwise the monthly figure. */
 export function formatPay(
   job: Pick<
@@ -44,6 +58,44 @@ export function formatPay(
     job.salary_monthly_max,
   );
   return monthly ? `월 ${monthly}` : null;
+}
+
+type PayStructure = Pick<
+  Extracted,
+  | "fixed_overtime"
+  | "fixed_overtime_hours"
+  | "fixed_overtime_pay_min"
+  | "fixed_overtime_pay_max"
+  | "bonus"
+  | "bonus_times"
+  | "bonus_months"
+>;
+
+/** A yes with what the posting says about it, a plain yes or no otherwise, null when it says nothing. */
+function statedWith(answer: "yes" | "no" | Unknown, details: (string | null)[]) {
+  if (answer === "unknown") return null;
+  if (answer === "no") return "없음";
+  return details.filter(Boolean).join(" · ") || "있음";
+}
+
+/** Fixed overtime pay: the hours a month it covers and its monthly amount. */
+export function formatFixedOvertime(job: PayStructure): string | null {
+  return statedWith(job.fixed_overtime, [
+    job.fixed_overtime_hours === "unknown" ? null : `월 ${job.fixed_overtime_hours}시간분`,
+    formatYenRange(job.fixed_overtime_pay_min, job.fixed_overtime_pay_max),
+  ]);
+}
+
+/** Bonus: how many times a year and how many months of pay. */
+export function formatBonus(job: PayStructure): string | null {
+  return statedWith(job.bonus, [
+    job.bonus_times === "unknown"
+      ? null
+      : job.bonus_times === 0
+        ? "정기 상여 없음"
+        : `연 ${job.bonus_times}회`,
+    job.bonus_months === "unknown" ? null : `${job.bonus_months}개월분`,
+  ]);
 }
 
 /**

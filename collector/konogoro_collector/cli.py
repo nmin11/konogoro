@@ -170,19 +170,19 @@ def run_backfill(args: argparse.Namespace, parser: argparse.ArgumentParser) -> i
     from .adapters.claude_code import ClaudeCodeExtractor
     from .adapters.definition import read_subsections
     from .adapters.schema import JobSchemaValidator, load_job_schema, model_output_schema
-    from .core.backfill import ASKED_FIELDS, ASKED_SECTIONS, backfill_jobs
-    from .core.prompt import build_fields_prompt
+    from .core.backfill import ADDED_TRANSLATION, ASKED_SECTIONS, backfill_jobs
+    from .core.prompt import build_quotes_prompt
 
     raws = sorted(read_raws(args), key=lambda raw: raw.posted_at or raw.first_seen_at, reverse=True)
     job_schema = load_job_schema(JOB_SCHEMA_PATH)
-    fields_schema = model_output_schema(job_schema, fields=ASKED_FIELDS)
+    asked_schema = model_output_schema(job_schema, translated=(ADDED_TRANSLATION,))
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         return backfill_jobs(
             raws,
             ClaudeCodeExtractor(
-                build_fields_prompt(read_subsections(DEFINITION_PATH, ASKED_SECTIONS)),
-                fields_schema,
-                fields_schema,
+                build_quotes_prompt(read_subsections(DEFINITION_PATH, ASKED_SECTIONS)),
+                asked_schema,
+                asked_schema,
                 model=args.model,
             ),
             FileJobStore(args.data_dir),

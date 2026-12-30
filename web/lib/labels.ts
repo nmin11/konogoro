@@ -6,6 +6,7 @@ import type {
   JapaneseLevel,
   Level,
   Remote,
+  RetirementPay,
   Role,
   Screening,
   VisaSupport,
@@ -157,3 +158,10 @@ const PREFECTURE_LABEL: Record<string, string> = {
 export function locationLabel(prefecture: string): string {
   return PREFECTURE_LABEL[prefecture] ?? prefecture;
 }
+
+export const RETIREMENT_LABEL: Record<RetirementPay, string> = {
+  yes: "있음",
+  pension_only: "연금 제도만",
+  no: "없음",
+  unknown: NOT_STATED,
+};

@@ -25,7 +25,18 @@ from .report import weekly_reports
 EXCLUDED_ROLE = "not_engineering"
 
 # Extracted fields left out of the list: long, and only shown on a posting's own page.
-DETAIL_ONLY_FIELDS = (*QUOTE_FIELDS, "new_requirements", "new_benefits")
+# So are the parts of the pay: no filter or count reads them yet.
+PAY_STRUCTURE_FIELDS = (
+    "fixed_overtime",
+    "fixed_overtime_hours",
+    "fixed_overtime_pay_min",
+    "fixed_overtime_pay_max",
+    "bonus",
+    "bonus_times",
+    "bonus_months",
+    "retirement_pay",
+)
+DETAIL_ONLY_FIELDS = (*QUOTE_FIELDS, *PAY_STRUCTURE_FIELDS, "new_requirements", "new_benefits")
 
 # Japanese postings are full of English product names and English ones quote a Japanese company name,
 # so the share decides.
@@ -52,7 +63,8 @@ def build_detail(
     """Everything the site shows for one posting.
     A closed posting keeps its facts and loses its translated body.
     A facts-only posting never has one: its title stays as written,
-    and the sentences quoted from the original are left out."""
+    and the sentences quoted from the original are left out.
+    That it gives pay examples is still told, so the page can send the reader to the original."""
     closed = raw.closed_at is not None
     translation = job["translation"]
     language = text_language(raw.text)
@@ -75,6 +87,7 @@ def build_detail(
         "baseline": raw.baseline,
         "language": language,
         "disclosure": "facts" if facts_only else "full",
+        "has_pay_example": bool(job["extracted"].get("pay_example_source_text")),
         "sources": [
             {
                 "source": source["source"],

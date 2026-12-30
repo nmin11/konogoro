@@ -231,9 +231,13 @@ def test_a_closed_posting_loses_its_translated_body(tmp_path):
 
 def test_a_facts_only_source_is_published_without_translation_or_quotes(tmp_path):
     """A board that forbids copying gets its title, the values read from it and its link."""
-    publish(tmp_path, [raw()], [job()], facts_only={"hrmos"})
+    posting = job()
+    posting["extracted"] |= {"bonus": "yes", "pay_example_source_text": ["年収例：650万円（28歳）"]}
+    publish(tmp_path, [raw()], [posting], facts_only={"hrmos"})
     detail = read(tmp_path, "jobs/hrmos-acme-1.json")
     assert detail["disclosure"] == "facts"
+    assert (detail["has_pay_example"], detail["extracted"]["pay_example_source_text"]) == (True, [])
+    assert detail["extracted"]["bonus"] == "yes"
     assert detail["translation"] == {"title_ko": "バックエンドエンジニア"}
     assert detail["extracted"]["japanese_source_text"] == []
     assert (detail["extracted"]["japanese_level"], detail["extracted"]["salary_max"]) == (
@@ -245,6 +249,7 @@ def test_a_facts_only_source_is_published_without_translation_or_quotes(tmp_path
     assert "요약이다" not in published and "日本語ビジネスレベル必須" not in published
     summary = read(tmp_path, "jobs.json")[0]
     assert (summary["disclosure"], summary["title_ko"]) == ("facts", "バックエンドエンジニア")
+    assert "bonus" not in summary
 
 
 def test_a_job_board_posting_is_published_under_an_employer_outside_the_company_list(tmp_path):

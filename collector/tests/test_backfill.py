@@ -3,29 +3,33 @@ from konogoro_collector.core.extract import SCHEMA_VERSION
 from konogoro_collector.core.models import RawPosting
 from konogoro_collector.core.ports import ExtractionError
 
-TEXT = "月給には45時間分の固定残業代を含みます。賞与は年2回、退職金制度あり。"
-
-ANSWER = {
-    "fixed_overtime": "yes",
-    "fixed_overtime_hours": 45,
-    "fixed_overtime_pay_min": "unknown",
-    "fixed_overtime_pay_max": "unknown",
-    "fixed_overtime_source_text": ["45時間分の固定残業代"],
-    "bonus": "yes",
-    "bonus_times": 2,
-    "bonus_months": "unknown",
-    "bonus_source_text": ["賞与は年2回"],
-    "retirement_pay": "yes",
-    "retirement_source_text": ["退職金制度あり"],
-    "pay_example_source_text": [],
-    "salary_monthly_min": 45,
-    "salary_monthly_max": 60,
+QUOTES = {
+    "fixed_overtime_source_text": ["固定残業手当：123,850円/月（40時間分）"],
+    "bonus_source_text": [],
+    "retirement_source_text": ["企業型確定拠出年金（30,000円/月）"],
+    "pay_example_source_text": ["年収例：650万円（28歳）", "年収例：800万円（35歳）"],
 }
+QUESTION = """\
+fixed_overtime:
+- 固定残業手当：123,850円/月（40時間分）
+retirement:
+- 企業型確定拠出年金（30,000円/月）
+examples:
+- 年収例：650万円（28歳）
+- 年収例：800万円（35歳）"""
+ANSWER = {
+    "fixed_overtime": "월 123,850엔 (40시간분)",
+    "bonus": "상여 있음",
+    "retirement": "기업형 확정거출연금 (월 30,000엔)",
+    "examples": ["28세 연봉 650만 엔", "35세 연봉 800만 엔"],
+}
+PAY_KO = ANSWER | {"bonus": None}
+NOTHING = {"fixed_overtime": None, "bonus": None, "retirement": None, "examples": []}
 
 
 def raw(source_id="acme-1", sha="a" * 64) -> RawPosting:
     return RawPosting(
-        source="green",
+        source="hrmos",
         source_id=source_id,
         company="Acme",
         url=f"https://example.com/{source_id}",
@@ -34,34 +38,30 @@ def raw(source_id="acme-1", sha="a" * 64) -> RawPosting:
         first_seen_at="2026-12-10",
         fetched_at="2026-12-10T07:00:00Z",
         raw_sha256=sha,
-        text=TEXT,
+        text="the posting itself is not read",
     )
 
 
-def stored(source_id="acme-1", version=SCHEMA_VERSION - 1, role="backend", sha="a" * 64):
+def stored(source_id="acme-1", version=SCHEMA_VERSION - 1, role="backend", sha="a" * 64, **more):
     return {
         "schema_version": version,
-        "job_id": f"green-{source_id}",
-        "sources": [{"source": "green", "source_id": source_id, "raw_sha256": sha}],
+        "job_id": f"hrmos-{source_id}",
+        "sources": [{"source": "hrmos", "source_id": source_id, "raw_sha256": sha}],
         "extraction_model": "model-a",
-        "extracted": {"role": role, "salary_max": 800, "salary_monthly_min": 35},
+        "extracted": {"role": role, "salary_max": 800} | QUOTES,
         "translation": {"title_ko": "제목"},
-    }
+    } | more
 
 
 class FakeExtractor:
-    def __init__(self, quote="賞与は年2回", broken=()):
-        self.calls, self._quote, self._broken = [], quote, set(broken)
+    def __init__(self, answer=ANSWER, broken=()):
+        self.calls, self._answer, self._broken = [], answer, set(broken)
 
     def extract(self, text, translate=True):
         self.calls.append(text)
         if len(self.calls) in self._broken:
             raise ExtractionError("refused")
-        return {
-            "extracted": ANSWER | {"bonus_source_text": [self._quote]},
-            "translation": None,
-            "model": "model-b",
-        }
+        return {"translation": {"pay_ko": self._answer}, "model": "model-b"}
 
 
 class FakeJobs:
@@ -90,15 +90,15 @@ def run(raws, jobs, extractor=None, validator=None, **kwargs):
     return failures, extractor, lines
 
 
-def test_fills_in_the_added_fields_and_keeps_everything_else():
+def test_translates_the_quoted_passages_and_keeps_everything_else():
     jobs = FakeJobs(stored())
     failures, extractor, lines = run([raw()], jobs)
 
-    assert failures == 0 and extractor.calls == [TEXT]
-    assert jobs.saved["green-acme-1"] == stored(version=SCHEMA_VERSION) | {
-        "extracted": {"role": "backend", "salary_max": 800} | ANSWER
-    }
-    assert lines == ["green-acme-1: filled in, yes"]
+    assert failures == 0 and extractor.calls == [QUESTION]
+    assert jobs.saved["hrmos-acme-1"] == stored(
+        version=SCHEMA_VERSION, translation={"title_ko": "제목", "pay_ko": PAY_KO}
+    )
+    assert lines == ["hrmos-acme-1: filled in, 4 lines"]
 
 
 def test_leaves_alone_what_is_current_and_what_extract_has_to_redo():
@@ -111,51 +111,54 @@ def test_leaves_alone_what_is_current_and_what_extract_has_to_redo():
 
     assert failures == 0 and extractor.calls == [] and jobs.written == []
     assert lines == [
-        "green-done: up to date",
-        f"green-older: schema {SCHEMA_VERSION - 2}, left to extract",
-        "green-edited: text changed, left to extract",
-        "green-new: not extracted yet, left to extract",
+        "hrmos-done: up to date",
+        f"hrmos-older: schema {SCHEMA_VERSION - 2}, left to extract",
+        "hrmos-edited: text changed, left to extract",
+        "hrmos-new: not extracted yet, left to extract",
     ]
 
 
-def test_a_posting_that_is_not_published_is_not_asked_about():
-    jobs = FakeJobs(stored(role="not_engineering"))
-    _, extractor, _ = run([raw()], jobs)
+def test_nothing_is_asked_where_there_is_nothing_to_translate():
+    """A facts-only posting has no translation, and the others here have nothing to put into Korean."""
+    silent = stored("silent")
+    silent["extracted"] = {"role": "backend"}
+    jobs = FakeJobs(stored("facts", translation=None), stored("sales", role="not_engineering"), silent)
+    _, extractor, lines = run([raw("facts"), raw("sales"), raw("silent")], jobs)
 
     assert extractor.calls == []
-    job = jobs.saved["green-acme-1"]
-    assert job["schema_version"] == SCHEMA_VERSION
-    assert job["extracted"]["bonus"] == job["extracted"]["fixed_overtime_hours"] == "unknown"
-    assert job["extracted"]["retirement_source_text"] == []
-    assert job["extracted"]["salary_monthly_min"] == 35
+    assert jobs.saved["hrmos-facts"] == stored("facts", version=SCHEMA_VERSION, translation=None)
+    assert jobs.saved["hrmos-sales"]["translation"]["pay_ko"] == NOTHING
+    assert jobs.saved["hrmos-silent"]["translation"]["pay_ko"] == NOTHING
+    assert lines[0] == "hrmos-facts: not translated, left as it is"
 
 
 def test_a_failure_or_an_invalid_answer_leaves_the_job_as_it_was():
     jobs = FakeJobs(stored("acme-1"), stored("acme-2"))
     failures, _, lines = run([raw("acme-1"), raw("acme-2")], jobs, FakeExtractor(broken=[1]))
-    assert failures == 1 and jobs.written == ["green-acme-2"]
-    assert lines[0] == "green-acme-1: failed: refused"
-    assert jobs.saved["green-acme-1"] == stored("acme-1")
+    assert failures == 1 and jobs.written == ["hrmos-acme-2"]
+    assert lines[0] == "hrmos-acme-1: failed: refused"
+    assert jobs.saved["hrmos-acme-1"] == stored("acme-1")
 
     class Rejects:
         def errors(self, job):
-            return ["extracted/bonus: wrong"]
+            return ["translation/pay_ko/bonus: wrong"]
 
     jobs = FakeJobs(stored())
     failures, _, lines = run([raw()], jobs, validator=Rejects())
     assert failures == 1 and jobs.written == []
-    assert lines == ["green-acme-1: invalid: extracted/bonus: wrong"]
+    assert lines == ["hrmos-acme-1: invalid: translation/pay_ko/bonus: wrong"]
 
 
 def test_a_limit_takes_the_next_jobs_on_the_next_run():
     jobs = FakeJobs(stored("acme-1"), stored("acme-2"), stored("acme-3"))
     raws = [raw("acme-1"), raw("acme-2"), raw("acme-3")]
     run(raws, jobs, limit=2)
-    assert jobs.written == ["green-acme-1", "green-acme-2"]
+    assert jobs.written == ["hrmos-acme-1", "hrmos-acme-2"]
     run(raws, jobs, limit=2)
-    assert jobs.written == ["green-acme-1", "green-acme-2", "green-acme-3"]
+    assert jobs.written == ["hrmos-acme-1", "hrmos-acme-2", "hrmos-acme-3"]
 
 
-def test_a_quote_that_is_not_in_the_text_is_reported():
-    _, _, lines = run([raw()], FakeJobs(stored()), FakeExtractor(quote="賞与年2回"))
-    assert lines == ["green-acme-1: filled in, yes, not verbatim: bonus_source_text"]
+def test_examples_that_do_not_pair_with_their_passages_are_reported():
+    merged = ANSWER | {"examples": ["28세 650만 엔, 35세 800만 엔"]}
+    _, _, lines = run([raw()], FakeJobs(stored()), FakeExtractor(answer=merged))
+    assert lines == ["hrmos-acme-1: filled in, 3 lines, 1 examples for 2 passages"]
