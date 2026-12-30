@@ -61,6 +61,18 @@
 | `salary_max` | 숫자 | 만 엔 단위 연봉, 또는 unknown | 공고가 연봉을 적은 경우만 |
 | `salary_monthly_min` | 숫자 | 만 엔 단위 월급, 또는 unknown | 공고가 월급을 적은 경우만 |
 | `salary_monthly_max` | 숫자 | 만 엔 단위 월급, 또는 unknown | 공고가 월급을 적은 경우만 |
+| `fixed_overtime` | 선택 | yes, no, unknown | 아래 보상 구조 기준 참고 |
+| `fixed_overtime_hours` | 숫자 | 월 시간 수, 또는 unknown | 고정 잔업비가 포함하는 시간 |
+| `fixed_overtime_pay_min` | 숫자 | 만 엔 단위 월액, 또는 unknown | 고정 잔업비의 하한 |
+| `fixed_overtime_pay_max` | 숫자 | 만 엔 단위 월액, 또는 unknown | 고정 잔업비의 상한 |
+| `fixed_overtime_source_text` | 목록 | 원문 그대로 | 고정 잔업비의 판단 근거 문장 |
+| `bonus` | 선택 | yes, no, unknown | 아래 보상 구조 기준 참고 |
+| `bonus_times` | 숫자 | 연 횟수, 또는 unknown | 정기 상여의 지급 횟수 |
+| `bonus_months` | 숫자 | 개월 수, 또는 unknown | 연간 상여가 월급 몇 달 치인지 |
+| `bonus_source_text` | 목록 | 원문 그대로 | 상여의 판단 근거 문장 |
+| `retirement_pay` | 선택 | yes, pension_only, no, unknown | 아래 보상 구조 기준 참고 |
+| `retirement_source_text` | 목록 | 원문 그대로 | 퇴직금의 판단 근거 문장 |
+| `pay_example_source_text` | 목록 | 원문 그대로 | 사례로 적힌 연봉과 월급 |
 | `location` | 문자열 | 도도부현 이름 | 여러 곳이면 목록화 |
 | `remote` | 선택 | none, partial, full, unknown | 아래 근무 형태 기준 참고 |
 | `employment_type` | 선택 | fulltime, contract, outsourcing, other | 정사원이 아니면 표시를 붙여 함께 집계 |
@@ -84,7 +96,7 @@
 
 ### 근거 문장
 
-`_source_text`로 끝나는 일곱 항목에는 판단 근거가 된 원문을 그대로 옮긴다.  
+`_source_text`로 끝나는 열한 항목에는 판단 근거가 된 원문을 그대로 옮긴다.  
 추출 결과를 원문과 기계로 대조하기 위해서다.
 
 - 값은 목록, 원문에서 이어져 있는 한 구간이 한 항목
@@ -263,8 +275,33 @@
   - 월급에 12를 곱해 연봉을 만들지 않음
   - 상여나 수당 때문에 연봉이 월급의 12배와 다를 수 있기 때문
   - 공고가 한쪽만 적었으면 다른 쪽은 `unknown`
+- 월급은 기본급에 고정 잔업비를 더한 월액이고, `月給`으로 합계가 적혔으면 그 값
+  - 고정 잔업비의 금액이 없으면 기본급만
+- 업무위탁의 보수도 연봉과 월급 칸에 저장 (月額報酬, monthly fee)
+- 특정 사례로 적힌 연봉과 월급은 범위로 저장하지 않음 (年収例, モデル年収)
+  - 사례는 나이나 연차 같은 조건과 함께 `pay_example_source_text`에 한 건씩 저장
+  - 인상액이나 평균을 적은 문장은 사례가 아님
 - 想定年収처럼 예상이라고 밝힌 연봉도 연봉으로 저장
 - 상한이 없는 "600만 엔 이상"은 하한만 채우고 상한은 `unknown`으로 둠
+
+### 보상 구조
+
+- `fixed_overtime`은 급여에 고정 잔업비가 포함된다고 밝혔으면 `yes` (固定残業代, みなし残業)
+  - 없다고 밝혔거나 잔업비를 전액 지급한다고 밝혔으면 `no`
+- `fixed_overtime_hours`는 고정 잔업비가 포함하는 월 시간 수이고, 심야와 휴일 몫은 더하지 않음
+  - 등급에 따라 시간이 갈리면 긴 쪽
+- `fixed_overtime_pay_min`과 `fixed_overtime_pay_max`는 고정 잔업비의 월액 (만 엔 단위)
+  - 금액이 하나면 두 항목에 같은 값
+- `bonus`는 상여가 있으면 `yes`이고, 실적에 따라 지급한다는 상여도 `yes`
+  - 없다고 밝혔거나 연봉을 12로 나눠 지급한다고 밝혔으면 `no`
+- `bonus_times`는 정기 상여의 연 지급 횟수이고, 결산 상여는 세지 않음
+  - 상한으로 적힌 횟수도 그 숫자로 저장 (年2回を上限に)
+- `bonus_months`는 연간 상여가 월급 몇 달 치인지이고, 지난 실적으로 적힌 숫자도 저장
+  - 엔으로 적힌 상여 금액은 숫자로 옮기지 않고 근거 문장에 남김
+- `retirement_pay`는 퇴직금 제도가 있으면 `yes` (退職金, 退職一時金)
+  - 연금 제도만 적혔으면 `pension_only` (確定拠出年金, 確定給付年金), 없다고 밝혔으면 `no`
+  - 퇴직금은 없다고 밝혔어도 연금 제도가 있으면 `pension_only`
+- 공고가 밝히지 않은 항목은 `unknown`이고, 숫자는 공고가 적은 그대로 저장
 
 ### 지원 조건
 

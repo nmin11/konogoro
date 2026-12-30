@@ -20,7 +20,9 @@ GROUPS = [
     ("영어", ["english_level", "toeic_min", "english_preferred", "toeic_preferred", "english_source_text", "language_either"]),
     ("지원 조건", ["overseas_application", "overseas_source_text", "visa_support", "visa_source_text"]),
     ("기술 전형", ["coding_test", "tech_assignment", "tech_screening_source_text", "aptitude_test", "aptitude_source_text"]),
-    ("급여", ["salary_min", "salary_max", "salary_monthly_min", "salary_monthly_max"]),
+    ("급여", ["salary_min", "salary_max", "salary_monthly_min", "salary_monthly_max", "pay_example_source_text"]),
+    ("고정 잔업비", ["fixed_overtime", "fixed_overtime_hours", "fixed_overtime_pay_min", "fixed_overtime_pay_max", "fixed_overtime_source_text"]),
+    ("상여와 퇴직금", ["bonus", "bonus_times", "bonus_months", "bonus_source_text", "retirement_pay", "retirement_source_text"]),
     ("근무", ["hiring_entity", "location", "remote", "employment_type", "engagement", "engagement_source_text", "benefits", "new_benefits"]),
     ("날짜", ["posted_at", "closes_at"]),
 ]

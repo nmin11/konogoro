@@ -137,15 +137,14 @@ export function matches(job: JobListItem, query: ListQuery): boolean {
 
 /**
  * The top of the pay range in 만 엔 a year, for ordering only.
- * A monthly figure counts twelve times; bonuses are unknown either way.
+ * A posting with a monthly figure alone has none: twelve times it leaves the bonus out.
  */
 export function payCeiling(job: JobListItem): number | null {
-  const first = (...values: (number | "unknown")[]) =>
-    values.find((value): value is number => value !== "unknown") ?? null;
-  const annual = first(job.salary_max, job.salary_min);
-  if (annual !== null) return annual;
-  const monthly = first(job.salary_monthly_max, job.salary_monthly_min);
-  return monthly === null ? null : monthly * 12;
+  return (
+    [job.salary_max, job.salary_min].find(
+      (value): value is number => value !== "unknown",
+    ) ?? null
+  );
 }
 
 /**

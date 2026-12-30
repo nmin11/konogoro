@@ -1,7 +1,7 @@
 """Bring jobs of the previous schema version up to the current one without extracting them again.
 
-A new schema version that only adds fields leaves every other value as it was.
-Asking for the new fields alone, with only their criteria,
+A new schema version that adds fields, or changes the rule of a few, leaves every other value as it was.
+Asking for those fields alone, with only their criteria,
 costs about an eighth of a full extraction and keeps the translation.
 """
 
@@ -12,13 +12,33 @@ from .extract import SCHEMA_VERSION, job_id_for, missing_quotes
 from .models import RawPosting
 from .ports import ExtractionError, Extractor, JobStore, JobValidator
 
-# What schema 8 added, and the sections of docs/schema.md that define it.
-ADDED_FIELDS = ("engagement", "engagement_source_text")
-ADDED_SECTIONS = ("근거 문장", "사업 형태")
+# What schema 9 added, and the sections of docs/schema.md that define it.
+ADDED_FIELDS = (
+    "fixed_overtime",
+    "fixed_overtime_hours",
+    "fixed_overtime_pay_min",
+    "fixed_overtime_pay_max",
+    "fixed_overtime_source_text",
+    "bonus",
+    "bonus_times",
+    "bonus_months",
+    "bonus_source_text",
+    "retirement_pay",
+    "retirement_source_text",
+    "pay_example_source_text",
+)
+# What schema 9 judges by a new rule: monthly pay is base pay plus fixed overtime pay.
+REJUDGED_FIELDS = ("salary_monthly_min", "salary_monthly_max")
+ASKED_FIELDS = (*ADDED_FIELDS, *REJUDGED_FIELDS)
+ASKED_SECTIONS = ("근거 문장", "경력과 연봉", "보상 구조")
 
 # Not published, so not worth asking about.
 UNASKED_ROLE = "not_engineering"
-UNASKED_VALUES = {"engagement": "unknown", "engagement_source_text": []}
+
+
+def unasked_values() -> dict[str, Any]:
+    """The added fields of a job nobody asks about; what it already holds stays."""
+    return {field: [] if field.endswith("_source_text") else "unknown" for field in ADDED_FIELDS}
 
 
 def backfill_jobs(
@@ -31,7 +51,7 @@ def backfill_jobs(
     ask_all: Callable[[Callable[[Any], Any], Iterable[Any]], Iterable[Any]] = map,
 ) -> int:
     """Returns the number of failures.
-    extractor answers with the added fields alone.
+    extractor answers with the asked fields alone.
     Only a job of the previous version whose text has not changed since is filled in:
     one never extracted or extracted from an earlier text is left to extract,
     which asks for every field.
@@ -55,7 +75,7 @@ def backfill_jobs(
     def ask(item: tuple[RawPosting, dict[str, Any]]) -> dict[str, Any] | ExtractionError:
         raw, job = item
         if job["extracted"].get("role") == UNASKED_ROLE:
-            return dict(UNASKED_VALUES)
+            return unasked_values()
         try:
             return extractor.extract(raw.text)["extracted"]
         except ExtractionError as error:
@@ -71,7 +91,10 @@ def backfill_jobs(
         filled = {
             **job,
             "schema_version": SCHEMA_VERSION,
-            "extracted": {**job["extracted"], **{field: answer.get(field) for field in ADDED_FIELDS}},
+            "extracted": {
+                **job["extracted"],
+                **{field: answer[field] for field in ASKED_FIELDS if field in answer},
+            },
         }
         if errors := validator.errors(filled):
             report(f"{job_id}: invalid: {'; '.join(errors[:3])}")

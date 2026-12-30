@@ -19,7 +19,7 @@
   "properties": {
     "schema_version": {
       "description": "Bumped whenever docs/schema.md changes in a way that requires re-extraction.",
-      "const": 8
+      "const": 9
     },
     "job_id": {
       "description": "Posting identifier. Assigned after the same posting from several sources is merged; report counts use this.",
@@ -147,6 +147,18 @@
         "salary_max",
         "salary_monthly_min",
         "salary_monthly_max",
+        "fixed_overtime",
+        "fixed_overtime_hours",
+        "fixed_overtime_pay_min",
+        "fixed_overtime_pay_max",
+        "fixed_overtime_source_text",
+        "bonus",
+        "bonus_times",
+        "bonus_months",
+        "bonus_source_text",
+        "retirement_pay",
+        "retirement_source_text",
+        "pay_example_source_text",
         "location",
         "remote",
         "employment_type",
@@ -296,12 +308,60 @@
           "$ref": "#/$defs/numberOrUnknown"
         },
         "salary_monthly_min": {
-          "description": "Monthly salary lower bound in units of 10,000 JPY, as the posting states it.",
+          "description": "Monthly salary lower bound in units of 10,000 JPY: base pay plus fixed overtime pay, or the total the posting gives as 月給. Base pay alone when the fixed overtime amount is not given. A figure given as one person's example is not a bound.",
           "$ref": "#/$defs/numberOrUnknown"
         },
         "salary_monthly_max": {
-          "description": "Monthly salary upper bound in units of 10,000 JPY, as the posting states it.",
+          "description": "Monthly salary upper bound in units of 10,000 JPY: base pay plus fixed overtime pay, or the total the posting gives as 月給. Base pay alone when the fixed overtime amount is not given. A figure given as one person's example is not a bound.",
           "$ref": "#/$defs/numberOrUnknown"
+        },
+        "fixed_overtime": {
+          "description": "Whether the stated pay includes a fixed amount for overtime (固定残業代, みなし残業). no only when the posting says there is none or that overtime is paid in full.",
+          "enum": ["yes", "no", "unknown"]
+        },
+        "fixed_overtime_hours": {
+          "description": "Overtime hours a month the fixed amount covers. Late-night and holiday hours are not added. The longest when it differs by grade.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "fixed_overtime_pay_min": {
+          "description": "Fixed overtime pay a month, lower bound, in units of 10,000 JPY, as the posting states it. A single amount goes in both bounds.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "fixed_overtime_pay_max": {
+          "description": "Fixed overtime pay a month, upper bound, in units of 10,000 JPY, as the posting states it.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "fixed_overtime_source_text": {
+          "description": "Sentences the fixed overtime values are based on.",
+          "$ref": "#/$defs/sourceText"
+        },
+        "bonus": {
+          "description": "Whether a bonus is paid. yes also when it depends on results. no when the posting says there is none or that the annual salary is paid in twelve parts.",
+          "enum": ["yes", "no", "unknown"]
+        },
+        "bonus_times": {
+          "description": "Times a year the regular bonus is paid. A bonus paid only on results (決算賞与) is not counted. A number given as an upper limit is stored as it is.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "bonus_months": {
+          "description": "Bonus of a year in months of pay, as the posting states it, a past result included. An amount in yen is not converted.",
+          "$ref": "#/$defs/numberOrUnknown"
+        },
+        "bonus_source_text": {
+          "description": "Sentences the bonus values are based on, an amount in yen included.",
+          "$ref": "#/$defs/sourceText"
+        },
+        "retirement_pay": {
+          "description": "yes when the posting names a retirement allowance (退職金, 退職一時金), pension_only when it names only a pension plan (確定拠出年金, 確定給付年金), no when it says there is none and names no pension plan either.",
+          "enum": ["yes", "pension_only", "no", "unknown"]
+        },
+        "retirement_source_text": {
+          "description": "Sentences the retirement_pay judgment is based on, an amount included.",
+          "$ref": "#/$defs/sourceText"
+        },
+        "pay_example_source_text": {
+          "description": "Pay the posting gives as one person's example, with the age, years or grade it names (年収例, モデル年収), one item per example. A sentence about a raise or an average is not one.",
+          "$ref": "#/$defs/sourceText"
         },
         "location": {
           "description": "Prefecture names. Empty when the posting does not state a location.",

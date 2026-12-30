@@ -48,7 +48,7 @@ def test_model_schema_covers_extraction_and_translation_only():
 
 def test_validator_reports_where_a_job_is_wrong():
     validator = JobSchemaValidator(JOB_SCHEMA)
-    errors = validator.errors({"schema_version": 8})
+    errors = validator.errors({"schema_version": 9})
     assert any("job_id" in error for error in errors)
 
 
@@ -80,16 +80,16 @@ def test_a_job_without_translation_is_valid_and_asks_the_model_for_values_only()
 
 
 def test_the_fields_a_backfill_asks_for_come_with_their_criteria_only():
-    from konogoro_collector.core.backfill import ADDED_FIELDS, ADDED_SECTIONS
+    from konogoro_collector.core.backfill import ASKED_FIELDS, ASKED_SECTIONS
 
-    schema = model_output_schema(JOB_SCHEMA, fields=ADDED_FIELDS)
+    schema = model_output_schema(JOB_SCHEMA, fields=ASKED_FIELDS)
     extracted = schema["properties"]["extracted"]
     assert set(schema["properties"]) == {"extracted"}
-    assert set(extracted["properties"]) == set(extracted["required"]) == set(ADDED_FIELDS)
-    assert "onsite" in extracted["properties"]["engagement"]["enum"]
+    assert set(extracted["properties"]) == set(extracted["required"]) == set(ASKED_FIELDS)
+    assert "pension_only" in extracted["properties"]["retirement_pay"]["enum"]
 
-    criteria = read_subsections(REPO / "docs" / "schema.md", ADDED_SECTIONS)
-    assert "### 사업 형태" in criteria and "客先常駐" in criteria
+    criteria = read_subsections(REPO / "docs" / "schema.md", ASKED_SECTIONS)
+    assert "### 보상 구조" in criteria and "固定残業代" in criteria and "月給" in criteria
     assert "### 직군" not in criteria and "## 번역 규칙" not in criteria
 
 
