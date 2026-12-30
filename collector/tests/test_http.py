@@ -50,6 +50,25 @@ def test_refuses_when_robots_is_broken():
         client.get("https://example.com/jobs")
 
 
+def test_asks_a_host_that_is_down_for_robots_only_once():
+    # A source in maintenance answers 503 to everything, robots.txt included.
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.path)
+        return httpx.Response(503)
+
+    client, sleeps = make_client(handler)
+    with pytest.raises(DisallowedError, match="returned 503"):
+        client.get("https://example.com/jobs/1")
+    asked, waited = len(seen), len(sleeps)
+
+    with pytest.raises(DisallowedError, match="returned 503"):
+        client.get("https://example.com/jobs/2")
+    assert set(seen) == {"/robots.txt"}
+    assert (len(seen), len(sleeps)) == (asked, waited)
+
+
 def test_waits_between_requests_to_one_host():
     client, sleeps = make_client(lambda request: httpx.Response(404))
     with pytest.raises(FetchError):

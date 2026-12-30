@@ -60,6 +60,7 @@ class PoliteClient:
         self._last_request: dict[str, float] = {}
         self._turns: dict[str, threading.Lock] = {}
         self._robots: dict[str, RobotFileParser] = {}
+        self._robots_refusals: dict[str, str] = {}
         self._crawl_delays: dict[str, float] = {}
 
     def close(self) -> None:
@@ -85,12 +86,27 @@ class PoliteClient:
         return response.text
 
     def _robots_for(self, url: str) -> RobotFileParser:
+        """The host's rules, asked for once per run whether or not the answer came.
+
+        A host that is down stays down for the rest of the run,
+        and asking again for every page would spend the retries on each one.
+        """
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
-        if origin in self._robots:
-            return self._robots[origin]
+        if origin in self._robots_refusals:
+            raise DisallowedError(self._robots_refusals[origin])
+        if origin not in self._robots:
+            try:
+                parser = self._read_robots(f"{origin}/robots.txt")
+            except DisallowedError as error:
+                self._robots_refusals[origin] = str(error)
+                raise
+            self._robots[origin] = parser
+            if delay := parser.crawl_delay(ROBOTS_TOKEN):
+                self._crawl_delays[parts.netloc] = float(delay)
+        return self._robots[origin]
 
-        robots_url = f"{origin}/robots.txt"
+    def _read_robots(self, robots_url: str) -> RobotFileParser:
         try:
             response = self._request(robots_url)
         except httpx.HTTPError as error:
@@ -104,9 +120,6 @@ class PoliteClient:
             parser.parse([])
         else:
             raise DisallowedError(f"robots.txt returned {response.status_code}: {robots_url}")
-        self._robots[origin] = parser
-        if delay := parser.crawl_delay(ROBOTS_TOKEN):
-            self._crawl_delays[parts.netloc] = float(delay)
         return parser
 
     def _request(self, url: str) -> httpx.Response:
