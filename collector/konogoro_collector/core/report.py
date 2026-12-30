@@ -8,8 +8,9 @@ A week also names the articles developers read most:
 those that appeared in it, ranked by bookmarks, one per site.
 Only the title, its translation when there is one, and the link are published, never the count.
 
-Its notable lines are the pay changes recorded in it, how the roles and the Japanese asked for
-differ from the week before, and the companies that posted several at once.
+Its notable lines are the pay changes recorded in it,
+how the roles and the Japanese asked for differ from the week before,
+and the companies that posted several at once.
 """
 
 from collections import Counter
